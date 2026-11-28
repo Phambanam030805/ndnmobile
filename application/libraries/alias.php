@@ -3,7 +3,11 @@ class Alias
 {
 	public function str_alias($alias)
     {
-        $alias = html_entity_decode( $alias );
+        if ( is_array( $alias ) )
+        {
+            return array_map( array( $this, 'str_alias' ), $alias );
+        }
+        $alias = html_entity_decode( (string)$alias );
         //thay thế chữ thuong
         $alias = preg_replace( "/(å|ä|ā|à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ|ä|ą)/", 'a', $alias );
         $alias = preg_replace( "/(ß|ḃ)/", "b", $alias );
@@ -79,23 +83,13 @@ class Alias
         $alias = preg_replace( "/(Ŧ|Ṫ)/", 'T', $alias );
 
         if ( empty( $alias ) ) return $alias;
-        if ( is_array( $alias ) )
-        {
-            foreach ( array_keys( $alias ) as $key )
-            {
-                $alias[$key] = nv_unhtmlspecialchars( $alias[$key] );
-            }
-        }
-        else
-        {
-            $search = array(
-                '&amp;', '&#039;', '&quot;', '&lt;', '&gt;', '&#x005C;', '&#x002F;', '&#40;', '&#41;', '&#42;', '&#91;', '&#93;', '&#33;', '&#x3D;', '&#x23;', '&#x25;', '&#x5E;', '&#x3A;', '&#x7B;', '&#x7D;', '&#x60;', '&#x7E;'
-            );
-            $replace = array(
-                '&', '\'', '"', '<', '>', '\\', '/', '(', ')', '*', '[', ']', '!', '=', '#', '%', '^', ':', '{', '}', '`', '~'
-            );
-            $alias = str_replace( $search, $replace, $alias );
-        }
+        $search = array(
+            '&amp;', '&#039;', '&quot;', '&lt;', '&gt;', '&#x005C;', '&#x002F;', '&#40;', '&#41;', '&#42;', '&#91;', '&#93;', '&#33;', '&#x3D;', '&#x23;', '&#x25;', '&#x5E;', '&#x3A;', '&#x7B;', '&#x7D;', '&#x60;', '&#x7E;'
+        );
+        $replace = array(
+            '&', '\'', '"', '<', '>', '\\', '/', '(', ')', '*', '[', ']', '!', '=', '#', '%', '^', ':', '{', '}', '`', '~'
+        );
+        $alias = str_replace( $search, $replace, $alias );
 
         //thêm trường hợp các kí tự đặc biệt
         $alias = preg_replace( "/(!|\"|#|$|%|'|̣)/", '', $alias );

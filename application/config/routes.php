@@ -23,6 +23,7 @@ $route['tin-tuc/(:any)'] = 'tintuc/detail/$1';
 $route['tin-tuc'] = 'tintuc/index';
 
 // --- ROUTE TÌM KIẾM ---
+$route['search/quick'] = 'search/quick';
 $route['search/(:any)/(:num)'] = 'search/index';
 $route['search/(:any)'] = 'search/index';
 $route['search'] = 'search';
@@ -56,8 +57,6 @@ $route['thanh-toan'] = 'giohang/info_order';
 $route['info-order'] = 'giohang/info_order';
 $route['tra-gop'] = 'chinhsach/huong_dan_tra_gop';
 $route['thankyou'] = 'giohang/thankyou';
-$route['giohang/vnpay_return'] = 'giohang/vnpay_return';
-$route['giohang/vnpay_ipn'] = 'giohang/vnpay_ipn';
 $route['giohang/payment_qr/(:any)'] = 'giohang/payment_qr/$1';
 $route['giohang/confirm_payment/(:any)'] = 'giohang/confirm_payment/$1';
 $route['thong-tin-khach-hang'] = 'thongtin/index';
@@ -99,39 +98,44 @@ $route['admin/coupon/restore/(:num)'] ='admin/coupon/restore/$1';
 // --- QUẢN LÝ SẢN PHẨM ---
 $route['admin/product'] ='admin/product';
 $route['admin/product/(:num)'] ='admin/product/index/$1';
-$route['product/insert'] ='admin/product/insert';
-$route['product/status/(:num)'] ='admin/product/status/$1';
-$route['product/update/(:num)'] ='admin/product/update/$1';
-$route['product/import/(:num)'] ='admin/product/import/$1';
-$route['product/recyclebin'] ='admin/product/recyclebin';
-$route['product/trash/(:num)'] ='admin/product/trash/$1';
-$route['product/recyclebin/(:num)'] ='admin/product/recyclebin/$1';
+$route['admin/product/insert'] ='admin/product/insert';
+$route['admin/product/status/(:num)'] ='admin/product/status/$1';
+$route['admin/product/update/(:num)'] ='admin/product/update/$1';
+$route['admin/product/import/(:num)'] ='admin/product/import/$1';
+$route['admin/product/recyclebin'] ='admin/product/recyclebin';
+$route['admin/product/recyclebin/(:num)'] ='admin/product/recyclebin/$1';
+$route['admin/product/trash/(:num)'] ='admin/product/trash/$1';
+$route['admin/product/restore/(:num)'] ='admin/product/restore/$1';
+$route['admin/product/delete/(:num)'] ='admin/product/delete/$1';
 
 // --- QUẢN LÝ NHÀ SẢN XUẤT ---
 $route['admin/producer'] ='admin/producer';
 $route['admin/producer/(:num)'] ='admin/producer/index/$1';
-$route['producer/insert'] ='admin/producer/insert';
-$route['producer/status/(:num)'] ='admin/producer/status/$1';
-$route['producer/update/(:num)'] ='admin/producer/update/$1';
-$route['producer/recyclebin'] ='admin/producer/recyclebin';
-$route['producer/trash/(:num)'] ='admin/producer/trash/$1';
-$route['producer/recyclebin/(:num)'] ='admin/producer/recyclebin/$1';
+$route['admin/producer/insert'] ='admin/producer/insert';
+$route['admin/producer/status/(:num)'] ='admin/producer/status/$1';
+$route['admin/producer/update/(:num)'] ='admin/producer/update/$1';
+$route['admin/producer/recyclebin'] ='admin/producer/recyclebin';
+$route['admin/producer/recyclebin/(:num)'] ='admin/producer/recyclebin/$1';
+$route['admin/producer/trash/(:num)'] ='admin/producer/trash/$1';
+$route['admin/producer/restore/(:num)'] ='admin/producer/restore/$1';
+$route['admin/producer/delete/(:num)'] ='admin/producer/delete/$1';
 
 // --- QUẢN LÝ DANH MỤC ---
 $route['admin/category'] ='admin/category';
 $route['admin/category/(:num)'] ='admin/category/index/$1';
-$route['category/insert'] ='admin/category/insert';
-$route['category/update/(:num)'] ='admin/category/update/$1';
-$route['category/status/(:num)'] ='admin/category/status/$1';
-$route['category/recyclebin'] ='admin/category/recyclebin';
-$route['category/recyclebin/(:num)'] ='admin/category/recyclebin/$1';
-$route['category/trash/(:num)'] ='admin/category/trash/$1';
-$route['category/delete/(:num)'] ='admin/category/delete/$1';
-$route['category/restore/(:num)'] ='admin/category/restore/$1';
+$route['admin/category/insert'] ='admin/category/insert';
+$route['admin/category/update/(:num)'] ='admin/category/update/$1';
+$route['admin/category/status/(:num)'] ='admin/category/status/$1';
+$route['admin/category/recyclebin'] ='admin/category/recyclebin';
+$route['admin/category/recyclebin/(:num)'] ='admin/category/recyclebin/$1';
+$route['admin/category/trash/(:num)'] ='admin/category/trash/$1';
+$route['admin/category/delete/(:num)'] ='admin/category/delete/$1';
+$route['admin/category/restore/(:num)'] ='admin/category/restore/$1';
 
 // --- QUẢN LÝ BÀI VIẾT ---
 $route['admin/content'] ='admin/content';
 $route['admin/content/(:num)'] ='admin/content/index/$1';
+$route['admin/content/sync_news'] ='admin/content/sync_news';
 $route['admin/content/update/(:num)'] ='admin/content/update/$1';
 $route['admin/content/status/(:num)'] ='admin/content/status/$1';
 $route['admin/content/insert'] ='admin/content/insert';
@@ -145,35 +149,36 @@ $route['admin/content/restore/(:num)'] ='admin/content/restore/$1';
 $route['admin/sliders'] ='admin/sliders';
 $route['admin/sliders/(:num)'] ='admin/sliders/index/$1';
 $route['admin/sliders/insert'] ='admin/sliders/insert';
-$route['sliders/update/(:num)'] ='admin/sliders/update/$1';
-$route['sliders/status/(:num)'] ='admin/sliders/status/$1';
-$route['sliders/recyclebin'] ='admin/sliders/recyclebin';
-$route['sliders/recyclebin/(:num)'] ='admin/sliders/recyclebin/$1';
-$route['sliders/trash/(:num)'] ='admin/sliders/trash/$1';
-$route['sliders/delete/(:num)'] ='admin/sliders/delete/$1';
-$route['sliders/restore/(:num)'] ='admin/sliders/restore/$1';
+$route['admin/sliders/update/(:num)'] ='admin/sliders/update/$1';
+$route['admin/sliders/status/(:num)'] ='admin/sliders/status/$1';
+$route['admin/sliders/recyclebin'] ='admin/sliders/recyclebin';
+$route['admin/sliders/recyclebin/(:num)'] ='admin/sliders/recyclebin/$1';
+$route['admin/sliders/trash/(:num)'] ='admin/sliders/trash/$1';
+$route['admin/sliders/delete/(:num)'] ='admin/sliders/delete/$1';
+$route['admin/sliders/restore/(:num)'] ='admin/sliders/restore/$1';
 
 // --- QUẢN LÝ KHÁCH HÀNG ---
 $route['admin/customer'] ='admin/customer';
 $route['admin/customer/(:num)'] ='admin/customer/index/$1';
 $route['admin/customer/detail/(:num)'] = 'admin/customer/detail/$1';
-$route['customer/detail/(:num)'] = 'admin/customer/detail/$1';
 $route['admin/customer/status/(:num)'] = 'admin/customer/status/$1';
-$route['customer/update/(:num)'] ='admin/customer/update/$1';
-$route['customer/status/(:num)'] ='admin/customer/status/$1';
-$route['customer/recyclebin'] ='admin/customer/recyclebin';
-$route['customer/recyclebin/(:num)'] ='admin/customer/recyclebin/$1';
-$route['customer/trash/(:num)'] ='admin/customer/trash/$1';
-$route['customer/delete/(:num)'] ='admin/customer/delete/$1';
-$route['customer/restore/(:num)'] ='admin/customer/restore/$1';
+$route['admin/customer/update/(:num)'] ='admin/customer/update/$1';
+$route['admin/customer/recyclebin'] ='admin/customer/recyclebin';
+$route['admin/customer/recyclebin/(:num)'] ='admin/customer/recyclebin/$1';
+$route['admin/customer/trash/(:num)'] ='admin/customer/trash/$1';
+$route['admin/customer/delete/(:num)'] ='admin/customer/delete/$1';
+$route['admin/customer/restore/(:num)'] ='admin/customer/restore/$1';
 
 // --- QUẢN LÝ ĐƠN HÀNG ---
 $route['admin/orders'] ='admin/orders';
 $route['admin/orders/(:num)'] ='admin/orders/index/$1';
+$route['admin/orders/archive'] ='admin/orders/archive';
+$route['admin/orders/archive/(:num)'] ='admin/orders/archive/$1';
+$route['admin/orders/do_archive/(:num)'] ='admin/orders/do_archive/$1';
+$route['admin/orders/unarchive/(:num)'] ='admin/orders/unarchive/$1';
 $route['admin/orders/status/(:num)'] ='admin/orders/status/$1';
 $route['admin/orders/cancelorder/(:num)'] ='admin/orders/cancelorder/$1';
 $route['admin/orders/detail/(:num)'] ='admin/orders/detail/$1';
-$route['admin/orders/view/(:num)'] ='admin/orders/view/$1';
 $route['admin/orders/trash/(:num)'] ='admin/orders/trash/$1';
 $route['admin/orders/restore/(:num)'] ='admin/orders/restore/$1';
 $route['admin/orders/recyclebin'] ='admin/orders/recyclebin';
@@ -182,7 +187,14 @@ $route['admin/orders/recyclebin/(:num)'] ='admin/orders/recyclebin/$1';
 // --- QUẢN LÝ NHÂN VIÊN ---
 $route['admin/useradmin']='admin/useradmin/index';
 $route['admin/useradmin/(:num)'] ='admin/useradmin/index/$1';
-$route['useradmin/insert']='admin/useradmin/insert';
+$route['admin/useradmin/insert']='admin/useradmin/insert';
+$route['admin/useradmin/update/(:num)']='admin/useradmin/update/$1';
+$route['admin/useradmin/status/(:num)']='admin/useradmin/status/$1';
+$route['admin/useradmin/recyclebin']='admin/useradmin/recyclebin';
+$route['admin/useradmin/recyclebin/(:num)']='admin/useradmin/recyclebin/$1';
+$route['admin/useradmin/trash/(:num)']='admin/useradmin/trash/$1';
+$route['admin/useradmin/restore/(:num)']='admin/useradmin/restore/$1';
+$route['admin/useradmin/delete/(:num)']='admin/useradmin/delete/$1';
 
 // --- QUẢN LÝ LIÊN HỆ ---
 $route['admin/contact'] ='admin/contact/index';
@@ -191,6 +203,15 @@ $route['admin/contact/status/(:num)'] = 'admin/contact/status/$1';
 $route['admin/contact/send_reply/(:num)'] = 'admin/contact/send_reply/$1';
 $route['admin/contact/(:num)'] ='admin/contact/index/$1';
 $route['admin/contact/recyclebin'] ='admin/contact/recyclebin';
+$route['admin/contact/recyclebin/(:num)'] ='admin/contact/recyclebin/$1';
+$route['admin/contact/trash/(:num)'] ='admin/contact/trash/$1';
+$route['admin/contact/restore/(:num)'] ='admin/contact/restore/$1';
+$route['admin/contact/delete/(:num)'] ='admin/contact/delete/$1';
+
+// --- QUẢN LÝ CẤU HÌNH ---
+$route['admin/configuration'] ='admin/configuration/update';
+$route['admin/configuration/update'] ='admin/configuration/update';
+$route['admin/configuration/update/(:num)'] ='admin/configuration/update/$1';
 
 // --- QUẢN LÝ ĐÁNH GIÁ ---
 $route['admin/reviews'] ='admin/reviews';
@@ -205,7 +226,7 @@ $route['admin/reviews/delete/(:num)'] ='admin/reviews/delete/$1';
 // --- LỖI VÀ MẶC ĐỊNH ---
 $route['admin/(:any)']='admin/E403/index';
 $route['admin/403']='admin/E403/index';
-$route['404_override'] = 'Error404';
+$route['404_override'] = '';
 
 $route['translate_uri_dashes'] = FALSE;
 

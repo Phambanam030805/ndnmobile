@@ -56,7 +56,7 @@
                         <div class="profile-identity">
                             <h3 class="profile-name"><?php echo htmlspecialchars($row['fullname']); ?></h3>
                             <div class="profile-role-badge">
-                                <i class="fa fa-shield"></i> Quản trị viên cấp cao (ADMIN)
+                                <i class="fa fa-shield"></i> <?php echo ((int)$row['role'] === 1) ? 'Quản trị viên cấp cao (ADMIN)' : 'Nhân viên quản trị'; ?>
                             </div>
                             <div class="profile-meta-item">
                                 <span class="meta-label">Tên đăng nhập:</span>

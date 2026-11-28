@@ -2,7 +2,7 @@
 	<section class="content-header">
 		<h1><i class="glyphicon glyphicon-picture"></i> Thùng rác sliders</h1>
 		<div class="breadcrumb">
-			<a class="btn btn-primary btn-sm" href="admin/sliders" role="button">
+			<a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/sliders'); ?>" role="button">
 				<span class="glyphicon glyphicon-remove do_nos"></span> Thoát
 			</a>
 		</div>
@@ -41,34 +41,26 @@
 										<tr>
 											<td class="text-center"><?php echo $row['id'] ?></td>
 											<td style="width:100px">
-												<img src="public/images/banners/<?php echo $row['img'] ?>" alt="<?php echo $row['title'] ?>" class="img-responsive">
+												<img src="<?php echo base_url('public/images/banners/' . $row['img']); ?>" alt="<?php echo htmlspecialchars($row['title']); ?>" class="img-responsive">
 											</td>
-											<td><?php echo $row['title'] ?></td>
-											<td><?php echo $row['link'] ?></td>
-											<td class="text-center">
-												<a class="btn btn-success btn-xs" href="admin/sliders/restore/<?php echo $row['id'] ?>" role = "button">
-													<span class="glyphicon glyphicon-edit"></span>Khôi phục
-												</a>
-											</td>
-											<?php  
-												$quyen='';
-												if($user['role']==1){
-													$quyen.='
-														<td class="text-center">
-															<a class="btn btn-danger btn-xs" href="admin/sliders/delete/'.$row['id'].'" role = "button">
-																<span class="glyphicon glyphicon-trash"></span>Xóa VV
-															</a>
-														</td>
-													';
-
-												}else{
-													$quyen.='
-														<td class="text-center">
-															<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
-														</td>';
-												}
-												echo $quyen;
-											?>
+											<td><?php echo htmlspecialchars($row['title']); ?></td>
+											<td><?php echo htmlspecialchars($row['link']); ?></td>
+											<?php if($user['role']==1): ?>
+												<td class="text-center">
+													<a class="btn btn-success btn-xs" href="<?php echo base_url('admin/sliders/restore/'.$row['id']); ?>" role="button">
+														<span class="glyphicon glyphicon-edit"></span> Khôi phục
+													</a>
+												</td>
+												<td class="text-center">
+													<a class="btn btn-danger btn-xs" href="<?php echo base_url('admin/sliders/delete/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa vĩnh viễn slider này?');" role="button">
+														<span class="glyphicon glyphicon-trash"></span> Xóa VV
+													</a>
+												</td>
+											<?php else: ?>
+												<td class="text-center" colspan="2">
+													<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
+												</td>
+											<?php endif; ?>
 										</tr>
 									<?php endforeach; ?>
 									</tbody>

@@ -6,7 +6,8 @@ class Phantrang{
 		$page=$url[count($url)-1];
 		if(is_numeric($page))
 		{
-			return $page;
+			$page = (int)$page;
+			return ($page >= 1) ? $page : 1;
 		}
 		else
 		{
@@ -16,7 +17,7 @@ class Phantrang{
 
 	function PageFirst($limit, $current)
 	{
-		return ($current == 1)?0:(($current-1)*$limit);
+		return ($current <= 1) ? 0 : (($current - 1) * $limit);
 	}
 
 	function PagePer($total, $current, $limit, $url='')

@@ -145,8 +145,8 @@
                                 <div class="input-with-icon has-action-btn">
                                     <i class="fa fa-key input-icon"></i>
                                     <input type="password" id="smtp_pwd" class="form-control modern-input" name="mail_smtp_password" 
-                                           placeholder="Mật khẩu 16 ký tự ứng dụng Google" 
-                                           value="<?php echo htmlspecialchars(isset($row['mail_smtp_password']) ? $row['mail_smtp_password'] : ''); ?>">
+                                           placeholder="<?php echo !empty($row['mail_smtp_password']) ? 'Đã lưu mật khẩu ứng dụng (để trống nếu giữ nguyên)' : 'Mật khẩu 16 ký tự ứng dụng Google'; ?>" 
+                                           value="" autocomplete="new-password">
                                     <button type="button" class="btn-toggle-pwd" id="toggle_pwd" title="Ẩn/Hiện mật khẩu">
                                         <i class="fa fa-eye" id="pwd_icon"></i>
                                     </button>

@@ -10,7 +10,7 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Product extends CI_Controller {
+class Product extends Admin_Controller {
 
 	public function __construct(){
 		parent::__construct();
@@ -19,12 +19,7 @@ class Product extends CI_Controller {
 		$this->load->model('backend/Mnguoidung');
 		$this->load->model('backend/Mnhacungcap');
 		$this->load->model('backend/Mchitietdonhang');
-    $this->load->model('backend/Mdonhang');
-		if(!$this->session->userdata('sessionadmin')){
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
-		$this->data['com']='product';
+		$this->data['com'] = 'product';
 	}
 
 	public function index(){
@@ -62,42 +57,39 @@ class Product extends CI_Controller {
 	}
 
 	public function insert(){
-    $user_role=$this->session->userdata('sessionadmin');
-    if($user_role['role']==2){
-      redirect('admin/E403/index','refresh');
-    }
-    $user_role=$this->session->userdata('sessionadmin');
-    if($user_role['role']==2){
-      redirect('admin/E403/index','refresh');
-    }
+		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
+		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
 		$this->load->library('form_validation');
 		$this->load->library('session');
 		$this->load->library('alias');
-		$this->form_validation->set_rules('name', 'Tên sản phẩm', 'required|is_unique[products.name]');
-		$this->form_validation->set_rules('catid', 'Loại sản phẩm', 'required');
-		$this->form_validation->set_rules('producer', 'Nhà cung cấp', 'required');
+		$this->form_validation->set_rules('name', 'Tên sản phẩm', 'required|trim|is_unique[products.name]');
+		$this->form_validation->set_rules('catid', 'Loại sản phẩm', 'required|integer|greater_than[0]');
+		$this->form_validation->set_rules('producer', 'Nhà cung cấp', 'required|integer|greater_than[0]');
 		$this->form_validation->set_rules('price_buy','Giá bán','required|callback_check');
 		if ($this->form_validation->run() == TRUE){
+			$prodName = trim((string)$this->input->post('name', TRUE));
+			$producerId = (int)$this->input->post('producer');
+			$statusVal = (int)$this->input->post('status');
 			$mydata= array(
-				'catid'=>$_POST['catid'],
-				'producer'=>$_POST['producer'],
-				'producer_id'=>$_POST['producer'],
-				'name' =>$_POST['name'], 
-				'alias' =>$string=$this->alias->str_alias($_POST['name']),
-				'detail'=>$_POST['detail'], 
-				'sortDesc'=>$_POST['sortDesc'], 
-				'number'=>$_POST['number'],
-				'sale'=>$_POST['sale_of'],
-				'price'=>$_POST['price_root'],
-				'price_sale'=>$_POST['price_buy'],
-				'created_at'=>$today,
-				'created_by'=>$this->session->userdata('id'),
-				'updated_at'=>$today,
-				'modified_by'=>$this->session->userdata('id'),
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'catid'       => (int)$this->input->post('catid'),
+				'producer'    => $producerId,
+				'producer_id' => $producerId,
+				'name'        => $prodName, 
+				'alias'       => $this->alias->str_alias($prodName),
+				'detail'      => (string)$this->input->post('detail', TRUE), 
+				'sortDesc'    => (string)$this->input->post('sortDesc', TRUE), 
+				'number'      => max(0, (int)$this->input->post('number')),
+				'sale'        => max(0, min(100, (int)$this->input->post('sale_of'))),
+				'price'       => max(0, (int)$this->input->post('price_root')),
+				'price_sale'  => max(0, (int)$this->input->post('price_buy')),
+				'created_at'  => $today,
+				'created_by'  => $admin_id,
+				'updated_at'  => $today,
+				'modified_by' => $admin_id,
+				'trash'       => 1,
+				'status'      => in_array($statusVal, [0, 1], true) ? $statusVal : 1
 			);
 			// Kiểm tra bắt buộc phải chọn ảnh đại diện cho sản phẩm mới
 			if (empty($_FILES['img']['name'])) {
@@ -170,9 +162,13 @@ class Product extends CI_Controller {
          }
 
          function check(){
-           $giaban= $this->input->post('price_buy');
-           $giagoc= $this->input->post('price_root');
-           if($giaban>$giagoc){
+           $giaban = (float)$this->input->post('price_buy');
+           $giagoc = (float)$this->input->post('price_root');
+           if($giaban < 0 || $giagoc < 0){
+            $this->form_validation->set_message(__FUNCTION__,'Giá sản phẩm phải lớn hơn hoặc bằng 0');
+            return FALSE;
+           }
+           if($giaban > $giagoc){
             $this->form_validation->set_message(__FUNCTION__,'Bạn phải nhập giá bán nhỏ hơn hoặc bằng giá gốc');
             return FALSE;
           }else{
@@ -181,38 +177,45 @@ class Product extends CI_Controller {
         }
 
         public function update($id){
-          $user_role=$this->session->userdata('sessionadmin');
-    if($user_role['role']==2){
-      redirect('admin/E403/index','refresh');
-    }
-         $this->data['row']=$this->Msanpham->product_detail($id);
+         $this->_check_super_admin();
+         $row_old = $this->Msanpham->product_detail($id);
+         if(!$row_old){
+             $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');
+             redirect('admin/product','refresh');
+             return;
+         }
+         $this->data['row'] = $row_old;
          $d=getdate();
          $today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
+         $admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
          $this->load->library('form_validation');
          $this->load->library('session');
          $this->load->library('alias');
-         $this->form_validation->set_rules('name', 'Tên sản phẩm', 'required');
-         $this->form_validation->set_rules('catid', 'Loại sản phẩm', 'required');
-         $this->form_validation->set_rules('producer', 'Nhà cung cấp', 'required');
+         $this->form_validation->set_rules('name', 'Tên sản phẩm', 'required|trim');
+         $this->form_validation->set_rules('catid', 'Loại sản phẩm', 'required|integer|greater_than[0]');
+         $this->form_validation->set_rules('producer', 'Nhà cung cấp', 'required|integer|greater_than[0]');
          $this->form_validation->set_rules('price_buy','Giá bán','required|callback_check');
          if ($this->form_validation->run() == TRUE){
+          $prodName = trim((string)$this->input->post('name', TRUE));
+          $producerId = (int)$this->input->post('producer');
+          $statusVal = (int)$this->input->post('status');
           $mydata= array(
-           'catid'=>$_POST['catid'],
-           'producer'=>$_POST['producer'],
-           'producer_id'=>$_POST['producer'],
-           'name' =>$_POST['name'], 
-           'alias' =>$string=$this->alias->str_alias($_POST['name']),
-           'detail'=>$_POST['detail'], 
-           'sortDesc'=>$_POST['sortDesc'],
-           'sale'=>$_POST['sale_of'],
-           'price'=>$_POST['price_root'],
-           'price_sale'=>$_POST['price_buy'],
-           'updated_at'=>$today,
-           'modified_by'=>$this->session->userdata('id'),
-           'status'=>$_POST['status']
+           'catid'       => (int)$this->input->post('catid'),
+           'producer'    => $producerId,
+           'producer_id' => $producerId,
+           'name'        => $prodName, 
+           'alias'       => $this->alias->str_alias($prodName),
+           'detail'      => (string)$this->input->post('detail', TRUE), 
+           'sortDesc'    => (string)$this->input->post('sortDesc', TRUE),
+           'sale'        => max(0, min(100, (int)$this->input->post('sale_of'))),
+           'price'       => max(0, (int)$this->input->post('price_root')),
+           'price_sale'  => max(0, (int)$this->input->post('price_buy')),
+           'updated_at'  => $today,
+           'modified_by' => $admin_id,
+           'status'      => in_array($statusVal, [0, 1], true) ? $statusVal : 1
          );
          
-         // Thêm logic xử lý upload ảnh khi cập nhật
+         // Cấu hình xử lý upload ảnh khi cập nhật
          $config = array(
              'upload_path'   => './public/images/products/',
              'allowed_types' => 'jpg|jpeg|png|gif|webp',
@@ -220,16 +223,24 @@ class Product extends CI_Controller {
              'encrypt_name'  => TRUE
          );
          $this->load->library('upload', $config);
-         $this->upload->initialize($config);
 
          // Upload ảnh đại diện mới nếu có
-         if (!empty($_FILES['img']['name']) && $this->upload->do_upload('img')){
-             $data = $this->upload->data();
-             $mydata['avatar'] = $data['file_name'];
-             // Xóa ảnh cũ để tiết kiệm bộ nhớ (tùy chọn)
-             $row_old = $this->Msanpham->product_detail($id);
-             if(!empty($row_old['avatar']) && $row_old['avatar'] != 'default.png' && file_exists('./public/images/products/'.$row_old['avatar'])){
-                 @unlink('./public/images/products/'.$row_old['avatar']);
+         if (!empty($_FILES['img']['name'])) {
+             $this->upload->initialize($config);
+             if ($this->upload->do_upload('img')) {
+                 $data = $this->upload->data();
+                 $mydata['avatar'] = $data['file_name'];
+                 if (!empty($row_old['avatar']) && $row_old['avatar'] != 'default.png' && file_exists('./public/images/products/' . $row_old['avatar'])) {
+                     @unlink('./public/images/products/' . $row_old['avatar']);
+                 }
+             } else {
+                 $this->session->set_flashdata('error', 'Lỗi tải ảnh đại diện: ' . strip_tags($this->upload->display_errors()));
+                 $this->data['listcat'] = $this->Mdanhmuc->category_brand_list();
+                 $this->data['listproducer'] = $this->Mnhacungcap->producer_list();
+                 $this->data['view'] = 'update';
+                 $this->data['title'] = 'Cập nhật sản phẩm';
+                 $this->load->view('backend/layout', $this->data);
+                 return;
              }
          }
 
@@ -239,11 +250,13 @@ class Product extends CI_Controller {
              $count = count($file['name']);
              $img_list = '';
              for($i=0; $i<$count; $i++){
+                 if (empty($file['name'][$i])) continue;
                  $_FILES['userfile']['name']     = $file['name'][$i];
                  $_FILES['userfile']['type']     = $file['type'][$i];
                  $_FILES['userfile']['tmp_name'] = $file['tmp_name'][$i];
                  $_FILES['userfile']['error']    = $file['error'][$i];
                  $_FILES['userfile']['size']     = $file['size'][$i];
+                 $this->upload->initialize($config);
                  if($this->upload->do_upload('userfile')){
                      $data = $this->upload->data();
                      $img_list .= $data['file_name'].'#';
@@ -251,12 +264,21 @@ class Product extends CI_Controller {
              }
              if($img_list != '') {
                  $mydata['img'] = rtrim($img_list, '#');
+                 if (!empty($row_old['img'])) {
+                     foreach (explode('#', $row_old['img']) as $old_img) {
+                         $old_img = trim($old_img);
+                         if ($old_img !== '' && $old_img !== 'default.png' && file_exists('./public/images/products/' . $old_img)) {
+                             @unlink('./public/images/products/' . $old_img);
+                         }
+                     }
+                 }
              }
          }
 
               $this->Msanpham->product_update($mydata, $id);
               $this->session->set_flashdata('success', 'Cập nhật sản phẩm thành công');
               redirect('admin/product','refresh');
+              return;
             } 
             $this->data['listcat'] = $this->Mdanhmuc->category_brand_list();
             $this->data['listproducer'] = $this->Mnhacungcap->producer_list();
@@ -266,14 +288,16 @@ class Product extends CI_Controller {
           }
 
           public function status($id){
+           $this->_check_super_admin();
            $row=$this->Msanpham->product_detail($id);
            if(!$row) {
                $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');
                redirect('admin/product/','refresh');
                return;
            }
+           $admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
            $status=($row['status']==1)?0:1;
-           $mydata= array('status' => $status,'modified_by'=>$this->session->userdata('id'));
+           $mydata= array('status' => $status,'modified_by'=>$admin_id);
            $this->Msanpham->product_update($mydata, $id);
            $status_label = ($status == 1) ? 'Hiển thị' : 'Tạm ẩn';
            $this->session->set_flashdata('success', 'Đã chuyển sản phẩm [' . $row['name'] . '] sang trạng thái ' . $status_label . ' thành công!');
@@ -294,6 +318,13 @@ class Product extends CI_Controller {
          }
 
          public function trash($id){
+            $this->_check_super_admin();
+            $row = $this->Msanpham->product_detail($id);
+            if(!$row) {
+                $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');
+                redirect('admin/product','refresh');
+                return;
+            }
             // Kiểm tra xem sản phẩm đã có trong đơn hàng nào chưa (bảng order_items)
             $this->db->where('product_id', $id);
             $count = $this->db->count_all_results('order_items');
@@ -302,7 +333,8 @@ class Product extends CI_Controller {
             $this->session->set_flashdata('error', 'Đã có khách hàng đặt mua, không thể xóa !');
             redirect('admin/product','refresh');
           }else{
-            $mydata= array('trash' => 0,'modified_by'=>$this->session->userdata('id'),);
+            $admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
+            $mydata= array('trash' => 0,'modified_by'=>$admin_id);
             $this->Msanpham->product_update($mydata, $id);
             $this->session->set_flashdata('success', 'Xóa sản phẩm vào thùng rác thành công');
             redirect('admin/product','refresh');
@@ -310,17 +342,45 @@ class Product extends CI_Controller {
         }
 
         public function restore($id){
+         $this->_check_super_admin();
+         $row = $this->Msanpham->product_detail($id);
+         if(!$row) {
+             $this->session->set_flashdata('error', 'Sản phẩm không tồn tại!');
+             redirect('admin/product/recyclebin','refresh');
+             return;
+         }
          $this->Msanpham->product_restore($id);
          $this->session->set_flashdata('success', 'Khôi phục sản phẩm thành công');
          redirect('admin/product/recyclebin','refresh');
        }
 
        public function delete($id){
+         $this->_check_super_admin();
          $this->load->helper('file');
          $row = $this->Msanpham->product_detail($id);
-         // Xóa file ảnh đại diện nếu tồn tại
-         if(!empty($row['avatar'])){
-             @unlink("public/images/products/" . $row['avatar']);
+         if(!$row) {
+             $this->session->set_flashdata('error', 'Sản phẩm không tồn tại!');
+             redirect('admin/product/recyclebin','refresh');
+             return;
+         }
+         $order_count = $this->db->where('product_id', (int)$id)->count_all_results('order_items');
+         if($order_count > 0) {
+             $this->session->set_flashdata('error', 'Sản phẩm đã phát sinh trong đơn hàng, không thể xóa vĩnh viễn!');
+             redirect('admin/product/recyclebin','refresh');
+             return;
+         }
+         // Xóa ảnh đại diện nếu tồn tại
+         if(!empty($row['avatar']) && $row['avatar'] != 'default.png' && file_exists('public/images/products/' . $row['avatar'])){
+             @unlink('public/images/products/' . $row['avatar']);
+         }
+         // Xóa các ảnh chi tiết nếu tồn tại
+         if(!empty($row['img'])){
+             foreach(explode('#', $row['img']) as $gallery_img){
+                 $gallery_img = trim($gallery_img);
+                 if($gallery_img !== '' && $gallery_img !== 'default.png' && file_exists('public/images/products/' . $gallery_img)){
+                     @unlink('public/images/products/' . $gallery_img);
+                 }
+             }
          }
          $this->Msanpham->product_delete($id);
          $this->session->set_flashdata('success', 'Xóa sản phẩm thành công');
@@ -328,26 +388,45 @@ class Product extends CI_Controller {
        }
 
        public function import($id){
+         $this->_check_super_admin();
          $row=$this->Msanpham->product_detail($id);
+         if(!$row) {
+             $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');
+             redirect('admin/product','refresh');
+             return;
+         }
          $d=getdate();
          $today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
+         $admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
          $this->load->library('form_validation');
          $this->load->library('session');
-         $this->load->library('alias');
-         $this->form_validation->set_rules('number', 'Số lượng', 'required');
+         $this->form_validation->set_rules('number', 'Số lượng', 'required|integer|greater_than[0]');
          if ($this->form_validation->run() == TRUE){
+          $qty = (int)$this->input->post('number');
           $mydata= array(
-           'number'=>$row['number']+$_POST['number'],
+           'number'=>(int)$row['number'] + $qty,
            'updated_at'=>$today,
-           'modified_by'=>$this->session->userdata('id')
+           'modified_by'=>$admin_id
          );
           $this->Msanpham->product_update($mydata, $id);
-          $this->session->set_flashdata('success', 'Cập nhật sản phẩm thành công');
+          if ($this->db->table_exists('stock_logs')) {
+              $note_col = $this->db->field_exists('note', 'stock_logs') ? 'note' : 'ote';
+              $this->db->insert('stock_logs', array(
+                  'product_id'    => (int)$id,
+                  'change_amount' => $qty,
+                  'change_type'   => 'import',
+                  $note_col       => 'Nhập kho từ trang quản trị',
+                  'updated_by'    => $admin_id > 0 ? $admin_id : null,
+                  'created_at'    => date('Y-m-d H:i:s')
+              ));
+          }
+          $this->session->set_flashdata('success', 'Cập nhật nhập kho sản phẩm thành công');
           redirect('admin/product','refresh');
+          return;
         }
         $this->data['row']=$row;
         $this->data['view']='import';
-        $this->data['title']='Cập nhật sản phẩm';
+        $this->data['title']='Nhập kho sản phẩm';
         $this->load->view('backend/layout', $this->data);
       }
       // public function quicksearch(){

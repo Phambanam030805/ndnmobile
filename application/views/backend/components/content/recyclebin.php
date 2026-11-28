@@ -2,7 +2,7 @@
 	<section class="content-header">
 		<h1><i class="glyphicon glyphicon-text-background"></i> Thùng rác bài viết</h1>
 		<div class="breadcrumb">
-			<a class="btn btn-primary btn-sm" href="admin/content" role="button">
+			<a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/content'); ?>" role="button">
 				<span class="glyphicon glyphicon-remove do_nos"></span> Thoát
 			</a>
 		</div>
@@ -38,39 +38,35 @@
 											</tr>
 										</thead>
 										<tbody>
-											<?php foreach ($list as $row): ?>
+											<?php foreach ($list as $row): 
+												$imgSrc = (!empty($row['img']) && (strpos($row['img'], 'http://') === 0 || strpos($row['img'], 'https://') === 0))
+													? $row['img']
+													: (!empty($row['img']) ? base_url('public/images/posts/' . $row['img']) : base_url('public/images/favicon.svg'));
+											?>
 												<tr>
 													<td class="text-center"><?php echo $row['id'] ?></td>
 													<td>
-														<img src="public/images/posts/<?php echo $row['img'] ?>" alt="<?php echo $row['title'] ?>" class="img-responsive">
+														<img src="<?php echo $imgSrc; ?>" alt="<?php echo htmlspecialchars($row['title']); ?>" class="img-responsive">
 													</td>
-													<td><?php echo $row['title'] ?></td>
-													<td><?php echo $row['created'] ?></td>
-													<td><?php $name=$this->Mnguoidung->user_name($row['created_by']); echo $name; ?></td>
-													<td class="text-center">
-														<a class="btn btn-success btn-xs" href="admin/content/restore/<?php echo $row['id'] ?>" role = "button">
-															<span class="glyphicon glyphicon-edit"></span>Khôi phục
-														</a>
-													</td>
-													<?php  
-													$quyen='';
-													if($user['role']==1){
-														$quyen.='
+													<td><?php echo htmlspecialchars($row['title']); ?></td>
+													<td><?php echo !empty($row['created_at']) ? $row['created_at'] : '---'; ?></td>
+													<td><?php $name=$this->Mnguoidung->user_name($row['created_by']); echo htmlspecialchars($name); ?></td>
+													<?php if($user['role']==1): ?>
 														<td class="text-center">
-														<a class="btn btn-danger btn-xs" href="admin/content/delete/'.$row['id'].'" role = "button">
-														<span class="glyphicon glyphicon-trash"></span>Xóa VV
-														</a>
+															<a class="btn btn-success btn-xs" href="<?php echo base_url('admin/content/restore/'.$row['id']); ?>" role="button">
+																<span class="glyphicon glyphicon-edit"></span> Khôi phục
+															</a>
 														</td>
-														';
-
-													}else{
-														$quyen.='
 														<td class="text-center">
-														<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
-														</td>';
-													}
-													echo $quyen;
-													?>
+															<a class="btn btn-danger btn-xs" href="<?php echo base_url('admin/content/delete/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa vĩnh viễn bài viết này?');" role="button">
+																<span class="glyphicon glyphicon-trash"></span> Xóa VV
+															</a>
+														</td>
+													<?php else: ?>
+														<td class="text-center" colspan="2">
+															<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
+														</td>
+													<?php endif; ?>
 												</tr>
 											<?php endforeach; ?>
 										</tbody>

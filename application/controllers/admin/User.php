@@ -22,10 +22,12 @@ class User extends CI_Controller {
 	{
 		// Nếu đã đăng nhập admin rồi thì vào thẳng trang quản trị
 		if($this->session->userdata('sessionadmin')){
-			redirect('admin','refresh');
+			redirect('admin', 'location', 302);
+			exit;
 		}
 		// Dùng chung trang đăng nhập tại website (/dang-nhap)
-		redirect('dang-nhap','refresh');
+		redirect('dang-nhap', 'location', 302);
+		exit;
 	}
 
 	public function logout()
@@ -33,7 +35,8 @@ class User extends CI_Controller {
 		$array_items = array('sessionadmin', 'id', 'fullname', 'img');
 		$this->session->unset_userdata($array_items);
 		// Chuyển hướng về trang đăng nhập chung tại website
-		redirect('dang-nhap','refresh');
+		redirect('dang-nhap', 'location', 302);
+		exit;
 	}
 
 }

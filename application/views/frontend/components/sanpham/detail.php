@@ -145,8 +145,8 @@
                                     </span>
                                     <span class="pdp-stock-badge" id="pdp-stock-badge">
                                         <?php 
-                                        $stock_qty = (int)$row['number'] - (int)$row['number_buy'];
-                                        if($stock_qty > 0 && $row['status'] == 1):
+                                        $stock_qty = isset($available_stock) ? (int)$available_stock : $this->Msanpham->get_available_stock($row['id'], $row);
+                                        if($stock_qty > 0):
                                         ?>
                                             <span class="badge-stock in-stock"><i class="fa fa-check-circle"></i> Còn hàng (<?php echo $stock_qty; ?> máy)</span>
                                         <?php else: ?>

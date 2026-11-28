@@ -1,13 +1,12 @@
-<?php echo form_open('admin/customer/insert'); ?>
 <div class="content-wrapper" style="min-height: 454px;">
-    <form action="http://kimhongphat.com/khpquanly/customer/insert.html" method="post" accept-charset="utf-8">
+    <?php echo form_open('admin/customer/insert'); ?>
         <section class="content-header">
             <h1><i class="fa fa-user-plus"></i> Thêm thành viên</h1>
             <div class="breadcrumb">
                 <button name="THEM_NEW" type="submit" class="btn btn-primary btn-sm">
                         <span class="glyphicon glyphicon-floppy-save"></span> Lưu [Thêm]
                 </button>
-                <a class="btn btn-primary btn-sm" href="khpquanly/customer" role="button">
+                <a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/customer'); ?>" role="button">
                     <span class="glyphicon glyphicon-remove"></span> Thoát
                 </a>
             </div>
@@ -60,5 +59,5 @@
                 </div><!-- /.col -->
             </div><!-- /.row -->
         </section><!-- /.content -->
-    </form>        
+    <?php echo form_close(); ?>        
 </div>

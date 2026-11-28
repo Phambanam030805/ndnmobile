@@ -197,21 +197,23 @@
                                                         <i class="fa fa-eye"></i> Xem
                                                     </a>
 
-                                                    <!-- Bỏ lưu trữ (Đưa về danh sách chính) -->
-                                                    <a href="<?php echo base_url('admin/orders/unarchive/' . $val['id']); ?>" 
-                                                       onclick="return confirm('Bỏ lưu trữ đơn hàng #<?php echo htmlspecialchars($order_code); ?> và đưa về danh sách chính?');" 
-                                                       class="btn-action-pill btn-action-unarchive" 
-                                                       title="Bỏ lưu trữ (Khôi phục về bảng đơn chính)">
-                                                        <i class="fa fa-undo"></i> Bỏ lưu
-                                                    </a>
+                                                    <?php if($user['role'] == 1): ?>
+                                                        <!-- Bỏ lưu trữ (Đưa về danh sách chính) -->
+                                                        <a href="<?php echo base_url('admin/orders/unarchive/' . $val['id']); ?>" 
+                                                           onclick="return confirm('Bỏ lưu trữ đơn hàng #<?php echo htmlspecialchars($order_code); ?> và đưa về danh sách chính?');" 
+                                                           class="btn-action-pill btn-action-unarchive" 
+                                                           title="Bỏ lưu trữ (Khôi phục về bảng đơn chính)">
+                                                            <i class="fa fa-undo"></i> Bỏ lưu
+                                                        </a>
 
-                                                    <!-- Xóa vào thùng rác -->
-                                                    <a href="<?php echo base_url('admin/orders/trash/' . $val['id']); ?>" 
-                                                       onclick="return confirm('Chuyển đơn hàng lưu trữ #<?php echo htmlspecialchars($order_code); ?> vào Thùng rác?');" 
-                                                       class="btn-action-pill btn-action-trash" 
-                                                       title="Xóa vào thùng rác">
-                                                        <i class="fa fa-trash"></i>
-                                                    </a>
+                                                        <!-- Xóa vào thùng rác -->
+                                                        <a href="<?php echo base_url('admin/orders/trash/' . $val['id']); ?>" 
+                                                           onclick="return confirm('Chuyển đơn hàng lưu trữ #<?php echo htmlspecialchars($order_code); ?> vào Thùng rác?');" 
+                                                           class="btn-action-pill btn-action-trash" 
+                                                           title="Xóa vào thùng rác">
+                                                            <i class="fa fa-trash"></i>
+                                                        </a>
+                                                    <?php endif; ?>
                                                 </div>
                                             </td>
                                         </tr>

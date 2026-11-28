@@ -1,6 +1,6 @@
 <?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
-class Dashboard extends CI_Controller {
+class Dashboard extends Admin_Controller {
 
     public function __construct()
     {
@@ -9,16 +9,9 @@ class Dashboard extends CI_Controller {
         $this->load->model('backend/Mdanhmuc');
         $this->load->model('backend/Mnoidung');
         $this->load->model('backend/Mnguoidung');
-        $this->load->model('backend/Mdonhang');
         $this->load->model('backend/Mchitietdonhang');
         $this->load->model('backend/Mreview');
 
-        if(!$this->session->userdata('sessionadmin'))
-        {
-            redirect('admin/user/login','refresh');
-        }
-        
-        $this->data['user'] = $this->session->userdata('sessionadmin');
         $this->data['com'] = 'dashboard';
     }
 
@@ -69,13 +62,19 @@ class Dashboard extends CI_Controller {
         // Ưu tiên các sản phẩm thực tế có doanh số > 0 từ order_items hoặc number_buy
         $query_best_sellers = "
             SELECT p.id, p.name, p.avatar, p.price, p.price_sale,
-                   COALESCE(SUM(oi.count), p.number_buy, 0) as real_sold,
-                   COALESCE(SUM(oi.count * oi.price), (p.number_buy * IF(p.price_sale > 0, p.price_sale, p.price)), 0) as real_revenue
+                   COALESCE(s.sold_qty, p.number_buy, 0) as real_sold,
+                   COALESCE(s.sold_rev, p.number_buy * IF(p.price_sale > 0, p.price_sale, p.price), 0) as real_revenue
             FROM products p
-            LEFT JOIN order_items oi ON oi.product_id = p.id
-            LEFT JOIN orders o ON oi.order_id = o.id AND o.trash = 1 AND o.status = 2
+            LEFT JOIN (
+                SELECT oi.product_id,
+                       SUM(oi.count) as sold_qty,
+                       SUM(oi.count * oi.price) as sold_rev
+                FROM order_items oi
+                INNER JOIN orders o ON o.id = oi.order_id
+                WHERE o.trash = 1 AND o.status = 2
+                GROUP BY oi.product_id
+            ) s ON s.product_id = p.id
             WHERE p.status = 1 AND p.trash = 1
-            GROUP BY p.id
             ORDER BY real_sold DESC, p.number_buy DESC
             LIMIT 5
         ";

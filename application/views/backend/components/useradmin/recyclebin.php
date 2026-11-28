@@ -2,7 +2,7 @@
 	<section class="content-header">
 		<h1><i class="glyphicon glyphicon-cd"></i> Thùng rác tài khoản</h1>
 		<div class="breadcrumb">
-			<a class="btn btn-primary btn-sm" href="admin/useradmin" role="button">
+			<a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/useradmin'); ?>" role="button">
 				<span class="glyphicon glyphicon-remove do_nos"></span> Thoát
 			</a>
 		</div>
@@ -48,35 +48,28 @@
 									<tbody>
 									<?php foreach ($list as $row):?>
 										<tr>
-											<td class="text-center"><?php echo $row["id"] ?></td>
+											<td class="text-center"><?php echo (int)$row["id"] ?></td>
 											<td>
-												<p><?php echo $row["fullname"] ?></p>	
+												<p><?php echo html_escape((string)$row["fullname"]); ?></p>	
 											</td>
-											<td><?php echo $row["email"] ?></td>
-											<td><?php echo $row["phone"] ?></td>
-											<td class="text-center">
-												<a class="btn btn-success btn-xs" href="admin/useradmin/restore/<?php echo $row['id'] ?>" role = "button">
-													<span class="glyphicon glyphicon-edit"></span> Khôi phục
-												</a>
-											</td>
-											<?php  
-												$quyen='';
-												if($user['role']==1){
-													$quyen.='
-														<td class="text-center"><a class="btn btn-danger btn-xs" href="admin/useradmin/delete/'.$row['id'].'" role = "button">
-																<span class="glyphicon glyphicon-trash"></span>Xóa VV
-															</a>
-														</td>
-													';
-
-												}else{
-													$quyen.='
-														<td class="text-center">
-															<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
-														</td>';
-												}
-												echo $quyen;
-											?>
+											<td><?php echo html_escape((string)$row["email"]); ?></td>
+											<td><?php echo html_escape((string)$row["phone"]); ?></td>
+											<?php if($user['role']==1): ?>
+												<td class="text-center">
+													<a class="btn btn-success btn-xs" href="<?php echo base_url('admin/useradmin/restore/'.$row['id']); ?>" role="button">
+														<span class="glyphicon glyphicon-edit"></span> Khôi phục
+													</a>
+												</td>
+												<td class="text-center">
+													<a class="btn btn-danger btn-xs" href="<?php echo base_url('admin/useradmin/delete/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa vĩnh viễn tài khoản này?');" role="button">
+														<span class="glyphicon glyphicon-trash"></span> Xóa VV
+													</a>
+												</td>
+											<?php else: ?>
+												<td class="text-center" colspan="2">
+													<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
+												</td>
+											<?php endif; ?>
 										</tr>
 									<?php endforeach; ?>
 									</tbody>

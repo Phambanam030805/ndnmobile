@@ -191,38 +191,42 @@
 
                                             <td class="text-center">
                                                 <div class="process-action-wrap">
-                                                    <?php if($val['status'] == 0): ?>
-                                                        <!-- Chờ duyệt -> Duyệt đơn -->
-                                                        <a href="<?php echo base_url('admin/orders/status/' . $val['id']); ?>" 
-                                                           onclick="return confirm('Xác nhận DUYỆT ĐƠN HÀNG #<?php echo htmlspecialchars($order_code); ?> và chuyển sang đang giao hàng?');"
-                                                           class="btn-process-pill btn-process-approve" 
-                                                           title="Duyệt đơn và chuyển sang trạng thái đang giao hàng">
-                                                            <i class="fa fa-check-square-o"></i> Duyệt đơn
-                                                        </a>
-                                                        <a href="<?php echo base_url('admin/orders/cancelorder/' . $val['id']); ?>" 
-                                                           onclick="return confirm('Xác nhận HỦY đơn hàng #<?php echo htmlspecialchars($order_code); ?>?');"
-                                                           class="btn-process-pill btn-process-cancel" 
-                                                           title="Hủy đơn hàng">
-                                                            <i class="fa fa-times"></i> Hủy
-                                                        </a>
-                                                    <?php elseif($val['status'] == 1): ?>
-                                                        <!-- Đang giao -> Xác nhận giao thành công -->
-                                                        <a href="<?php echo base_url('admin/orders/status/' . $val['id']); ?>" 
-                                                           onclick="return confirm('Xác nhận đơn hàng #<?php echo htmlspecialchars($order_code); ?> ĐÃ GIAO THÀNH CÔNG và hoàn tất thanh toán?');"
-                                                           class="btn-process-pill btn-process-complete" 
-                                                           title="Xác nhận khách đã nhận hàng và hoàn tất thanh toán">
-                                                            <i class="fa fa-thumbs-up"></i> Đã giao & Thu tiền
-                                                        </a>
-                                                        <a href="<?php echo base_url('admin/orders/cancelorder/' . $val['id']); ?>" 
-                                                           onclick="return confirm('Xác nhận HỦY đơn hàng #<?php echo htmlspecialchars($order_code); ?>?');"
-                                                           class="btn-process-pill btn-process-cancel" 
-                                                           title="Hủy đơn hàng">
-                                                            <i class="fa fa-times"></i>
-                                                        </a>
+                                                    <?php if($user['role'] == 1): ?>
+                                                        <?php if($val['status'] == 0): ?>
+                                                            <!-- Chờ duyệt -> Duyệt đơn -->
+                                                            <a href="<?php echo base_url('admin/orders/status/' . $val['id']); ?>" 
+                                                               onclick="return confirm('Xác nhận DUYỆT ĐƠN HÀNG #<?php echo htmlspecialchars($order_code); ?> và chuyển sang đang giao hàng?');"
+                                                               class="btn-process-pill btn-process-approve" 
+                                                               title="Duyệt đơn và chuyển sang trạng thái đang giao hàng">
+                                                                <i class="fa fa-check-square-o"></i> Duyệt đơn
+                                                            </a>
+                                                            <a href="<?php echo base_url('admin/orders/cancelorder/' . $val['id']); ?>" 
+                                                               onclick="return confirm('Xác nhận HỦY đơn hàng #<?php echo htmlspecialchars($order_code); ?>?');"
+                                                               class="btn-process-pill btn-process-cancel" 
+                                                               title="Hủy đơn hàng">
+                                                                <i class="fa fa-times"></i> Hủy
+                                                            </a>
+                                                        <?php elseif($val['status'] == 1): ?>
+                                                            <!-- Đang giao -> Xác nhận giao thành công -->
+                                                            <a href="<?php echo base_url('admin/orders/status/' . $val['id']); ?>" 
+                                                               onclick="return confirm('Xác nhận đơn hàng #<?php echo htmlspecialchars($order_code); ?> ĐÃ GIAO THÀNH CÔNG và hoàn tất thanh toán?');"
+                                                               class="btn-process-pill btn-process-complete" 
+                                                               title="Xác nhận khách đã nhận hàng và hoàn tất thanh toán">
+                                                                <i class="fa fa-thumbs-up"></i> Đã giao & Thu tiền
+                                                            </a>
+                                                            <a href="<?php echo base_url('admin/orders/cancelorder/' . $val['id']); ?>" 
+                                                               onclick="return confirm('Xác nhận HỦY đơn hàng #<?php echo htmlspecialchars($order_code); ?>?');"
+                                                               class="btn-process-pill btn-process-cancel" 
+                                                               title="Hủy đơn hàng">
+                                                                <i class="fa fa-times"></i>
+                                                            </a>
+                                                        <?php else: ?>
+                                                            <span class="process-done-tag">
+                                                                <i class="fa fa-check"></i> Hoàn tất
+                                                            </span>
+                                                        <?php endif; ?>
                                                     <?php else: ?>
-                                                        <span class="process-done-tag">
-                                                            <i class="fa fa-check"></i> Hoàn tất
-                                                        </span>
+                                                        <span class="text-muted"><i class="fa fa-lock"></i> Khóa</span>
                                                     <?php endif; ?>
                                                 </div>
                                             </td>
@@ -236,21 +240,23 @@
                                                         <i class="fa fa-eye"></i> Xem
                                                     </a>
 
-                                                    <!-- Lưu trữ đơn hàng -->
-                                                    <a href="<?php echo base_url('admin/orders/do_archive/' . $val['id']); ?>" 
-                                                       onclick="return confirm('Chuyển đơn hàng #<?php echo htmlspecialchars($order_code); ?> vào kho Lưu trữ?');" 
-                                                       class="btn-action-pill btn-action-archive" 
-                                                       title="Lưu trữ đơn hàng (Cất vào kho hồ sơ)">
-                                                        <i class="fa fa-archive"></i>
-                                                    </a>
+                                                    <?php if($user['role'] == 1): ?>
+                                                        <!-- Lưu trữ đơn hàng -->
+                                                        <a href="<?php echo base_url('admin/orders/do_archive/' . $val['id']); ?>" 
+                                                           onclick="return confirm('Chuyển đơn hàng #<?php echo htmlspecialchars($order_code); ?> vào kho Lưu trữ?');" 
+                                                           class="btn-action-pill btn-action-archive" 
+                                                           title="Lưu trữ đơn hàng (Cất vào kho hồ sơ)">
+                                                            <i class="fa fa-archive"></i>
+                                                        </a>
 
-                                                    <!-- Xóa vào thùng rác -->
-                                                    <a href="<?php echo base_url('admin/orders/trash/' . $val['id']); ?>" 
-                                                       onclick="return confirm('Chuyển đơn hàng #<?php echo htmlspecialchars($order_code); ?> vào Thùng rác?');" 
-                                                       class="btn-action-pill btn-action-trash" 
-                                                       title="Xóa vào thùng rác">
-                                                        <i class="fa fa-trash"></i>
-                                                    </a>
+                                                        <!-- Xóa vào thùng rác -->
+                                                        <a href="<?php echo base_url('admin/orders/trash/' . $val['id']); ?>" 
+                                                           onclick="return confirm('Chuyển đơn hàng #<?php echo htmlspecialchars($order_code); ?> vào Thùng rác?');" 
+                                                           class="btn-action-pill btn-action-trash" 
+                                                           title="Xóa vào thùng rác">
+                                                            <i class="fa fa-trash"></i>
+                                                        </a>
+                                                    <?php endif; ?>
                                                 </div>
                                             </td>
                                         </tr>

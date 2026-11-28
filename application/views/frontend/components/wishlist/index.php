@@ -95,6 +95,9 @@
 </div>
 
 <script>
+var WL_CSRF_NAME = '<?php echo $this->security->get_csrf_token_name(); ?>';
+var WL_CSRF_HASH = '<?php echo $this->security->get_csrf_hash(); ?>';
+
 function removeWishlist(productId) {
     if(!confirm('Xóa sản phẩm này khỏi danh sách yêu thích?')) return;
     $.ajax({
@@ -102,14 +105,22 @@ function removeWishlist(productId) {
         type: 'GET',
         success: function(res) {
             try {
-                var r = JSON.parse(res);
+                var r = (typeof res === 'string') ? JSON.parse(res) : res;
                 if(r.status === 'success') {
-                    $('#wishlist-item-' + productId).fadeOut(300, function() { $(this).remove(); });
-                    // Cập nhật badge nếu có
-                    if($('.wishlist-count').length) {
-                        var count = parseInt($('.wishlist-count').text() || 0);
-                        $('.wishlist-count').text(Math.max(0, count - 1));
+                    $('#wishlist-item-' + productId).fadeOut(300, function() {
+                        $(this).remove();
+                        if($('.wishlist-card-item').length === 0) {
+                            location.reload();
+                        }
+                    });
+                    if(typeof r.count !== 'undefined') {
+                        $('#wishlist-count, .wishlist-count').text(r.count);
+                    } else if($('#wishlist-count').length) {
+                        var count = parseInt($('#wishlist-count').text() || 0, 10);
+                        $('#wishlist-count').text(Math.max(0, count - 1));
                     }
+                } else if(r.message) {
+                    alert(r.message);
                 }
             } catch(e) { location.reload(); }
         }
@@ -117,16 +128,21 @@ function removeWishlist(productId) {
 }
 
 function addToCartFromWishlist(productId, productName) {
+    var payload = { id: productId };
+    payload[WL_CSRF_NAME] = WL_CSRF_HASH;
     $.ajax({
-        url: base_url + 'addcart',
+        url: base_url + 'sanpham/addcart',
         type: 'POST',
-        data: { id: productId },
+        data: payload,
         success: function(res) {
             try {
-                var r = JSON.parse(res);
+                var r = (typeof res === 'string') ? JSON.parse(res) : res;
                 if(r.status === 'success') {
                     alert('Đã thêm "' + productName + '" vào giỏ hàng!');
-                    if(r.count) $('.cart-count').text(r.count);
+                    if(typeof r.count !== 'undefined') $('#cart-count, .cart-count').text(r.count);
+                    if(r.total) $('#cart-total').text(r.total);
+                } else if(r.message) {
+                    alert(r.message);
                 }
             } catch(e) {}
         }

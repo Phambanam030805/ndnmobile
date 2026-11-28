@@ -81,21 +81,21 @@
                                             </td>
                                             <td class="text-center">
                                                 <div class="action-btn-group">
-                                                    <!-- Nút Khôi phục -->
-                                                    <a class="btn-action-restore" href="<?php echo base_url('admin/category/restore/' . $val['id']); ?>" 
-                                                       title="Khôi phục loại sản phẩm này trở lại hệ thống">
-                                                        <i class="fa fa-undo"></i> Khôi phục
-                                                    </a>
-
-                                                    <!-- Nút Xóa vĩnh viễn -->
                                                     <?php if($user['role'] == 1): ?>
+                                                        <!-- Nút Khôi phục -->
+                                                        <a class="btn-action-restore" href="<?php echo base_url('admin/category/restore/' . $val['id']); ?>" 
+                                                           title="Khôi phục loại sản phẩm này trở lại hệ thống">
+                                                            <i class="fa fa-undo"></i> Khôi phục
+                                                        </a>
+
+                                                        <!-- Nút Xóa vĩnh viễn -->
                                                         <a class="btn-action-destroy" href="<?php echo base_url('admin/category/delete/' . $val['id']); ?>" 
                                                            onclick="return confirm('CẢNH BÁO: Bạn có chắc chắn muốn XÓA VĨNH VIỄN loại sản phẩm [<?php echo htmlspecialchars(addslashes($val['name'])); ?>]? Thao tác này KHÔNG thể hoàn tác!');" 
                                                            title="Xóa vĩnh viễn">
                                                             <i class="fa fa-trash"></i> Xóa VV
                                                         </a>
                                                     <?php else: ?>
-                                                        <span class="badge-lock" title="Chỉ Quản trị viên cấp cao mới có quyền xóa vĩnh viễn">
+                                                        <span class="badge-lock" title="Chỉ Quản trị viên cấp cao mới có quyền thao tác">
                                                             <i class="fa fa-lock"></i> Khóa
                                                         </span>
                                                     <?php endif; ?>

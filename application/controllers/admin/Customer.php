@@ -11,27 +11,16 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Customer extends CI_Controller {
-
-    protected $data = array(); 
+class Customer extends Admin_Controller {
 
     public function __construct()
     {
         parent::__construct();
         // Nạp các model cần thiết
         $this->load->model('backend/Mnguoidung');
-        $this->load->model('backend/Mdonhang');
         $this->load->model('frontend/Mkhachhang');
 
-        // Kiểm tra đăng nhập admin
-        if(!$this->session->userdata('sessionadmin'))
-        {
-            redirect('admin/user/login', 'refresh');
-        }
-
-        // Gán thông tin cơ bản
-        $this->data['user'] = $this->session->userdata('sessionadmin');
-        $this->data['com']  = 'customer';
+        $this->data['com'] = 'customer';
     }
 
     public function index()
@@ -77,6 +66,7 @@ class Customer extends CI_Controller {
         // Xử lý cập nhật trạng thái tài khoản (Hoạt động / Tạm khóa)
         if($this->input->post())
         {
+            $this->_check_super_admin();
             $status = (int)$this->input->post('status', TRUE);
             $mydata = array('status' => $status);
             $this->Mnguoidung->user_update($mydata, $id);
@@ -167,6 +157,7 @@ class Customer extends CI_Controller {
      */
     public function status($id)
     {
+        $this->_check_super_admin();
         $row = $this->Mnguoidung->user_detail($id);
         if(!$row || (int)$row['role'] !== 3)
         {
@@ -202,6 +193,15 @@ class Customer extends CI_Controller {
 
     public function trash($id)
     {
+        $this->_check_super_admin();
+        $row = $this->Mnguoidung->user_detail($id);
+        if(!$row || (int)$row['role'] !== 3)
+        {
+            $this->session->set_flashdata('error', 'Khách hàng không tồn tại!');
+            redirect('admin/customer', 'refresh');
+            return;
+        }
+
         $this->db->where('customer_id', $id);
         $count = $this->db->count_all_results('orders');
 
@@ -221,6 +221,14 @@ class Customer extends CI_Controller {
 
     public function restore($id)
     {
+        $this->_check_super_admin();
+        $row = $this->Mnguoidung->user_detail($id);
+        if(!$row || (int)$row['role'] !== 3)
+        {
+            $this->session->set_flashdata('error', 'Khách hàng không tồn tại!');
+            redirect('admin/customer/recyclebin', 'refresh');
+            return;
+        }
         $this->Mnguoidung->user_restore($id);
         $this->session->set_flashdata('success', 'Khôi phục khách hàng thành công');
         redirect('admin/customer/recyclebin', 'refresh');
@@ -228,6 +236,21 @@ class Customer extends CI_Controller {
 
     public function delete($id)
     {
+        $this->_check_super_admin();
+        $row = $this->Mnguoidung->user_detail($id);
+        if(!$row || (int)$row['role'] !== 3)
+        {
+            $this->session->set_flashdata('error', 'Khách hàng không tồn tại!');
+            redirect('admin/customer/recyclebin', 'refresh');
+            return;
+        }
+        $order_count = $this->db->where('customer_id', (int)$id)->count_all_results('orders');
+        if($order_count > 0)
+        {
+            $this->session->set_flashdata('error', 'Khách hàng đã có lịch sử đơn hàng, không thể xóa vĩnh viễn!');
+            redirect('admin/customer/recyclebin', 'refresh');
+            return;
+        }
         $this->Mnguoidung->user_delete($id);
         $this->session->set_flashdata('success', 'Xóa khách hàng thành công');
         redirect('admin/customer/recyclebin', 'refresh');

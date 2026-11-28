@@ -8,8 +8,7 @@
 
     <title>
         <?php 
-            if(isset($title)) echo $title;
-            else echo "NDN Mobile - Điện thoại di động chính hãng";
+            echo html_escape(isset($title) ? $title : 'NDN Mobile - Điện thoại di động chính hãng');
         ?>
     </title>
 
@@ -29,7 +28,6 @@
     <link href="<?php echo base_url('public/css/style-jc.css'); ?>" rel="stylesheet">
     <link href="<?php echo base_url('public/css/menu-tab.css'); ?>" rel="stylesheet">
     <link href="<?php echo base_url('public/css/style.css?v='.filemtime(FCPATH.'public/css/style.css')); ?>" rel="stylesheet">
-    <link href="<?php echo base_url('public/css/jquery.bxslider.css'); ?>" rel="stylesheet">
     <link href="<?php echo base_url('public/css/flexslider.css'); ?>" rel="stylesheet">
 
     <!-- jQuery (PHẢI TRƯỚC bootstrap.js) -->
@@ -67,10 +65,12 @@
 
 <!-- CONTENT -->
 <?php
-if (isset($com, $view)) {
+if (isset($com, $view) && file_exists(APPPATH.'views/frontend/components/'.$com.'/'.$view.'.php')) {
     $this->load->view('frontend/components/'.$com.'/'.$view);
-} else {
+} elseif (file_exists(APPPATH.'views/frontend/components/Error404/index.php')) {
     $this->load->view('frontend/components/Error404/index');
+} else {
+    echo '<div class="container" style="padding:60px 15px;text-align:center;"><h2>404 - Không tìm thấy trang</h2><p><a href="'.base_url().'" class="btn btn-danger">Quay về trang chủ</a></p></div>';
 }
 ?>
 
@@ -723,7 +723,7 @@ function sendAiMessage(text) {
                     res.products.forEach(function(p) {
                         prodHtml += `
                             <a href="${p.url}" target="_blank" class="ai-product-card">
-                                <img src="${p.avatar}" alt="${p.name}" onerror="this.src='<?php echo base_url('public/images/products/no-image.png'); ?>'">
+                                <img src="${p.avatar}" alt="${p.name}" onerror="this.src='<?php echo base_url('public/images/favicon.svg'); ?>'">
                                 <div class="ai-product-card-info">
                                     <div class="p-name">${p.name}</div>
                                     <div class="p-price">${p.price}</div>

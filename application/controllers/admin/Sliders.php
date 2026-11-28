@@ -10,19 +10,13 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Sliders extends CI_Controller {
+class Sliders extends Admin_Controller {
 
 	public function __construct()
 	{
 		parent::__construct();
 		$this->load->model('backend/Mnguoidung');
 		$this->load->model('backend/Mnoidung', 'Mtrinhchieu');
-		$this->load->model('backend/Mdonhang');
-		if(!$this->session->userdata('sessionadmin'))
-		{
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
 		$this->data['com']='sliders';
 	}
 
@@ -42,33 +36,35 @@ class Sliders extends CI_Controller {
 
 	public function insert()
 	{
-		$user_role=$this->session->userdata('sessionadmin');
-		if($user_role['role']==2){
-			redirect('admin/E403/index','refresh');
-		}
+		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
+		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
 		$this->load->library('form_validation');
 		$this->load->library('session');
 		$this->load->library('alias');
-		$this->form_validation->set_rules('name', 'Tên hình ảnh', 'required');
+		$this->form_validation->set_rules('name', 'Tên hình ảnh', 'required|trim');
 		if ($this->form_validation->run() == TRUE) 
 		{
+			$sliderName = trim((string)$this->input->post('name', TRUE));
+			$statusVal = (int)$this->input->post('status');
 			$mydata= array(
-				'title' =>$_POST['name'],
-				'link' =>$string=$this->alias->str_alias($_POST['name']),
-				'type' => 'slider',
-				'created_at'=>$today,
-				'created_by'=>$this->session->userdata('id'),
-				'updated_at'=>$today,
-				'modified_by'=>$this->session->userdata('id'),
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'title'       => $sliderName,
+				'link'        => $this->alias->str_alias($sliderName),
+				'type'        => 'slider',
+				'created_at'  => $today,
+				'created_by'  => $admin_id,
+				'updated_at'  => $today,
+				'modified_by' => $admin_id,
+				'trash'       => 1,
+				'status'      => in_array($statusVal, [0, 1], true) ? $statusVal : 1
 			);
 			$config['upload_path']          = './public/images/banners/';
-			$config['allowed_types']        = 'gif|jpg|png';
-			$config['max_size']             = 2000;
+			$config['allowed_types']        = 'gif|jpg|jpeg|png|webp';
+			$config['max_size']             = 5120;
+			$config['encrypt_name']         = TRUE;
 			$this->load->library('upload', $config);
+			$this->upload->initialize($config);
 			if ( $this->upload->do_upload('img'))
 			{
 				$data = $this->upload->data();
@@ -76,6 +72,7 @@ class Sliders extends CI_Controller {
 				$this->Mtrinhchieu->content_insert($mydata);
 				$this->session->set_flashdata('success', 'Thêm slider thành công');
 				redirect('admin/sliders/','refresh');
+				return;
 			}
 			else
 			{
@@ -97,40 +94,61 @@ class Sliders extends CI_Controller {
 
 	public function update($id)
 	{
-		$user_role=$this->session->userdata('sessionadmin');
-		if($user_role['role']==2){
-			redirect('admin/E403/index','refresh');
+		$this->_check_super_admin();
+		$row_old = $this->Mtrinhchieu->content_detail($id);
+		if (!$row_old || $row_old['type'] !== 'slider') {
+			$this->session->set_flashdata('error', 'Banner không tồn tại hoặc đã bị xóa!');
+			redirect('admin/sliders', 'refresh');
+			return;
 		}
-		$this->data['row']=$this->Mtrinhchieu->content_detail($id);
+		$this->data['row'] = $row_old;
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
+		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
 		$this->load->library('form_validation');
 		$this->load->library('session');
 		$this->load->library('alias');
-		$this->form_validation->set_rules('name', 'Tên hình ảnh', 'required');
-		$this->form_validation->set_rules('link', 'Liên kết', 'required');
+		$this->form_validation->set_rules('name', 'Tên hình ảnh', 'required|trim');
+		$this->form_validation->set_rules('link', 'Liên kết', 'required|trim');
 		if ($this->form_validation->run() == TRUE) 
 		{
+			$sliderLink = trim((string)$this->input->post('link', TRUE));
+			if (preg_match('/^\s*(javascript|data|vbscript):/i', $sliderLink)) {
+				$sliderLink = '';
+			}
+			$statusVal = (int)$this->input->post('status');
 			$mydata= array(
-				'link'=>$_POST['link'],
-				'title' =>$_POST['name'],
-				'updated_at'=>$today,
-				'modified_by'=>$this->session->userdata('id'),
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'link'        => $sliderLink,
+				'title'       => trim((string)$this->input->post('name', TRUE)),
+				'updated_at'  => $today,
+				'modified_by' => $admin_id,
+				'status'      => in_array($statusVal, [0, 1], true) ? $statusVal : 1
 			);
-			$config['upload_path']          = './public/images/banners/';
-			$config['allowed_types']        = 'gif|jpg|png';
-			$config['max_size']             = 2000;
-			$this->load->library('upload', $config);
-			if ( $this->upload->do_upload('img'))
-			{
-				$data = $this->upload->data();
-				$mydata['img']=$data['file_name'];
+			if (!empty($_FILES['img']['name'])) {
+				$config['upload_path']   = './public/images/banners/';
+				$config['allowed_types'] = 'gif|jpg|jpeg|png|webp';
+				$config['max_size']      = 5120;
+				$config['encrypt_name']  = TRUE;
+				$this->load->library('upload', $config);
+				$this->upload->initialize($config);
+				if ($this->upload->do_upload('img')) {
+					$data = $this->upload->data();
+					$mydata['img'] = $data['file_name'];
+					if (!empty($row_old['img']) && file_exists('./public/images/banners/' . $row_old['img'])) {
+						@unlink('./public/images/banners/' . $row_old['img']);
+					}
+				} else {
+					$this->session->set_flashdata('error', 'Lỗi tải ảnh: ' . $this->upload->display_errors('', ''));
+					$this->data['view'] = 'update';
+					$this->data['title'] = 'Cập nhật sliders';
+					$this->load->view('backend/layout', $this->data);
+					return;
+				}
 			}
 			$this->Mtrinhchieu->content_update($mydata, $id);
 			$this->session->set_flashdata('success', 'Cập nhật slider thành công');
 			redirect('admin/sliders/','refresh');
+			return;
 		} 
 		$this->data['view']='update';
 		$this->data['title']='Cập nhật sliders';
@@ -153,6 +171,13 @@ class Sliders extends CI_Controller {
 
 	public function trash($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mtrinhchieu->content_detail($id);
+		if (!$row || $row['type'] !== 'slider') {
+			$this->session->set_flashdata('error', 'Banner không tồn tại!');
+			redirect('admin/sliders', 'refresh');
+			return;
+		}
 		$mydata= array('trash' => 0);
 		$this->Mtrinhchieu->content_update($mydata, $id);
 		$this->session->set_flashdata('success', 'Xóa slider vào thùng rác thành công');
@@ -161,8 +186,9 @@ class Sliders extends CI_Controller {
 
 	public function status($id)
 	{
+		$this->_check_super_admin();
 		$row=$this->Mtrinhchieu->content_detail($id);
-		if(!$row) {
+		if(!$row || $row['type'] !== 'slider') {
 			$this->session->set_flashdata('error', 'Banner không tồn tại hoặc đã bị xóa!');
 			redirect('admin/sliders','refresh');
 			return;
@@ -171,12 +197,19 @@ class Sliders extends CI_Controller {
 		$mydata= array('status' => $status);
 		$this->Mtrinhchieu->content_update($mydata, $id);
 		$status_label = ($status == 1) ? 'Hiển thị' : 'Tạm ẩn';
-		$this->session->set_flashdata('success', 'Đã chuyển banner [' . $row['name'] . '] sang trạng thái ' . $status_label . ' thành công!');
+		$this->session->set_flashdata('success', 'Đã chuyển banner [' . $row['title'] . '] sang trạng thái ' . $status_label . ' thành công!');
 		redirect('admin/sliders','refresh');
 	}
 
 	public function restore($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mtrinhchieu->content_detail($id);
+		if (!$row || $row['type'] !== 'slider') {
+			$this->session->set_flashdata('error', 'Banner không tồn tại!');
+			redirect('admin/sliders/recyclebin', 'refresh');
+			return;
+		}
 		$this->Mtrinhchieu->content_restore($id);
 		$this->session->set_flashdata('success', 'Khôi phục slider thành công');
 		redirect('admin/sliders/recyclebin','refresh');
@@ -184,6 +217,16 @@ class Sliders extends CI_Controller {
 
 	public function delete($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mtrinhchieu->content_detail($id);
+		if (!$row || $row['type'] !== 'slider') {
+			$this->session->set_flashdata('error', 'Banner không tồn tại!');
+			redirect('admin/sliders/recyclebin', 'refresh');
+			return;
+		}
+		if (!empty($row['img']) && file_exists('./public/images/banners/' . $row['img'])) {
+			@unlink('./public/images/banners/' . $row['img']);
+		}
 		$this->Mtrinhchieu->content_delete($id);
 		$this->session->set_flashdata('success', 'Xóa slider thành công');
 		redirect('admin/sliders/recyclebin','refresh');

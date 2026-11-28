@@ -91,14 +91,16 @@
                                     ?>
                                 </div>
                                 <div class="status-action-box" style="margin-top: 12px;">
-                                    <?php if($stt == 0): ?>
-                                        <a href="<?php echo base_url('admin/orders/status/'.$order['id']); ?>" class="btn-quick-status btn-approve" onclick="return confirm('Xác nhận duyệt đơn hàng này?')">
-                                            <i class="fa fa-check"></i> Duyệt đơn ngay
-                                        </a>
-                                    <?php elseif($stt == 1): ?>
-                                        <a href="<?php echo base_url('admin/orders/status/'.$order['id']); ?>" class="btn-quick-status btn-deliver" onclick="return confirm('Xác nhận đã giao thành công và thu tiền?')">
-                                            <i class="fa fa-thumbs-up"></i> Xác nhận đã giao
-                                        </a>
+                                    <?php if($user['role'] == 1): ?>
+                                        <?php if($stt == 0): ?>
+                                            <a href="<?php echo base_url('admin/orders/status/'.$order['id']); ?>" class="btn-quick-status btn-approve" onclick="return confirm('Xác nhận duyệt đơn hàng này?')">
+                                                <i class="fa fa-check"></i> Duyệt đơn ngay
+                                            </a>
+                                        <?php elseif($stt == 1): ?>
+                                            <a href="<?php echo base_url('admin/orders/status/'.$order['id']); ?>" class="btn-quick-status btn-deliver" onclick="return confirm('Xác nhận đã giao thành công và thu tiền?')">
+                                                <i class="fa fa-thumbs-up"></i> Xác nhận đã giao
+                                            </a>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
                             </div>

@@ -23,7 +23,7 @@ $qr_url = "https://img.vietqr.io/image/{$bank_id}-{$account_no}-compact2.png?amo
                 </div>
                 <div>
                     <h3 style="margin: 0; font-size: 19px; font-weight: 700; color: #fff;">Cổng Thanh Toán Chuyển Khoản Trực Tuyến</h3>
-                    <p style="margin: 3px 0 0; font-size: 13px; opacity: 0.9;">Đơn hàng #<strong><?php echo $order['orderCode']; ?></strong></p>
+                    <p style="margin: 3px 0 0; font-size: 13px; opacity: 0.9;">Đơn hàng #<strong><?php echo html_escape($order['orderCode']); ?></strong></p>
                 </div>
             </div>
             <div style="text-align: right;" class="hidden-xs">
@@ -55,18 +55,18 @@ $qr_url = "https://img.vietqr.io/image/{$bank_id}-{$account_no}-compact2.png?amo
                     <div style="background: #f8f9fa; border-radius: 8px; padding: 15px 18px; margin-bottom: 20px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
                             <span style="color: #666; font-size: 13px;">Ngân hàng thụ hưởng:</span>
-                            <span style="font-weight: 700; color: #006837; font-size: 14px;"><?php echo $bank_name; ?></span>
+                            <span style="font-weight: 700; color: #006837; font-size: 14px;"><?php echo html_escape($bank_name); ?></span>
                         </div>
 
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
                             <span style="color: #666; font-size: 13px;">Chủ tài khoản:</span>
-                            <span style="font-weight: 700; color: #333; font-size: 14px; text-transform: uppercase;"><?php echo $account_name; ?></span>
+                            <span style="font-weight: 700; color: #333; font-size: 14px; text-transform: uppercase;"><?php echo html_escape($account_name); ?></span>
                         </div>
 
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px;">
                             <span style="color: #666; font-size: 13px;">Số tài khoản:</span>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <strong style="font-size: 17px; color: #006837; letter-spacing: 1px;" id="copy-acc"><?php echo $account_no; ?></strong>
+                                <strong style="font-size: 17px; color: #006837; letter-spacing: 1px;" id="copy-acc"><?php echo html_escape($account_no); ?></strong>
                                 <button type="button" class="btn btn-xs btn-default" onclick="copyText('copy-acc')" title="Sao chép"><i class="fas fa-copy"></i></button>
                             </div>
                         </div>
@@ -79,7 +79,7 @@ $qr_url = "https://img.vietqr.io/image/{$bank_id}-{$account_no}-compact2.png?amo
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span style="color: #666; font-size: 13px;">Nội dung chuyển khoản (bắt buộc):</span>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <strong style="font-size: 15px; color: #d70018; background: #fff; padding: 3px 8px; border: 1px dashed #d70018; border-radius: 4px;" id="copy-memo"><?php echo $memo; ?></strong>
+                                <strong style="font-size: 15px; color: #d70018; background: #fff; padding: 3px 8px; border: 1px dashed #d70018; border-radius: 4px;" id="copy-memo"><?php echo html_escape($memo); ?></strong>
                                 <button type="button" class="btn btn-xs btn-default" onclick="copyText('copy-memo')" title="Sao chép"><i class="fas fa-copy"></i></button>
                             </div>
                         </div>
@@ -91,7 +91,7 @@ $qr_url = "https://img.vietqr.io/image/{$bank_id}-{$account_no}-compact2.png?amo
 
                     <!-- Nút Xác Nhận Đã Thanh Toán -->
                     <div style="display: flex; gap: 12px;">
-                        <a href="<?php echo base_url('giohang/confirm_payment/' . $order['orderCode']); ?>" 
+                        <a href="<?php echo base_url('giohang/confirm_payment/' . rawurlencode($order['orderCode'])); ?>" 
                            class="btn btn-success btn-lg" 
                            style="flex: 1; background: #006837; border-color: #006837; font-weight: 700; font-size: 15px; border-radius: 8px; padding: 12px;">
                             <i class="fas fa-check-circle"></i> Tôi đã chuyển khoản thành công

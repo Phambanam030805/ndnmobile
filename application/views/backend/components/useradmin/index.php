@@ -67,22 +67,30 @@
 												<tr>
 													<td class="text-center" style="font-weight: 600; color: #64748b;"><?php echo $stt++; ?></td>
 													<td class="text-center" style="width: 80px;">
-														<img src="public/images/admin/<?php echo $row['img'] ?>" class="modern-avatar">
+														<img src="<?php echo base_url('public/images/admin/' . (!empty($row['img']) ? $row['img'] : 'default.png')); ?>" class="modern-avatar" onerror="this.onerror=null; this.src='<?php echo base_url('public/images/favicon.svg'); ?>';">
 													</td>
-													<td><?php echo $row['fullname'] ?></td>
-													<td><?php echo $row['email'] ?></td>
-													<td><?php echo $row['phone'] ?></td>
-													<td><?php echo $row['address'] ?></td>
+													<td><?php echo htmlspecialchars($row['fullname']); ?></td>
+													<td><?php echo htmlspecialchars($row['email']); ?></td>
+													<td><?php echo htmlspecialchars($row['phone']); ?></td>
+													<td><?php echo htmlspecialchars($row['address']); ?></td>
 													<td class="text-center">
-														<a href="<?php echo base_url() ?>admin/useradmin/status/<?php echo $row['id'] ?>"
-														   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM KHÓA tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?\nNgười này sẽ không thể đăng nhập vào trang quản trị.' : 'Bạn có chắc chắn muốn KÍCH HOẠT lại tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?'; ?>');"
-														   title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm khóa' : 'Kích hoạt'; ?> tài khoản">
+														<?php if($user['role']==1): ?>
+															<a href="<?php echo base_url() ?>admin/useradmin/status/<?php echo $row['id'] ?>"
+															   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM KHÓA tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?\nNgười này sẽ không thể đăng nhập vào trang quản trị.' : 'Bạn có chắc chắn muốn KÍCH HOẠT lại tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?'; ?>');"
+															   title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm khóa' : 'Kích hoạt'; ?> tài khoản">
+																<?php if($row['status']==1):?>
+																	<span class="glyphicon glyphicon-ok-circle mauxanh18"></span>
+																<?php else: ?>
+																	<span class="glyphicon glyphicon-remove-circle maudo"></span>
+																<?php endif; ?>
+															</a>
+														<?php else: ?>
 															<?php if($row['status']==1):?>
 																<span class="glyphicon glyphicon-ok-circle mauxanh18"></span>
 															<?php else: ?>
 																<span class="glyphicon glyphicon-remove-circle maudo"></span>
 															<?php endif; ?>
-														</a>
+														<?php endif; ?>
 													</td>
 
 													<?php  

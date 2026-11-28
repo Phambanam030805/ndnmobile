@@ -15,7 +15,7 @@
  * @property array $data
  */
 
-class Category extends CI_Controller {
+class Category extends Admin_Controller {
 
     public function __construct()
     {
@@ -23,15 +23,7 @@ class Category extends CI_Controller {
         $this->load->model('backend/Mdanhmuc');
         $this->load->model('backend/Mnguoidung');
         $this->load->model('backend/Msanpham');
-        $this->load->model('backend/Mdonhang');
-        
-        if (!$this->session->userdata('sessionadmin')) {
-            redirect('admin/user/login', 'refresh');
-        }
-
-        $this->data = [];
-        $this->data['user'] = $this->session->userdata('sessionadmin');
-        $this->data['com']  = 'category';
+        $this->data['com'] = 'category';
     }
 
     /**
@@ -71,39 +63,42 @@ class Category extends CI_Controller {
      */
     public function insert(): void
     {
-        $user_role = $this->session->userdata('sessionadmin');
-        if ($user_role['role'] == 2) {
-            redirect('admin/E403/index', 'refresh');
-        }
+        $this->_check_super_admin();
 
         $d = getdate();
         $this->load->library('alias');
         $this->load->library('form_validation');
         $today = $d['year'] . "/" . $d['mon'] . "/" . $d['mday'] . " " . $d['hours'] . ":" . $d['minutes'] . ":" . $d['seconds'];
+        $admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
 
         $this->form_validation->set_rules('name', 'Loại sản phẩm', 'required|is_unique[categories.name]|max_length[25]');
 
         if ($this->form_validation->run() == TRUE) {
+            $name = trim((string)$this->input->post('name', TRUE));
             $mydata = [
-                'name'       => $_POST['name'],
-                'link'       => $this->alias->str_alias($_POST['name']),
-                'orders'     => $_POST['orders'],
-                'status'     => $_POST['status'],
+                'name'       => $name,
+                'link'       => $this->alias->str_alias($name),
+                'status'     => (int)$this->input->post('status'),
                 'created_at' => $today,
-                'created_by' => $this->session->userdata('id'),
+                'created_by' => $admin_id,
                 'updated_at' => $today,
-                'updated_by' => $this->session->userdata('id'),
+                'updated_by' => $admin_id,
                 'trash'      => 1
             ];
 
-            $id = $_POST['parentid'] ?? 0;
-            if ($id == 0) {
+            $id = (int)$this->input->post('parentid');
+            if ($id <= 0) {
                 $mydata['level'] = 1;
-                $mydata['parentid'] = $id;
+                $mydata['parentid'] = null;
             } else {
                 $row = $this->Mdanhmuc->category_detail($id);
-                $mydata['level'] = (isset($row['level'])) ? $row['level'] + 1 : 1;
-                $mydata['parentid'] = $id;
+                if ($row) {
+                    $mydata['level'] = (int)$row['level'] + 1;
+                    $mydata['parentid'] = $id;
+                } else {
+                    $mydata['level'] = 1;
+                    $mydata['parentid'] = null;
+                }
             }
             $row_max = $this->db->select_max('orders')->get('categories')->row();
             $mydata['orders'] = (isset($row_max->orders)) ? $row_max->orders + 1 : 1;
@@ -125,6 +120,8 @@ class Category extends CI_Controller {
      */
     public function update(int $id): void
     {
+        $this->_check_super_admin();
+
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {
             $this->session->set_flashdata('error', 'Danh mục gốc mặc định của hệ thống được bảo vệ, không thể chỉnh sửa!');
@@ -132,42 +129,57 @@ class Category extends CI_Controller {
             return;
         }
 
-        $user_role = $this->session->userdata('sessionadmin');
-        if ($user_role['role'] == 2) {
-            redirect('admin/E403/index', 'refresh');
+        $this->data['row'] = $this->Mdanhmuc->category_detail($id);
+        if (!$this->data['row']) {
+            $this->session->set_flashdata('error', 'Loại sản phẩm không tồn tại hoặc đã bị xóa!');
+            redirect('admin/category', 'refresh');
+            return;
         }
 
-        $this->data['row'] = $this->Mdanhmuc->category_detail($id);
         $d = getdate();
         $today = $d['year'] . "/" . $d['mon'] . "/" . $d['mday'] . " " . $d['hours'] . ":" . $d['minutes'] . ":" . $d['seconds'];
+        $admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
         $this->load->library('alias');
         $this->load->library('form_validation');
         $this->form_validation->set_rules('name', 'Tên danh mục', 'required|max_length[25]');
 
         if ($this->form_validation->run() == TRUE) {
+            $idtmp = (int)$this->input->post('parentid');
+            if ($idtmp === (int)$id) {
+                $this->session->set_flashdata('error', 'Danh mục cha không được trùng với chính danh mục đang chỉnh sửa!');
+                redirect('admin/category/update/' . $id, 'refresh');
+                return;
+            }
+
+            $name = trim((string)$this->input->post('name', TRUE));
+            $orders_post = $this->input->post('orders');
             $mydata = [
-                'name'       => $_POST['name'],
-                'link'       => $this->alias->str_alias($_POST['name']),
-                'status'     => $_POST['status'],
-                'orders'     => $_POST['orders'],
+                'name'       => $name,
+                'link'       => $this->alias->str_alias($name),
+                'status'     => (int)$this->input->post('status'),
+                'orders'     => ($orders_post !== null && $orders_post !== '') ? (int)$orders_post : (int)$this->data['row']['orders'],
                 'updated_at' => $today,
-                'updated_by' => $this->session->userdata('id'),
-                'trash'      => 1
+                'updated_by' => $admin_id
             ];
 
-            $idtmp = $_POST['parentid'] ?? 0;
-            if ($idtmp == 0) {
+            if ($idtmp <= 0) {
                 $mydata['level'] = 1;
-                $mydata['parentid'] = $idtmp;
+                $mydata['parentid'] = null;
             } else {
                 $row = $this->Mdanhmuc->category_detail($idtmp);
-                $mydata['level'] = (isset($row['level'])) ? $row['level'] + 1 : 1;
-                $mydata['parentid'] = $idtmp;
+                if ($row) {
+                    $mydata['level'] = (int)$row['level'] + 1;
+                    $mydata['parentid'] = $idtmp;
+                } else {
+                    $mydata['level'] = 1;
+                    $mydata['parentid'] = null;
+                }
             }
 
             $this->Mdanhmuc->category_update($mydata, $id);
             $this->session->set_flashdata('success', 'Cập nhật danh mục thành công');
             redirect('admin/category', 'refresh');
+            return;
         }
 
         $this->data['view']  = 'update';
@@ -182,6 +194,8 @@ class Category extends CI_Controller {
      */
     public function status(int $id): void
     {
+        $this->_check_super_admin();
+
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {
             $this->session->set_flashdata('error', 'Danh mục gốc mặc định của hệ thống luôn luôn ở trạng thái hoạt động!');
@@ -190,7 +204,7 @@ class Category extends CI_Controller {
         }
 
         $row = $this->Mdanhmuc->category_detail($id);
-        if(!$row) {
+        if (!$row) {
             $this->session->set_flashdata('error', 'Loại sản phẩm không tồn tại hoặc đã bị xóa!');
             redirect('admin/category', 'refresh');
             return;
@@ -210,6 +224,8 @@ class Category extends CI_Controller {
      */
     public function trash(int $id): void
     {
+        $this->_check_super_admin();
+
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {
             $this->session->set_flashdata('error', 'Danh mục gốc mặc định của hệ thống không thể xóa vào thùng rác!');
@@ -218,6 +234,12 @@ class Category extends CI_Controller {
         }
 
         $row = $this->Mdanhmuc->category_detail($id);
+        if (!$row) {
+            $this->session->set_flashdata('error', 'Loại sản phẩm không tồn tại hoặc đã bị xóa!');
+            redirect('admin/category', 'refresh');
+            return;
+        }
+
         $count_product = $this->Msanpham->product_count_parentid($row['id']);
         $count_category = $this->Mdanhmuc->category_count_parentid($row['id']);
 
@@ -228,15 +250,14 @@ class Category extends CI_Controller {
             $this->session->set_flashdata('error', 'Danh mục này còn danh mục con bên trong! Không thể thực hiện!');
             redirect('admin/category', 'refresh');
         } else {
-           $mydata = ['trash' => 0];
+            $mydata = ['trash' => 0];
             $this->Mdanhmuc->category_update($mydata, $id);
 
-           // 🔥 ĐÁNH LẠI THỨ TỰ
-          $this->Mdanhmuc->reorder_sort_order();
+            // Đánh lại thứ tự
+            $this->Mdanhmuc->reorder_sort_order();
 
-          $this->session->set_flashdata('success', 'Xóa loại sản phẩm vào thùng rác thành công');
-           redirect('admin/category', 'refresh');
-
+            $this->session->set_flashdata('success', 'Xóa loại sản phẩm vào thùng rác thành công');
+            redirect('admin/category', 'refresh');
         }
     }
 
@@ -266,6 +287,13 @@ class Category extends CI_Controller {
      */
     public function restore(int $id): void
     {
+        $this->_check_super_admin();
+        $row = $this->db->where('id', $id)->get('categories')->row_array();
+        if (!$row) {
+            $this->session->set_flashdata('error', 'Loại sản phẩm không tồn tại!');
+            redirect('admin/category/recyclebin', 'refresh');
+            return;
+        }
         $this->Mdanhmuc->category_restore($id);
         $this->session->set_flashdata('success', 'Khôi phục loại sản phẩm thành công');
         redirect('admin/category/recyclebin', 'refresh');
@@ -278,9 +306,26 @@ class Category extends CI_Controller {
      */
     public function delete(int $id): void
     {
+        $this->_check_super_admin();
+
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {
             $this->session->set_flashdata('error', 'Danh mục gốc mặc định của hệ thống không thể xóa!');
+            redirect('admin/category/recyclebin', 'refresh');
+            return;
+        }
+
+        $row = $this->db->where('id', $id)->get('categories')->row_array();
+        if (!$row) {
+            $this->session->set_flashdata('error', 'Loại sản phẩm không tồn tại!');
+            redirect('admin/category/recyclebin', 'refresh');
+            return;
+        }
+
+        $prod_refs = $this->db->where('catid', $id)->count_all_results('products');
+        $child_refs = $this->db->where('parentid', $id)->count_all_results('categories');
+        if ($prod_refs > 0 || $child_refs > 0) {
+            $this->session->set_flashdata('error', 'Không thể xóa vĩnh viễn vì vẫn còn sản phẩm hoặc danh mục con liên kết!');
             redirect('admin/category/recyclebin', 'refresh');
             return;
         }

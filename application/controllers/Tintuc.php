@@ -23,9 +23,6 @@ class Tintuc extends CI_Controller {
     }
     
 	public function index(){
-        // Tự động kiểm tra cào tin tức điện thoại mới trong ngày (nếu hôm nay chưa chạy)
-        $this->tech_news_crawler->auto_crawl_daily(4);
-
 		$this->load->library('phantrang');
 		$limit=10;
 		$current=$this->phantrang->PageCurrent();

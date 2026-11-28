@@ -51,10 +51,22 @@ class Sosanh extends CI_Controller {
      */
     public function add($product_id = null)
     {
+        $product_id = (int)$product_id;
         $compare_list = $this->session->userdata('compare_list') ?? [];
+        $compare_list = array_values(array_unique(array_filter(array_map('intval', $compare_list))));
+
+        if ($product_id <= 0) {
+            if ($this->input->is_ajax_request()) {
+                echo json_encode(['status' => 'error', 'message' => 'Mã sản phẩm không hợp lệ!']);
+            } else {
+                $this->session->set_flashdata('error', 'Mã sản phẩm không hợp lệ!');
+                redirect('so-sanh', 'refresh');
+            }
+            return;
+        }
 
         // Kiểm tra đã có trong danh sách chưa
-        if (in_array($product_id, $compare_list)) {
+        if (in_array($product_id, $compare_list, true)) {
             if ($this->input->is_ajax_request()) {
                 echo json_encode([
                     'status'  => 'already',
@@ -114,9 +126,10 @@ class Sosanh extends CI_Controller {
      */
     public function remove($product_id = null)
     {
+        $product_id = (int)$product_id;
         $compare_list = $this->session->userdata('compare_list') ?? [];
-        $compare_list = array_values(array_filter($compare_list, function($id) use ($product_id) {
-            return $id != $product_id;
+        $compare_list = array_values(array_filter(array_map('intval', $compare_list), function($id) use ($product_id) {
+            return $id !== $product_id && $id > 0;
         }));
 
         $this->session->set_userdata('compare_list', $compare_list);

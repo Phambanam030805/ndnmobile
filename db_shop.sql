@@ -80,7 +80,7 @@ CREATE TABLE `configs` (
 
 LOCK TABLES `configs` WRITE;
 /*!40000 ALTER TABLE `configs` DISABLE KEYS */;
-INSERT INTO `configs` VALUES (1,'NDN Mobile - Bán Hàng Điện Thoại','Trang Web Bán Điện Thoại','phambanam385@gmail.com','ykmwyaxeyfajxlyk','phambanam385@gmail.com',0,'phambanam385@gmail.com','098.345.6789');
+INSERT INTO `configs` VALUES (1,'NDN Mobile - Bán Hàng Điện Thoại','Trang Web Bán Điện Thoại','phambanam385@gmail.com','','phambanam385@gmail.com',0,'phambanam385@gmail.com','098.345.6789');
 /*!40000 ALTER TABLE `configs` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -117,7 +117,7 @@ CREATE TABLE `coupons` (
 
 LOCK TABLES `coupons` WRITE;
 /*!40000 ALTER TABLE `coupons` DISABLE KEYS */;
-INSERT INTO `coupons` VALUES (1,'764979',200000,50,8,500000,'2028-06-07','giảm giá đặc biệt ','2026-04-23 12:12:49',NULL,NULL,1,1,1,NULL),(2,'USED100',50000,5,5,0,'2028-12-31','MÒ test h?t lu?t d¨ng','2026-09-29 00:05:18',NULL,NULL,1,1,0,NULL),(3,'MIN5TR',100000,10,0,5000000,'2028-12-31','MÒ yÛu c?u don t? 5 tri?u','2026-09-29 00:12:23',NULL,NULL,1,1,0,NULL),(4,'WELCOME-R8VLUPPX',50000,1,0,0,'2026-11-15','Mã giảm giá 50.000đ dành cho thành viên mới đăng ký','2026-10-15 14:29:02',NULL,NULL,1,1,0,1053);
+INSERT INTO `coupons` VALUES (1,'764979',200000,50,8,500000,'2028-06-07','giảm giá đặc biệt ','2026-04-23 12:12:49',NULL,NULL,1,1,1,NULL),(2,'USED100',50000,5,5,0,'2028-12-31','Mã test hết lượt dùng','2026-09-29 00:05:18',NULL,NULL,1,1,0,NULL),(3,'MIN5TR',100000,10,0,5000000,'2028-12-31','Mã yêu cầu đơn từ 5 triệu','2026-09-29 00:12:23',NULL,NULL,1,1,0,NULL),(4,'WELCOME-R8VLUPPX',50000,1,0,0,'2026-11-15','Mã giảm giá 50.000đ dành cho thành viên mới đăng ký','2026-10-15 14:29:02',NULL,NULL,1,1,0,1053);
 /*!40000 ALTER TABLE `coupons` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -132,7 +132,7 @@ CREATE TABLE `locations` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `type` varchar(50) NOT NULL,
-  `parent_id` int(11) DEFAULT 0,
+  `parent_id` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_locations_parent` (`parent_id`),
   CONSTRAINT `fk_locations_parent` FOREIGN KEY (`parent_id`) REFERENCES `locations` (`id`) ON DELETE SET NULL
@@ -203,8 +203,10 @@ CREATE TABLE `orders` (
   `district` int(11) DEFAULT NULL,
   `address` varchar(255) NOT NULL,
   `payment_method` int(1) DEFAULT 0 COMMENT '0: COD, 1: Online Payment',
+  `transaction_no` varchar(100) DEFAULT NULL,
   `status` int(1) NOT NULL DEFAULT 0 COMMENT '0: Mới, 1: Đã xác nhận, 2: Đang giao, 3: Đã giao, 4: Đã hủy',
   `trash` int(1) NOT NULL DEFAULT 1,
+  `is_archive` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `fk_orders_province` (`province`),
   KEY `fk_orders_district` (`district`),
@@ -225,7 +227,7 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
-INSERT INTO `orders` VALUES (5,'zXTsYZpd',3,'2026-10-15 15:45:20','Trần Đức Duy','0386810238',1050000,30000,NULL,115,11507,'Số 182 Lê Duẩn, Phường Bến Nghé, Quận 1',1,4,1),(6,'Ydl2BTXh',3,'2026-10-15 15:48:24','Trần Đức Duy','0386810238',3840000,30000,NULL,122,12207,'Số 45 Trần Phú, Phường Điện Biên, Quận Ba Đình',1,1,1),(7,'agmLUt4r',3,'2026-10-15 15:54:53','Trần Đức Duy','0386810238',31010000,0,NULL,107,10709,'Số 88 Nguyễn Văn Linh, Phường Nam Dương, Quận Hải Châu',1,1,1);
+INSERT INTO `orders` (`id`, `orderCode`, `customer_id`, `order_date`, `fullname`, `phone`, `money`, `price_ship`, `coupon`, `province`, `district`, `address`, `payment_method`, `transaction_no`, `status`, `trash`, `is_archive`) VALUES (5,'zXTsYZpd',3,'2026-10-15 15:45:20','Trần Đức Duy','0386810238',1050000,30000,NULL,115,11507,'Số 182 Lê Duẩn, Phường Bến Nghé, Quận 1',1,NULL,4,1,0),(6,'Ydl2BTXh',3,'2026-10-15 15:48:24','Trần Đức Duy','0386810238',3840000,30000,NULL,122,12207,'Số 45 Trần Phú, Phường Điện Biên, Quận Ba Đình',1,NULL,1,1,0),(7,'agmLUt4r',3,'2026-10-15 15:54:53','Trần Đức Duy','0386810238',31010000,0,NULL,107,10709,'Số 88 Nguyễn Văn Linh, Phường Nam Dương, Quận Hải Châu',1,NULL,1,1,0);
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -409,7 +411,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'ADMIN','admin','f865b53623b121fd34ee5426c792e5c33af8c227',1,'admin@gmail.com','0167892615','Ninh Bình',1,'e15a7a762c10f1e5580b3eaa522bd661.png','2019-04-23 09:16:16',1,1),(3,'Trần Đức Duy','duynen123','cc9b74bc09697d3d07f86935208ba4c7',3,'duyductran2005@gmail.com','0386810238',NULL,1,'default.png','2026-10-15 14:29:02',1,1);
+INSERT INTO `users` VALUES (1,'ADMIN','admin','$2y$12$ZQgUbF5sbRwg.UK9cidNDOzjLAQ9FIw9myIrpW7CZJk3JMww.KXki',1,'admin@gmail.com','0167892615','Ninh Bình',1,'e15a7a762c10f1e5580b3eaa522bd661.png','2019-04-23 09:16:16',1,1),(3,'Trần Đức Duy','duynen123','$2y$12$IqLbDlx8ryvfqKPuSKUDHeTe5x3syq7rtM/xFuhkM5fig0lfJWJfu',3,'duyductran2005@gmail.com','0386810238',NULL,1,'default.png','2026-10-15 14:29:02',1,1);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -449,18 +451,17 @@ UNLOCK TABLES;
 DROP TABLE IF EXISTS stock_logs;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE stock_logs (
-  id int(11) NOT NULL AUTO_INCREMENT,
-  product_id int(11) NOT NULL,
-  change_amount int(11) NOT NULL,
-  change_type varchar(50) NOT NULL,
-  
-ote varchar(255) DEFAULT NULL,
-  updated_by int(11) DEFAULT NULL,
-  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY product_id (product_id),
-  KEY updated_by (updated_by)
+CREATE TABLE `stock_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `product_id` int(11) NOT NULL,
+  `change_amount` int(11) NOT NULL,
+  `change_type` varchar(50) NOT NULL,
+  `note` varchar(255) DEFAULT NULL,
+  `updated_by` int(11) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `product_id` (`product_id`),
+  KEY `updated_by` (`updated_by`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

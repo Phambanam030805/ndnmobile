@@ -133,7 +133,7 @@
                                         } elseif (!empty($avatar)) {
                                             $imgUrl = base_url('public/images/products/' . $avatar);
                                         } else {
-                                            $imgUrl = base_url('public/images/icon-logo.png');
+                                            $imgUrl = base_url('public/images/favicon.svg');
                                         }
                                     ?>
                                         <tr class="product-item-row">
@@ -214,16 +214,26 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <a href="<?php echo base_url('admin/product/status/' . $row['id']); ?>" 
-                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?\nSản phẩm sẽ không xuất hiện trên website bán hàng.' : 'Bạn có chắc chắn muốn HIỂN THỊ sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?'; ?>');"
-                                                   class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>"
-                                                   title="Bấm để bật / tắt trạng thái hiển thị">
-                                                    <?php if($row['status'] == 1): ?>
-                                                        <i class="fa fa-check-circle"></i> Hiển thị
-                                                    <?php else: ?>
-                                                        <i class="fa fa-eye-slash"></i> Tạm ẩn
-                                                    <?php endif; ?>
-                                                </a>
+                                                <?php if($user['role'] == 1): ?>
+                                                    <a href="<?php echo base_url('admin/product/status/' . $row['id']); ?>" 
+                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?\nSản phẩm sẽ không xuất hiện trên website bán hàng.' : 'Bạn có chắc chắn muốn HIỂN THỊ sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?'; ?>');"
+                                                       class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>"
+                                                       title="Bấm để bật / tắt trạng thái hiển thị">
+                                                        <?php if($row['status'] == 1): ?>
+                                                            <i class="fa fa-check-circle"></i> Hiển thị
+                                                        <?php else: ?>
+                                                            <i class="fa fa-eye-slash"></i> Tạm ẩn
+                                                        <?php endif; ?>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>">
+                                                        <?php if($row['status'] == 1): ?>
+                                                            <i class="fa fa-check-circle"></i> Hiển thị
+                                                        <?php else: ?>
+                                                            <i class="fa fa-eye-slash"></i> Tạm ẩn
+                                                        <?php endif; ?>
+                                                    </span>
+                                                <?php endif; ?>
                                             </td>
 
                                             <td class="text-center">
@@ -242,17 +252,17 @@
                                                            title="Chỉnh sửa thông tin">
                                                             <i class="fa fa-pencil"></i> Sửa
                                                         </a>
+
+                                                        <!-- Xóa -->
+                                                        <a href="<?php echo base_url('admin/product/trash/'.$row['id']); ?>" 
+                                                           onclick="return confirm('Chuyển sản phẩm [<?php echo htmlspecialchars(addslashes($row['name'])); ?>] vào thùng rác?');" 
+                                                           class="btn-action-pill btn-action-trash" 
+                                                           title="Xóa vào thùng rác">
+                                                            <i class="fa fa-trash"></i>
+                                                        </a>
                                                     <?php else: ?>
                                                         <span class="text-muted"><i class="fa fa-lock"></i> Khóa</span>
                                                     <?php endif; ?>
-
-                                                    <!-- Xóa -->
-                                                    <a href="<?php echo base_url('admin/product/trash/'.$row['id']); ?>" 
-                                                       onclick="return confirm('Chuyển sản phẩm [<?php echo htmlspecialchars(addslashes($row['name'])); ?>] vào thùng rác?');" 
-                                                       class="btn-action-pill btn-action-trash" 
-                                                       title="Xóa vào thùng rác">
-                                                        <i class="fa fa-trash"></i>
-                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

@@ -87,6 +87,7 @@ class Giohang extends CI_Controller {
                 $subtotal = 0;
 
                 // 1. Kiểm tra tồn kho thời gian thực với khóa bản ghi (FOR UPDATE)
+                $requestedByPid = [];
                 foreach ($cart as $key => $qty) {
                     $qty = (int)$qty;
                     if ($qty <= 0) {
@@ -97,26 +98,42 @@ class Giohang extends CI_Controller {
                     }
 
                     $pid = isset($cart_info[$key]['id']) ? (int)$cart_info[$key]['id'] : (int)(is_numeric($key) ? $key : explode('_', $key)[0]);
-                    
+                    if ($pid <= 0) {
+                        throw new Exception("Sản phẩm trong giỏ hàng không hợp lệ!");
+                    }
+                    $requestedByPid[$pid] = isset($requestedByPid[$pid]) ? ($requestedByPid[$pid] + $qty) : $qty;
+                }
+
+                ksort($requestedByPid);
+                $productsById = [];
+                foreach ($requestedByPid as $pid => $totalRequested) {
                     $product = $this->db->query("SELECT id, name, price, price_sale, number, number_buy FROM products WHERE id = ? AND trash = 1 AND status = 1 FOR UPDATE", [$pid])->row_array();
 
                     if (!$product) {
                         throw new Exception("Một trong các sản phẩm bạn chọn hiện không còn kinh doanh!");
                     }
 
-                    $stockAvailable = (int)$product['number'] - (int)$product['number_buy'];
-                    if ($qty > $stockAvailable) {
-                        throw new Exception("Sản phẩm [{$product['name']}] chỉ còn {$stockAvailable} máy trong kho. Vui lòng giảm số lượng đặt mua!");
+                    $reservedRow = $this->db->query(
+                        "SELECT COALESCE(SUM(oi.count), 0) AS reserved_qty FROM order_items oi INNER JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = ? AND o.trash = 1 AND o.status IN (0, 1) FOR UPDATE",
+                        [$pid]
+                    )->row_array();
+                    $reservedQty = $reservedRow ? (int)$reservedRow['reserved_qty'] : 0;
+
+                    $stockAvailable = max(0, (int)$product['number'] - (int)$product['number_buy'] - $reservedQty);
+                    if ($totalRequested > $stockAvailable) {
+                        throw new Exception("Sản phẩm [{$product['name']}] chỉ còn {$stockAvailable} máy khả dụng trong kho. Vui lòng giảm số lượng đặt mua!");
                     }
 
+                    $productsById[$pid] = $product;
                     $unitPrice = ($product['price_sale'] > 0) ? (float)$product['price_sale'] : (float)$product['price'];
-                    $subtotal += $unitPrice * $qty;
+                    $subtotal += $unitPrice * $totalRequested;
                 }
 
-                // 2. Tính phí vận chuyển theo chính sách
-                $priceShip = (float)$this->Mcauhinh->config_price_ship($subtotal);
+                // 2. Tính phí vận chuyển theo chính sách (đồng bộ theo tỉnh/thành đã chọn)
+                $provinceId = (int)$this->input->post('city');
+                $priceShip = (float)$this->Mcauhinh->config_price_ship($subtotal, $provinceId);
 
-                // 3. Xử lý Mã giảm giá an toàn (Ngăn chặn Race Condition)
+                // 3. Xử lý Mã giảm giá an toàn (Ngăn chặn Race Condition & kiểm tra chủ sở hữu coupon cá nhân)
                 $coupon_id = NULL;
                 $coupon_amount = 0;
 
@@ -124,10 +141,14 @@ class Giohang extends CI_Controller {
                     $candidate_coupon_id = (int)$this->session->userdata('id_coupon_price');
                     $today_date = date('Y-m-d');
 
-                    $coupon = $this->db->query("SELECT id, code, discount, limit_number, number_used, payment_limit, expiration_date FROM coupons WHERE id = ? AND status = 1 AND trash = 1 FOR UPDATE", [$candidate_coupon_id])->row_array();
+                    $coupon = $this->db->query("SELECT id, code, discount, limit_number, number_used, payment_limit, expiration_date, customer_id FROM coupons WHERE id = ? AND status = 1 AND trash = 1 FOR UPDATE", [$candidate_coupon_id])->row_array();
 
                     if (!$coupon) {
                         throw new Exception("Mã giảm giá đã bị xóa hoặc không còn hiệu lực!");
+                    }
+
+                    if (!empty($coupon['customer_id']) && (int)$coupon['customer_id'] !== $idCustomer) {
+                        throw new Exception("Mã giảm giá {$coupon['code']} chỉ áp dụng riêng cho tài khoản được cấp!");
                     }
 
                     if (strtotime($coupon['expiration_date']) < strtotime($today_date)) {
@@ -184,8 +205,9 @@ class Giohang extends CI_Controller {
 
                 // 6. Thêm chi tiết đơn hàng (order_items)
                 foreach ($cart as $key => $qty) {
-                    $info = $cart_info[$key];
-                    $pid = (int)$info['id'];
+                    $info = isset($cart_info[$key]) ? $cart_info[$key] : [];
+                    $pid = isset($info['id']) ? (int)$info['id'] : (int)(is_numeric($key) ? $key : explode('_', $key)[0]);
+                    $pRow = isset($productsById[$pid]) ? $productsById[$pid] : $this->Msanpham->product_detail_id($pid);
                     $pRow = $this->Msanpham->product_detail_id($pid);
                     $priceItem = ($pRow['price_sale'] > 0) ? (float)$pRow['price_sale'] : (float)$pRow['price'];
 
@@ -245,7 +267,8 @@ class Giohang extends CI_Controller {
             }
         }
 
-        $priceShip = $this->Mcauhinh->config_price_ship($money_temp);
+        $selectedProvince = (int)$this->input->post('city');
+        $priceShip = $this->Mcauhinh->config_price_ship($money_temp, $selectedProvince);
         $this->data['priceShip'] = $priceShip;
         $this->data['money_temp'] = $money_temp;
         $this->data['title'] = 'NDN Mobile - Thông tin giao hàng & Thanh toán';
@@ -308,6 +331,11 @@ class Giohang extends CI_Controller {
 
         try {
             $config_db = $this->Mcauhinh->configuration_detail();
+            $smtp_user = getenv('SMTP_USER') ?: trim((string)($config_db['mail_smtp'] ?? ''));
+            $smtp_pass = getenv('SMTP_PASS') ?: (!empty($config_db['mail_smtp_password']) ? str_replace(' ', '', (string)$config_db['mail_smtp_password']) : '');
+            if ($smtp_user === '' || $smtp_pass === '') {
+                return false;
+            }
 
             $this->load->library('email');
             $this->email->clear();
@@ -317,15 +345,15 @@ class Giohang extends CI_Controller {
                 'smtp_port'   => 465,
                 'smtp_crypto' => 'ssl',
                 'smtp_timeout'=> 15,
-                'smtp_user'   => $config_db['mail_smtp'],
-                'smtp_pass'   => str_replace(' ', '', $config_db['mail_smtp_password']),
+                'smtp_user'   => $smtp_user,
+                'smtp_pass'   => $smtp_pass,
                 'charset'     => 'utf-8',
                 'newline'     => "\r\n",
                 'crlf'        => "\r\n",
                 'mailtype'    => 'html',
             ];
             $this->email->initialize($email_config);
-            $this->email->from($config_db['mail_smtp'], $config_db['title']);
+            $this->email->from($smtp_user, !empty($config_db['title']) ? $config_db['title'] : 'NDN Mobile');
             $this->email->to($recipientEmail);
             $this->email->subject("Xác nhận đặt hàng thành công #{$orderCode} - NDN Mobile");
 
@@ -337,10 +365,13 @@ class Giohang extends CI_Controller {
                 $pName = $pRow ? $pRow['name'] : 'Điện thoại';
                 $price = ($pRow && $pRow['price_sale'] > 0) ? $pRow['price_sale'] : ($pRow['price'] ?? 0);
                 $lineTotal = $price * $qty;
+                $safeName = htmlspecialchars((string)$pName, ENT_QUOTES, 'UTF-8');
+                $safeColor = htmlspecialchars((string)($info['color'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $safeCapacity = htmlspecialchars((string)($info['capacity'] ?? ''), ENT_QUOTES, 'UTF-8');
 
                 $itemsHtml .= "
                 <tr style='border-bottom: 1px solid #eee;'>
-                    <td style='padding: 10px 5px;'><strong>{$pName}</strong><br><small style='color:#777;'>Màu: {$info['color']} | Dung lượng: {$info['capacity']}</small></td>
+                    <td style='padding: 10px 5px;'><strong>{$safeName}</strong><br><small style='color:#777;'>Màu: {$safeColor} | Dung lượng: {$safeCapacity}</small></td>
                     <td style='padding: 10px 5px; text-align: center;'>{$qty}</td>
                     <td style='padding: 10px 5px; text-align: right;'>" . number_format($price) . " đ</td>
                     <td style='padding: 10px 5px; text-align: right; font-weight: bold;'>" . number_format($lineTotal) . " đ</td>
@@ -405,14 +436,26 @@ class Giohang extends CI_Controller {
             return;
         }
 
+        $orderCode = trim((string)$orderCode);
         $order = $this->db->where('orderCode', $orderCode)->where('trash', 1)->get('orders')->row_array();
         if(!$order){
             redirect('/', 'refresh');
             return;
         }
 
+        $customer = $this->session->userdata('sessionKhachHang');
+        $lastOrderCode = $this->session->userdata('last_order_code');
+        $isOwner = ($customer && (int)$customer['id'] === (int)$order['customer_id'])
+                || (!empty($lastOrderCode) && $lastOrderCode === $order['orderCode'])
+                || !empty($this->session->userdata('sessionadmin'));
+        if(!$isOwner){
+            $this->session->set_flashdata('error', 'Bạn không có quyền truy cập thông tin thanh toán của đơn hàng này!');
+            redirect('dang-nhap', 'refresh');
+            return;
+        }
+
         $this->data['order'] = $order;
-        $this->data['title'] = 'Cổng thanh toán VietQR - Đơn hàng #' . $orderCode;
+        $this->data['title'] = 'Cổng thanh toán VietQR - Đơn hàng #' . html_escape($order['orderCode']);
         $this->data['view']  = 'vnpay_qr';
         $this->load->view('frontend/layout', $this->data);
     }
@@ -429,9 +472,17 @@ class Giohang extends CI_Controller {
         }
 
         $receivedKey = $this->input->get_request_header('X-Secure-Token', TRUE);
-        $serverKey   = $this->config->item('vietqr_webhook_secret') ?: 'NDN_SECURE_WEBHOOK_2026_XYZ';
+        $serverKey   = getenv('VIETQR_WEBHOOK_SECRET') ?: (string)$this->config->item('vietqr_webhook_secret');
+        if ($serverKey === '') {
+            log_message('error', 'VietQR webhook secret is not configured.');
+            $this->output
+                ->set_status_header(500)
+                ->set_content_type('application/json')
+                ->set_output(json_encode(['status' => 'error', 'message' => 'Webhook not configured']));
+            return;
+        }
         
-        if (empty($receivedKey) || !hash_equals($serverKey, $receivedKey)) {
+        if (empty($receivedKey) || !hash_equals($serverKey, (string)$receivedKey)) {
             log_message('error', 'Unauthorized Webhook access attempt from IP: ' . $this->input->ip_address());
             $this->output
                 ->set_status_header(401)
@@ -451,9 +502,9 @@ class Giohang extends CI_Controller {
             return;
         }
 
-        $orderCode     = trim($payload['orderCode']);
+        $orderCode     = trim((string)$payload['orderCode']);
         $amountPaid    = (float)$payload['amount'];
-        $transactionId = $payload['transactionId'] ?? '';
+        $transactionId = substr(trim((string)($payload['transactionId'] ?? '')), 0, 100);
 
         $this->db->trans_start();
 
@@ -501,18 +552,29 @@ class Giohang extends CI_Controller {
     }
 
     /**
-     * Xác nhận thanh toán từ phía khách hàng (Chỉ ghi nhận thông báo chuyển khoản thành công)
+     * Xác nhận từ khách hàng rằng đã thao tác chuyển khoản (CHỜ đối soát thực tế, không tự đổi status = 1)
      * URL: /giohang/confirm_payment/{orderCode}
      */
     public function confirm_payment($orderCode = null){
-        if($orderCode){
+        $orderCode = trim((string)$orderCode);
+        if($orderCode !== ''){
             $order = $this->db->where('orderCode', $orderCode)->where('trash', 1)->get('orders')->row_array();
-            if($order && (int)$order['status'] === 0){
-                // Cập nhật trạng thái sang 1 (Đã thanh toán / Đang giao hàng)
-                $this->db->where('id', $order['id'])->update('orders', [
-                    'status' => 1
-                ]);
-                $this->session->set_flashdata('success', 'Xác nhận thanh toán thành công cho đơn hàng #' . htmlspecialchars($orderCode) . '! Cửa hàng đang chuẩn bị máy để giao đến bạn.');
+            if($order){
+                $customer = $this->session->userdata('sessionKhachHang');
+                $lastOrderCode = $this->session->userdata('last_order_code');
+                $isOwner = ($customer && (int)$customer['id'] === (int)$order['customer_id'])
+                        || (!empty($lastOrderCode) && $lastOrderCode === $order['orderCode']);
+                if(!$isOwner){
+                    $this->session->set_flashdata('error', 'Bạn không có quyền thao tác với đơn hàng này!');
+                    redirect('dang-nhap', 'refresh');
+                    return;
+                }
+                $this->session->set_userdata('last_order_code', $order['orderCode']);
+                if((int)$order['status'] === 0){
+                    $this->session->set_flashdata('success', 'Đã ghi nhận thông báo chuyển khoản cho đơn hàng #' . html_escape($order['orderCode']) . '! Cửa hàng sẽ đối soát giao dịch và xác nhận giao hàng trong ít phút.');
+                } else {
+                    $this->session->set_flashdata('success', 'Đơn hàng #' . html_escape($order['orderCode']) . ' đã được tiếp nhận xử lý.');
+                }
             }
         }
         redirect('/thankyou', 'refresh');
@@ -581,6 +643,8 @@ class Giohang extends CI_Controller {
             }
         }
         
+        $provinceId = (int)$this->input->post('provinceid');
+
         // Kiểm tra mã giảm giá trong cơ sở dữ liệu
         $coupon = $this->db->where('code', $couponCode)->where('status', 1)->where('trash', 1)->get('coupons')->row_array();
 
@@ -588,6 +652,16 @@ class Giohang extends CI_Controller {
             echo json_encode([
                 'status'  => 'error',
                 'message' => 'Mã giảm giá [' . htmlspecialchars($couponCode) . '] không tồn tại hoặc đã bị khóa!'
+            ]);
+            return;
+        }
+
+        $customerSession = $this->session->userdata('sessionKhachHang');
+        $currentCustomerId = $customerSession ? (int)$customerSession['id'] : (int)$this->session->userdata('id');
+        if (!empty($coupon['customer_id']) && (int)$coupon['customer_id'] !== $currentCustomerId) {
+            echo json_encode([
+                'status'  => 'error',
+                'message' => 'Mã giảm giá ' . htmlspecialchars($coupon['code']) . ' chỉ áp dụng riêng cho tài khoản được cấp!'
             ]);
             return;
         }
@@ -620,7 +694,7 @@ class Giohang extends CI_Controller {
         $this->session->set_userdata('coupon_price', $discount);
         $this->session->set_userdata('id_coupon_price', (int)$coupon['id']);
 
-        $priceShip = (float)$this->Mcauhinh->config_price_ship($money);
+        $priceShip = (float)$this->Mcauhinh->config_price_ship($money, $provinceId);
         $newTotal = max(0, $money + $priceShip - $discount);
 
         echo json_encode([
@@ -629,6 +703,7 @@ class Giohang extends CI_Controller {
             'discount'           => $discount,
             'discount_formatted' => '-' . number_format($discount) . ' đ',
             'code'               => $coupon['code'],
+            'price_ship'         => $priceShip,
             'total'              => $newTotal,
             'total_formatted'    => number_format($newTotal) . ' đ'
         ]);
@@ -641,6 +716,7 @@ class Giohang extends CI_Controller {
         $this->output->set_content_type('application/json');
         $this->session->unset_userdata('coupon_price');
         $this->session->unset_userdata('id_coupon_price');
+        $provinceId = (int)$this->input->post('provinceid');
 
         $money = 0;
         if($this->session->userdata('cart')){
@@ -656,12 +732,13 @@ class Giohang extends CI_Controller {
             }
         }
 
-        $priceShip = (float)$this->Mcauhinh->config_price_ship($money);
+        $priceShip = (float)$this->Mcauhinh->config_price_ship($money, $provinceId);
         $newTotal = $money + $priceShip;
 
         echo json_encode([
             'status'          => 'success',
             'message'         => 'Đã gỡ bỏ mã ưu đãi thành công.',
+            'price_ship'      => $priceShip,
             'total'           => $newTotal,
             'total_formatted' => number_format($newTotal) . ' đ'
         ]);
@@ -688,17 +765,7 @@ class Giohang extends CI_Controller {
             }
         }
 
-        $priceShip = (float)$this->Mcauhinh->config_price_ship($money);
-        // Tỉnh Hà Nội (101) & TP.HCM (102) giao nhanh ưu đãi hơn
-        if ($money < 5000000) {
-            if ($provinceId == 101 || $provinceId == 102) {
-                $priceShip = 20000;
-            } else {
-                $priceShip = 35000;
-            }
-        } else {
-            $priceShip = 0; // Đơn từ 5tr miễn phí ship toàn quốc
-        }
+        $priceShip = (float)$this->Mcauhinh->config_price_ship($money, $provinceId);
 
         $discount = (float)($this->session->userdata('coupon_price') ?: 0);
         $grandTotal = max(0, $money + $priceShip - $discount);
@@ -738,9 +805,10 @@ class Giohang extends CI_Controller {
         $sl = (int)$this->input->post('sl');
         $cart = $this->session->userdata('cart');
         $cart_info = $this->session->userdata('cart_info');
+        if(!$cart_info) $cart_info = [];
         
         if($cart && $id){
-            $id_decoded = urldecode($id);
+            $id_decoded = urldecode((string)$id);
             $target_key = null;
             if(array_key_exists($id, $cart)) {
                 $target_key = $id;
@@ -756,7 +824,29 @@ class Giohang extends CI_Controller {
             }
             
             if($target_key !== null){
-                $cart[$target_key] = ($sl > 0) ? $sl : 1;
+                $sl = ($sl > 0) ? $sl : 1;
+                $pid = isset($cart_info[$target_key]['id']) ? (int)$cart_info[$target_key]['id'] : (int)(is_numeric($target_key) ? $target_key : explode('_', $target_key)[0]);
+                $product = $this->Msanpham->product_detail_id($pid);
+                if(!$product){
+                    echo json_encode(['status' => 'error', 'message' => 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!']);
+                    return;
+                }
+                $available_stock = $this->Msanpham->get_available_stock($pid, $product);
+                $other_qty = 0;
+                foreach($cart as $k => $v){
+                    if((string)$k === (string)$target_key) continue;
+                    $k_pid = isset($cart_info[$k]['id']) ? (int)$cart_info[$k]['id'] : (int)(is_numeric($k) ? $k : explode('_', $k)[0]);
+                    if($k_pid === $pid) $other_qty += (int)$v;
+                }
+                if($sl > 100 || ($other_qty + $sl) > $available_stock){
+                    $max_allowed = max(0, min(100, $available_stock - $other_qty));
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Sản phẩm [' . $product['name'] . '] hiện chỉ còn ' . $available_stock . ' máy khả dụng (tối đa đặt ' . $max_allowed . ' máy)!'
+                    ]);
+                    return;
+                }
+                $cart[$target_key] = $sl;
                 $this->session->set_userdata('cart', $cart);
             }
         }

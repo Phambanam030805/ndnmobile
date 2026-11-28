@@ -8,7 +8,7 @@
                         <div class="col-md-3 col-lg-3 col-xs-6 col-6">
                             <div class="product-lt">
                                 <div class="lt-product-group-image">
-                                    <a href="<?php echo $sp['alias'] ?>" title="<?php echo $sp['name'] ?>" >
+                                    <a href="<?php echo base_url($sp['alias']); ?>" title="<?php echo htmlspecialchars($sp['name'], ENT_QUOTES, 'UTF-8'); ?>" >
                                         <img class="img-p" src="<?php echo base_url('public/images/products/'.$sp['avatar']); ?>" alt="">
                                     </a>
 
@@ -23,7 +23,7 @@
                                 </div>
 
                                 <div class="lt-product-group-info">
-                                    <a href="<?php echo $sp['alias'] ?>" title="<?php echo $sp['name'] ?>">
+                                    <a href="<?php echo base_url($sp['alias']); ?>" title="<?php echo htmlspecialchars($sp['name'], ENT_QUOTES, 'UTF-8'); ?>">
                                         <h3><?php echo $sp['name'] ?></h3>
                                     </a>
                                     <div class="price-box">

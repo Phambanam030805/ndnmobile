@@ -25,8 +25,8 @@ $db['default'] = array(
     
     'cache_on'  => FALSE,          // Bật/tắt bộ nhớ đệm
     'cachedir'  => '',
-    'char_set'  => 'utf8',         // Bộ mã tiếng Việt
-    'dbcollat'  => 'utf8_unicode_ci', // Kiểu so khớp tiếng Việt
+    'char_set'  => 'utf8mb4',      // Bộ mã tiếng Việt & Unicode đầy đủ
+    'dbcollat'  => 'utf8mb4_unicode_ci', // Kiểu so khớp tiếng Việt
     'swap_pre'  => '',
     'encrypt'   => FALSE,
     'compress'  => FALSE,

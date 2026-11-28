@@ -1,7 +1,7 @@
 <html>
 <body>
 	<div style="color: #000;">
-		<p>Xin chào <?php echo $customer['fullname']?>,</p>
+		<p>Xin chào <?php echo html_escape((string)($customer['fullname'] ?? '')); ?>,</p>
 		<p>Cảm ơn Quý khách đã đặt hàng tại <strong>NDN Mobile</strong>!</p>
 		<p>Đơn hàng của Quý khách đã được tiếp nhận, chúng tôi sẽ nhanh chóng liên hệ với Quý khách.</p>
 		<div>
@@ -14,20 +14,20 @@
 								<tbody>
 									<tr>
 										<td>Họ tên:</td>
-										<td><?php echo $order['fullname'] ?></td>
+										<td><?php echo html_escape((string)($order['fullname'] ?? '')); ?></td>
 									</tr>
 									<tr>
 										<td>Email:</td>
-										<td><?php echo $customer['email'] ?></td>
+										<td><?php echo html_escape((string)($customer['email'] ?? '')); ?></td>
 									</tr>
 									<tr>
 										<td>Điện thoại:</td>
-										<td><?php echo $order['phone'] ?></td>
+										<td><?php echo html_escape((string)($order['phone'] ?? '')); ?></td>
 									</tr>
 									<tr>
 										<td>Địa chỉ:</td>
 										<td>
-											<?php echo $order['address'] ?>, <?php echo $district; ?>, <?php echo $province; ?> 
+											<?php echo html_escape((string)($order['address'] ?? '')); ?>, <?php echo html_escape((string)$district); ?>, <?php echo html_escape((string)$province); ?> 
 										</td>
 									</tr>
 								</tbody>
@@ -42,8 +42,8 @@
 			<table>
 				<tbody>
 					<tr>
-						<td>Mã đơn hàng: <strong>#<?php echo $order['orderCode'] ?></strong></td>
-						<td style="padding-left:40px">Ngày tạo: <?php echo $order['order_date'] ?></td>
+						<td>Mã đơn hàng: <strong>#<?php echo html_escape((string)($order['orderCode'] ?? '')); ?></strong></td>
+						<td style="padding-left:40px">Ngày tạo: <?php echo html_escape((string)($order['order_date'] ?? '')); ?></td>
 					</tr>
 				</tbody>
 			</table>
@@ -62,10 +62,10 @@
 					foreach ($orderDetail as $value) :?>
 						<tr style="border:1px solid #d7d7d7">
 							<td>
-								<strong><?php echo $value['name']; ?></strong><br>
+								<strong><?php echo html_escape((string)$value['name']); ?></strong><br>
 								<small style="color: #666;">
-									Phân loại: <?php echo (!empty($value['color']) ? $value['color'] : 'Mặc định'); ?> 
-									<?php echo (!empty($value['capacity']) ? ' - '.$value['capacity'] : ''); ?>
+									Phân loại: <?php echo (!empty($value['color']) ? html_escape((string)$value['color']) : 'Mặc định'); ?> 
+									<?php echo (!empty($value['capacity']) ? ' - '.html_escape((string)$value['capacity']) : ''); ?>
 								</small>
 							</td>
 							<td style="text-align:center;padding:5px 10px"><?php echo $value['count'] ?></td>

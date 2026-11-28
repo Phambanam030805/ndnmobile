@@ -27,7 +27,8 @@ class Search extends CI_Controller {
         // Lấy từ khóa từ GET (lần đầu) hoặc từ Segment (khi chuyển trang)
         $key = $this->input->get('search'); 
         if(!$key){
-            $key = $this->uri->segment(2);
+            $seg = $this->uri->segment(2);
+            $key = $seg ? rawurldecode($seg) : '';
         }
         
         if(!$key) {
@@ -47,7 +48,7 @@ class Search extends CI_Controller {
         $this->data['list'] = $this->Msanpham->product_search($key, $key_alias, $limit, $first);
         
         // URL phân trang dạng: search/tu-khoa
-        $url = 'search/' . $key;
+        $url = base_url('search/' . rawurlencode($key));
         
         $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $url);
         $this->data['title'] = 'NDN Mobile - Kết quả tìm kiếm cho: ' . $key;  
@@ -59,8 +60,8 @@ class Search extends CI_Controller {
     }
 
     public function quick(){
-        $key = $this->input->get('keyword');
-        if(!$key || strlen($key) < 2) return;
+        $key = trim((string)$this->input->get('keyword'));
+        if(!$key || mb_strlen($key, 'UTF-8') < 2) return;
 
         $this->load->library('alias');
         $alias_lib = new Alias();
@@ -71,8 +72,8 @@ class Search extends CI_Controller {
             foreach($list as $row){
                 echo '<li>';
                 echo '    <a href="'.base_url($row['alias']).'">';
-                echo '        <img src="'.base_url('public/images/products/'.$row['avatar']).'" alt="'.$row['name'].'">';
-                echo '        <h3>'.$row['name'].'</h3>';
+                echo '        <img src="'.base_url('public/images/products/'.$row['avatar']).'" alt="'.htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8').'">';
+                echo '        <h3>'.htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8').'</h3>';
                 echo '        <span class="price">'.number_format($row['price_sale'] > 0 ? $row['price_sale'] : $row['price']).'₫</span>';
                 if($row['price_sale'] > 0) {
                     echo '        <cite style="text-decoration: line-through; margin-left: 10px; color: #999;">'.number_format($row['price']).'₫</cite>';
@@ -81,7 +82,7 @@ class Search extends CI_Controller {
                 echo '</li>';
             }
             echo '<li style="text-align: center; padding: 10px; background: #f8f9fa;">';
-            echo '    <a href="'.base_url('search?search='.$key).'" style="color: #d70018; font-weight: bold;">Xem tất cả kết quả cho "'.$key.'"</a>';
+            echo '    <a href="'.base_url('search?search='.rawurlencode($key)).'" style="color: #d70018; font-weight: bold;">Xem tất cả kết quả cho "'.htmlspecialchars($key, ENT_QUOTES, 'UTF-8').'"</a>';
             echo '</li>';
         } else {
             echo '<li style="padding: 10px; text-align: center;">Không tìm thấy sản phẩm nào</li>';

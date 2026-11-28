@@ -15,13 +15,13 @@
                     $sideImg = base_url('public/images/posts/' . $value['img']);
                 }
             } else {
-                $sideImg = base_url('public/images/no-image.jpg');
+                $sideImg = base_url('public/images/favicon.svg');
             }
         ?>
             <li class="news-item-modern">
                 <div class="news-img">
                     <a href="<?php echo base_url(); ?>tin-tuc/<?php echo $value['alias'] ?>">
-                        <img src="<?php echo $sideImg; ?>" alt="<?php echo htmlspecialchars($value['title']); ?>" onerror="this.src='<?php echo base_url(); ?>public/images/no-image.jpg';">
+                        <img src="<?php echo $sideImg; ?>" alt="<?php echo htmlspecialchars($value['title']); ?>" onerror="this.src='<?php echo base_url('public/images/favicon.svg'); ?>';">
                     </a>
                 </div>
                 <div class="news-info">

@@ -10,11 +10,11 @@
                     <?php 
                     if($this->session->userdata('sessionadmin')){
                         $admin = $this->session->userdata('sessionadmin');
-                        $admin_name = $admin['fullname'] ?? 'Admin';
+                        $admin_name = html_escape($admin['fullname'] ?? 'Admin');
                         echo "<li><a href='".base_url('admin')."' style='color: #d70018; font-weight: bold;'><i class='fas fa-user-shield'></i> Quản trị: $admin_name</a></li>";
                         echo "<li><a href='".base_url('admin/user/logout')."' style='color: #64748b;'><i class='fas fa-sign-out-alt'></i> [ Đăng xuất Admin ]</a></li>";
                     } elseif($this->session->userdata('sessionKhachHang')){
-                        $name = $this->session->userdata('fullname');
+                        $name = html_escape((string)$this->session->userdata('fullname'));
                         echo "<li><a href='".base_url('thong-tin-khach-hang')."' style='color: #333;'><i class='fas fa-user-circle'></i> Xin chào: $name</a></li>";
                         echo "<li><a href='".base_url('dang-xuat')."' style='color: #d70018;'><i class='fas fa-sign-out-alt'></i> [ Thoát ]</a></li>";
                     } else {

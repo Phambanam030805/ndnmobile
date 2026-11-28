@@ -62,11 +62,11 @@
                             <tr>
                                 <td>
                                     <a href="<?php echo base_url($value['alias']); ?>" class="font-weight-bold" style="color: #0f172a; text-decoration: none; font-weight: 700;">
-                                        <?php echo $value['name'] ?>
+                                        <?php echo html_escape($value['name']); ?>
                                     </a>
                                 </td>
-                                <td class="text-center"><span style="background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-size: 12px;"><?php echo !empty($value['color']) ? $value['color'] : '-'; ?></span></td>
-                                <td class="text-center"><span style="background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-size: 12px;"><?php echo !empty($value['capacity']) ? $value['capacity'] : '-'; ?></span></td>
+                                <td class="text-center"><span style="background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-size: 12px;"><?php echo !empty($value['color']) ? html_escape($value['color']) : '-'; ?></span></td>
+                                <td class="text-center"><span style="background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-size: 12px;"><?php echo !empty($value['capacity']) ? html_escape($value['capacity']) : '-'; ?></span></td>
                                 <td class="text-center font-weight-bold" style="color: #334155;"><?php echo number_format($value['priceorder']) ?>₫</td>
                                 <td class="text-center"><b style="font-size: 14px;"><?php echo $value['count'] ?></b></td>
                                 <td class="text-right font-weight-bold" style="color: #d70018; font-size: 15px;"><?php echo number_format($value['priceorder'] * $value['count']) ?>₫</td>
@@ -84,9 +84,9 @@
                             <i class="fas fa-map-marker-alt" style="color: #d70018;"></i> THÔNG TIN NHẬN HÀNG
                         </div>
                         <ul style="list-style: none; padding: 0; margin: 0; font-size: 13.5px; color: #334155; line-height: 2;">
-                            <li><strong style="color: #64748b;">Người nhận:</strong> <b style="color: #0f172a;"><?php echo $info['fullname'] ?></b></li>
-                            <li><strong style="color: #64748b;">Số điện thoại:</strong> <b style="color: #0f172a;"><?php echo $info['phone'] ?></b></li>
-                            <li><strong style="color: #64748b;">Địa chỉ giao:</strong> <?php echo $info['address'] ?>, <?php echo $this->Mquanhuyen->district_name($info['district']); ?>, <?php echo $this->Mtinhthanh->province_name($info['province']);?></li>
+                            <li><strong style="color: #64748b;">Người nhận:</strong> <b style="color: #0f172a;"><?php echo html_escape($info['fullname']); ?></b></li>
+                            <li><strong style="color: #64748b;">Số điện thoại:</strong> <b style="color: #0f172a;"><?php echo html_escape($info['phone']); ?></b></li>
+                            <li><strong style="color: #64748b;">Địa chỉ giao:</strong> <?php echo html_escape($info['address']); ?>, <?php echo html_escape($this->Mquanhuyen->district_name($info['district'])); ?>, <?php echo html_escape($this->Mtinhthanh->province_name($info['province'])); ?></li>
                             <li><strong style="color: #64748b;">Phương thức:</strong> 
                                 <?php echo ($info['payment_method'] == 1) ? '<span style="color: #0284c7; font-weight: 700;"><i class="fas fa-qrcode"></i> Chuyển khoản VietQR</span>' : '<span style="font-weight: 600;">Thanh toán khi nhận hàng (COD)</span>'; ?>
                             </li>

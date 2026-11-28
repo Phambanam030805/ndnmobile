@@ -22,10 +22,13 @@ date_default_timezone_set("Asia/Ho_Chi_Minh");
 | If you need to allow multiple domains, remember that this file is still
 | a PHP script and you can easily do that on your own.
 |
+*/
 // Tự động nhận diện domain/IP để truy cập được cả trên máy tính và điện thoại qua Wi-Fi
 $base_protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
 $base_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
-$config['base_url'] = $base_protocol . $base_host . '/ndnmobile/';
+$script_dir = isset($_SERVER['SCRIPT_NAME']) ? str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])) : '';
+$base_path = ($script_dir === '/' || $script_dir === '.' || $script_dir === '\\') ? '' : rtrim($script_dir, '/');
+$config['base_url'] = $base_protocol . $base_host . $base_path . '/';
 
 
 /*
@@ -317,7 +320,10 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/user_guide/libraries/encryption.html
 |
 */
-$config['encryption_key'] = 'NDN_Mobile_Secret_Key_2026_@#$'; // Đã thêm khóa bảo mật mạnh
+$envEncryptionKey = getenv('APP_ENCRYPTION_KEY');
+$config['encryption_key'] = ($envEncryptionKey !== false && $envEncryptionKey !== '') ? $envEncryptionKey : 'ndnmobile_dev_local_key_2026_!@#';
+$envWebhookSecret = getenv('VIETQR_WEBHOOK_SECRET');
+$config['vietqr_webhook_secret'] = ($envWebhookSecret !== false && $envWebhookSecret !== '') ? $envWebhookSecret : '';
 
 /*
 |--------------------------------------------------------------------------
@@ -453,6 +459,7 @@ $config['csrf_exclude_uris'] = array(
     'giohang/remove', 
     'giohang/coupon', 
     'giohang/removecoupon',
+    'giohang/vietqr_ipn_webhook',
     'ai-chat/ask',
     'ai_chat/ask',
     'lienhe/ajax_send'

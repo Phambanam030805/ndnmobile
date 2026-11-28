@@ -10,19 +10,13 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Content extends CI_Controller {
+class Content extends Admin_Controller {
 
 	public function __construct()
 	{
 		parent::__construct();
 		$this->load->model('backend/Mnoidung');
-        $this->load->model('backend/Mnguoidung');
-        $this->load->model('backend/Mdonhang');
-		if(!$this->session->userdata('sessionadmin'))
-		{
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
+		$this->load->model('backend/Mnguoidung');
 		$this->data['com']='content';
 	}
 
@@ -42,6 +36,7 @@ class Content extends CI_Controller {
 
 	public function sync_news()
 	{
+		$this->_check_super_admin();
 		$this->load->library('tech_news_crawler');
 		$added = $this->tech_news_crawler->crawl_latest_news(6);
 		if($added > 0) {
@@ -54,44 +49,56 @@ class Content extends CI_Controller {
 
 	public function insert()
 	{
+		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
+		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
 		$this->load->library('form_validation');
 		$this->load->library('session');
 		$this->load->library('alias');
-		$this->form_validation->set_rules('name', 'Tên bài viết', 'required|is_unique[posts.title]');
+		$this->form_validation->set_rules('name', 'Tên bài viết', 'required|trim|is_unique[posts.title]');
 		if ($this->form_validation->run() == TRUE) 
 		{
+			$postTitle = trim((string)$this->input->post('name', TRUE));
+			$statusVal = (int)$this->input->post('status');
 			$mydata= array(
-				'title' =>$_POST['name'], 
-				'type' => 'news',
-				'alias' =>$string=$this->alias->str_alias($_POST['name']),
-				'fulltext'=>$_POST['fulltext'], 
-				'introtext'=>'',
-				'created_at'=>$today,
-				'created_by'=>$this->session->userdata('id'),
-				'updated_at'=>$today,
-				'modified_by'=>$this->session->userdata('id'),
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'title'       => $postTitle, 
+				'type'        => 'news',
+				'alias'       => $this->alias->str_alias($postTitle),
+				'fulltext'    => (string)$this->input->post('fulltext', TRUE), 
+				'introtext'   => (string)$this->input->post('introtext', TRUE),
+				'created_at'  => $today,
+				'created_by'  => $admin_id,
+				'updated_at'  => $today,
+				'modified_by' => $admin_id,
+				'trash'       => 1,
+				'status'      => in_array($statusVal, [0, 1], true) ? $statusVal : 1
 			);
-			$config['upload_path']= './public/images/posts/';
-            $config['allowed_types']= 'gif|jpg|png';
-            $config['max_size']= 2000;
-            $this->load->library('upload', $config);
-            if ( $this->upload->do_upload('img'))
-            {
-                $data = $this->upload->data();
-                $mydata['img']=$data['file_name'];
-            }
-            else
-            {
-                $mydata['img']='https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80';
-            }
+			if (!empty($_FILES['img']['name'])) {
+				$config['upload_path']   = './public/images/posts/';
+				$config['allowed_types'] = 'gif|jpg|jpeg|png|webp';
+				$config['max_size']      = 5120;
+				$config['encrypt_name']  = TRUE;
+				$this->load->library('upload', $config);
+				$this->upload->initialize($config);
+				if ($this->upload->do_upload('img')) {
+					$data = $this->upload->data();
+					$mydata['img'] = $data['file_name'];
+				} else {
+					$this->session->set_flashdata('error', 'Lỗi tải ảnh: ' . $this->upload->display_errors('', ''));
+					$this->data['view'] = 'insert';
+					$this->data['title'] = 'Thêm bài viết mới';
+					$this->load->view('backend/layout', $this->data);
+					return;
+				}
+			} else {
+				$mydata['img'] = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80';
+			}
 
 			$this->Mnoidung->content_insert($mydata);
 			$this->session->set_flashdata('success', 'Thêm bài viết thành công');
 			redirect('admin/content','refresh');
+			return;
 		} 
 		else 
 		{
@@ -103,42 +110,63 @@ class Content extends CI_Controller {
 
 	public function update($id)
 	{
-		$this->data['row']=$this->Mnoidung->content_detail($id);
+		$this->_check_super_admin();
+		$row_old = $this->Mnoidung->content_detail($id);
+		if (!$row_old || $row_old['type'] !== 'news') {
+			$this->session->set_flashdata('error', 'Bài viết không tồn tại hoặc đã bị xóa!');
+			redirect('admin/content', 'refresh');
+			return;
+		}
+		$this->data['row'] = $row_old;
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
+		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
 		$this->load->library('form_validation');
 		$this->load->library('session');
 		$this->load->library('alias');
-		$this->form_validation->set_rules('name', 'Tên bài viết', 'required');
+		$this->form_validation->set_rules('name', 'Tên bài viết', 'required|trim');
 		if ($this->form_validation->run() == TRUE) 
 		{
+			$postTitle = trim((string)$this->input->post('name', TRUE));
+			$statusVal = (int)$this->input->post('status');
 			$mydata= array(
-				'title' =>$_POST['name'], 
-				'type' => 'news',
-				'alias' =>$string=$this->alias->str_alias($_POST['name']),
-				'fulltext'=>$_POST['fulltext'], 
-				'introtext'=>$_POST['introtext'],
-				'updated_at'=>$today,
-				'modified_by'=>$this->session->userdata('id'),
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'title'       => $postTitle, 
+				'type'        => 'news',
+				'alias'       => $this->alias->str_alias($postTitle),
+				'fulltext'    => (string)$this->input->post('fulltext', TRUE), 
+				'introtext'   => (string)$this->input->post('introtext', TRUE),
+				'updated_at'  => $today,
+				'modified_by' => $admin_id,
+				'status'      => in_array($statusVal, [0, 1], true) ? $statusVal : 1
 			);
-			$config['upload_path']= './public/images/posts/';
-            $config['allowed_types']= 'gif|jpg|png';
-            $config['max_size']= 2000;
-            $this->load->library('upload', $config);
-            if ( $this->upload->do_upload('img'))
-            {
-                $data = $this->upload->data();
-                if(strlen($data['file_name'])!=0)
-                {
-                	$mydata['img']=$data['file_name'];
-                }
-            }
+			if (!empty($_FILES['img']['name'])) {
+				$config['upload_path']   = './public/images/posts/';
+				$config['allowed_types'] = 'gif|jpg|jpeg|png|webp';
+				$config['max_size']      = 5120;
+				$config['encrypt_name']  = TRUE;
+				$this->load->library('upload', $config);
+				$this->upload->initialize($config);
+				if ($this->upload->do_upload('img')) {
+					$data = $this->upload->data();
+					if (strlen($data['file_name']) != 0) {
+						$mydata['img'] = $data['file_name'];
+						if (!empty($row_old['img']) && strpos($row_old['img'], 'http') !== 0 && file_exists('./public/images/posts/' . $row_old['img'])) {
+							@unlink('./public/images/posts/' . $row_old['img']);
+						}
+					}
+				} else {
+					$this->session->set_flashdata('error', 'Lỗi tải ảnh: ' . $this->upload->display_errors('', ''));
+					$this->data['view'] = 'update';
+					$this->data['title'] = 'Cập nhật bài viết';
+					$this->load->view('backend/layout', $this->data);
+					return;
+				}
+			}
 
 			$this->Mnoidung->content_update($mydata, $id);
 			$this->session->set_flashdata('success', 'Cập nhật bài viết thành công');
 			redirect('admin/content/','refresh');
+			return;
 		} 
 		$this->data['view']='update';
 		$this->data['title']='Cập nhật bài viết';
@@ -147,8 +175,9 @@ class Content extends CI_Controller {
 
 	public function status($id)
 	{
+		$this->_check_super_admin();
 		$row=$this->Mnoidung->content_detail($id);
-		if(!$row) {
+		if(!$row || $row['type'] !== 'news') {
 			$this->session->set_flashdata('error', 'Bài viết không tồn tại hoặc đã bị xóa!');
 			redirect('admin/content/','refresh');
 			return;
@@ -163,6 +192,13 @@ class Content extends CI_Controller {
 
 	public function trash($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mnoidung->content_detail($id);
+		if(!$row || $row['type'] !== 'news') {
+			$this->session->set_flashdata('error', 'Bài viết không tồn tại!');
+			redirect('admin/content','refresh');
+			return;
+		}
 		$mydata= array('trash' => 0);
 		$this->Mnoidung->content_update($mydata, $id);
 		$this->session->set_flashdata('success', 'Xóa bài viết vào thùng rác thành công');
@@ -185,12 +221,29 @@ class Content extends CI_Controller {
 
 	public function restore($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mnoidung->content_detail($id);
+		if(!$row || $row['type'] !== 'news') {
+			$this->session->set_flashdata('error', 'Bài viết không tồn tại!');
+			redirect('admin/content/recyclebin','refresh');
+			return;
+		}
 		$this->Mnoidung->content_restore($id);
 		$this->session->set_flashdata('success', 'Khôi phục bài viết thành công');
 		redirect('admin/content/recyclebin','refresh');
 	}
 	public function delete($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mnoidung->content_detail($id);
+		if(!$row || $row['type'] !== 'news') {
+			$this->session->set_flashdata('error', 'Bài viết không tồn tại!');
+			redirect('admin/content/recyclebin','refresh');
+			return;
+		}
+		if (!empty($row['img']) && strpos($row['img'], 'http') !== 0 && file_exists('./public/images/posts/' . $row['img'])) {
+			@unlink('./public/images/posts/' . $row['img']);
+		}
 		$this->Mnoidung->content_delete($id);
 		$this->session->set_flashdata('success', 'Xóa bài viết thành công');
 		redirect('admin/content/recyclebin','refresh');

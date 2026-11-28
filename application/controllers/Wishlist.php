@@ -62,7 +62,18 @@ class Wishlist extends CI_Controller {
             return;
         }
 
-        $user_id = $this->session->userdata('id');
+        $user_id = (int)$this->session->userdata('id');
+        $product_id = (int)$product_id;
+
+        if ($product_id <= 0) {
+            if ($this->input->is_ajax_request()) {
+                echo json_encode(['status' => 'error', 'message' => 'Sản phẩm không hợp lệ!']);
+            } else {
+                $this->session->set_flashdata('error', 'Sản phẩm không hợp lệ!');
+                redirect('yeu-thich', 'refresh');
+            }
+            return;
+        }
 
         // Kiểm tra sản phẩm đã trong wishlist chưa
         $exists = $this->db->where('user_id', $user_id)->where('product_id', $product_id)->get('wishlists')->row_array();
@@ -73,6 +84,17 @@ class Wishlist extends CI_Controller {
             $action = 'removed';
             $message = 'Đã xóa khỏi danh sách yêu thích!';
         } else {
+            // Xác minh sản phẩm tồn tại & đang kinh doanh trước khi thêm
+            $product = $this->db->where('id', $product_id)->where('trash', 1)->where('status', 1)->get('products')->row_array();
+            if (!$product) {
+                if ($this->input->is_ajax_request()) {
+                    echo json_encode(['status' => 'error', 'message' => 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!']);
+                } else {
+                    $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!');
+                    redirect('yeu-thich', 'refresh');
+                }
+                return;
+            }
             // Chưa có → THÊM vào wishlist
             $this->db->insert('wishlists', [
                 'user_id'    => $user_id,
@@ -108,9 +130,11 @@ class Wishlist extends CI_Controller {
             echo json_encode(['status' => 'error', 'message' => 'Chưa đăng nhập!']);
             return;
         }
-        $user_id = $this->session->userdata('id');
+        $user_id = (int)$this->session->userdata('id');
+        $product_id = (int)$product_id;
         $this->db->where('user_id', $user_id)->where('product_id', $product_id)->delete('wishlists');
-        echo json_encode(['status' => 'success', 'message' => 'Đã xóa khỏi yêu thích!']);
+        $count = $this->db->where('user_id', $user_id)->count_all_results('wishlists');
+        echo json_encode(['status' => 'success', 'message' => 'Đã xóa khỏi yêu thích!', 'count' => $count]);
     }
 
     /**

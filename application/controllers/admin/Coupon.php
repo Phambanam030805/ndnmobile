@@ -10,33 +10,17 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Coupon extends CI_Controller {
+class Coupon extends Admin_Controller {
 
 	public function __construct()
 	{
 		parent::__construct();
 		$this->load->model('backend/Mgiamgia');
-		$this->load->model('backend/Mdonhang');
-        //$this->load->model('backend/Mnguoidung');
-		if(!$this->session->userdata('sessionadmin'))
-		{
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
-		$this->data['com']='coupon';
+		$this->data['com'] = 'coupon';
 	}
 
 	public function index()
 	{
-		$today = date('Y-m-d');
-		// Tự động lấy lên danh sách mã giảm giá đã tạo tự động, kt ngày hết hạn mã đó, xóa đi những mã hết hạn
-		$list_coupon_aotu_check = $this->Mgiamgia->coupon_auto_all();
-		foreach ($list_coupon_aotu_check as $row) {
-			if(strtotime($row['expiration_date']) <= strtotime($today) || $row['number_used'] ==1){
-				$this->Mgiamgia->coupon_delete($row['id']);
-			}
-		}
-		//
 		$this->load->library('phantrang');
 
 		$search = $this->input->get('search', TRUE);
@@ -63,32 +47,30 @@ class Coupon extends CI_Controller {
 
 	public function insert()
 	{
-		$user_role=$this->session->userdata('sessionadmin');
-		if($user_role['role']==2){
-			redirect('admin/E403/index','refresh');
-		}
+		$this->_check_super_admin();
 		$today = date('Y-m-d H:i:s');
 		$this->load->library('form_validation');
 		$this->load->library('session');
-		$this->form_validation->set_rules('discount', 'Số tiền giảm giá', 'required');
-		$this->form_validation->set_rules('limit_number', 'Số lần giới hạn nhập', 'required');
-		$this->form_validation->set_rules('payment_limit', 'Số tiền đơn hàng tối thiểu', 'required|numeric');
+		$this->form_validation->set_rules('discount', 'Số tiền giảm giá', 'required|integer|greater_than[0]');
+		$this->form_validation->set_rules('limit_number', 'Số lần giới hạn nhập', 'required|integer|greater_than[0]');
+		$this->form_validation->set_rules('payment_limit', 'Số tiền đơn hàng tối thiểu', 'required|numeric|greater_than_equal_to[0]');
 		$this->form_validation->set_rules('expiration_date', 'Ngày hết hạn', 'required');
-		$this->form_validation->set_rules('code', 'Tên mã giảm giá', 'required|is_unique[coupons.code]|min_length[5]|max_length[10]');
+		$this->form_validation->set_rules('code', 'Tên mã giảm giá', 'required|trim|is_unique[coupons.code]|min_length[5]|max_length[10]');
 		if ($this->form_validation->run() == TRUE) 
 		{
+			$status_val = (int)$this->input->post('status');
 			$mydata= array(
-				'code' =>$_POST['code'],
-				'discount' =>$_POST['discount'],
-				'limit_number'=>$_POST['limit_number'], 
-				'payment_limit'=>$_POST['payment_limit'], 
-				'expiration_date'=>$_POST['expiration_date'],
-				'description'=>$_POST['description'],
-				'number_used' => 0,
-				'created_at'=>$today,
-				'orders'=>1,
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'code'            => trim((string)$this->input->post('code', TRUE)),
+				'discount'        => (int)$this->input->post('discount'),
+				'limit_number'    => (int)$this->input->post('limit_number'), 
+				'payment_limit'   => (int)$this->input->post('payment_limit'), 
+				'expiration_date' => trim((string)$this->input->post('expiration_date', TRUE)),
+				'description'     => trim((string)$this->input->post('description', TRUE)),
+				'number_used'     => 0,
+				'created_at'      => $today,
+				'orders'          => 1,
+				'trash'           => 1,
+				'status'          => in_array($status_val, [0, 1], true) ? $status_val : 1
 			);
 			$this->Mgiamgia->coupon_insert($mydata);
 			$this->session->set_flashdata('success', 'Thêm mã giảm giá thành công');
@@ -104,43 +86,54 @@ class Coupon extends CI_Controller {
 
 	public function update($id)
 	{
-		$user_role=$this->session->userdata('sessionadmin');
-		if($user_role['role']==2){
-			redirect('admin/E403/index','refresh');
-		}
+		$this->_check_super_admin();
 		$this->data['row']=$this->Mgiamgia->coupon_detail($id);
+		if(!$this->data['row']) {
+			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại hoặc đã bị xóa!');
+			redirect('admin/coupon','refresh');
+			return;
+		}
 		$this->load->library('form_validation');
 		$this->load->library('session');
-		$this->form_validation->set_rules('discount', 'Số tiền giảm giá', 'required');
-		$this->form_validation->set_rules('payment_limit', 'Số tiền đơn hàng tối thiểu', 'required|numeric');
+		$this->form_validation->set_rules('discount', 'Số tiền giảm giá', 'required|integer|greater_than[0]');
+		$this->form_validation->set_rules('limit_number', 'Số lần giới hạn nhập', 'required|integer|greater_than[0]');
+		$this->form_validation->set_rules('payment_limit', 'Số tiền đơn hàng tối thiểu', 'required|numeric|greater_than_equal_to[0]');
 		$this->form_validation->set_rules('expiration_date', 'Ngày hết hạn', 'required');
-		$this->form_validation->set_rules('code', 'Tên mã giảm giá', 'required|min_length[5]|max_length[10]');
+		$this->form_validation->set_rules('code', 'Tên mã giảm giá', 'required|trim|min_length[5]|max_length[10]');
 		if ($this->form_validation->run() == TRUE) 
 		{
+			$new_code = trim((string)$this->input->post('code', TRUE));
+			$dup = $this->db->where('code', $new_code)->where('id !=', (int)$id)->count_all_results('coupons');
+			if ($dup > 0) {
+				$this->session->set_flashdata('error', 'Mã giảm giá [' . htmlspecialchars($new_code) . '] đã tồn tại!');
+				$this->data['view']='update';
+				$this->data['title']='Cập nhật mã giảm giá';
+				$this->load->view('backend/layout', $this->data);
+				return;
+			}
+			$status_val = (int)$this->input->post('status');
 			$mydata= array(
-				'code' =>$_POST['code'],
-				'discount' =>$_POST['discount'],
-				'limit_number'=>$_POST['limit_number'], 
-				'payment_limit'=>$_POST['payment_limit'], 
-				'expiration_date'=>$_POST['expiration_date'],
-				'description'=>$_POST['description'],
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'code'            => $new_code,
+				'discount'        => (int)$this->input->post('discount'),
+				'limit_number'    => (int)$this->input->post('limit_number'), 
+				'payment_limit'   => (int)$this->input->post('payment_limit'), 
+				'expiration_date' => trim((string)$this->input->post('expiration_date', TRUE)),
+				'description'     => trim((string)$this->input->post('description', TRUE)),
+				'status'          => in_array($status_val, [0, 1], true) ? $status_val : 1
 			);
 			$this->Mgiamgia->coupon_update($mydata, $id);
 			$this->session->set_flashdata('success', 'Cập nhật mã giảm giá thành công');
 			redirect('admin/coupon','refresh');
+			return;
 		}
-		else
-		{
-			$this->data['view']='update';
-			$this->data['title']='Cập nhật mã giảm giá';
-			$this->load->view('backend/layout', $this->data);
-		}
+		$this->data['view']='update';
+		$this->data['title']='Cập nhật mã giảm giá';
+		$this->load->view('backend/layout', $this->data);
 	}
 
 	public function status($id)
 	{
+		$this->_check_super_admin();
 		$row = $this->Mgiamgia->coupon_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại hoặc đã bị xóa!');
@@ -159,6 +152,13 @@ class Coupon extends CI_Controller {
 
 	public function trash($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mgiamgia->coupon_detail($id);
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại hoặc đã bị xóa!');
+			redirect('admin/coupon');
+			return;
+		}
 		$mydata= array('trash' => 0);
 		$this->Mgiamgia->coupon_update($mydata, $id);
 		$this->session->set_flashdata('success', 'Xóa mã giảm giá vào thùng rác thành công');
@@ -181,12 +181,32 @@ class Coupon extends CI_Controller {
 
 	public function restore($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->db->where('id', (int)$id)->get('coupons')->row_array();
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại!');
+			redirect('admin/coupon/recyclebin','refresh');
+			return;
+		}
 		$this->Mgiamgia->coupon_restore($id);
 		$this->session->set_flashdata('success', 'Khôi phục mã giảm giá thành công');
 		redirect('admin/coupon/recyclebin','refresh');
 	}
 	public function delete($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->db->where('id', (int)$id)->get('coupons')->row_array();
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại!');
+			redirect('admin/coupon/recyclebin','refresh');
+			return;
+		}
+		$used_orders = $this->db->where('coupon', (int)$id)->count_all_results('orders');
+		if($used_orders > 0) {
+			$this->session->set_flashdata('error', 'Mã giảm giá này đang gắn với đơn hàng, không thể xóa vĩnh viễn!');
+			redirect('admin/coupon/recyclebin','refresh');
+			return;
+		}
 		$this->Mgiamgia->coupon_delete($id);
 		$this->session->set_flashdata('success', 'Xóa mã giảm giá thành công');
 		redirect('admin/coupon/recyclebin','refresh');

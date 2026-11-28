@@ -11,7 +11,7 @@ class Mcustomer extends CI_Model {
     public function customer_all($limit, $first)
     {
         $this->db->where('trash', 1);
-        $this->db->order_by('created', 'desc');
+        $this->db->order_by('created_at', 'desc');
         $query = $this->db->get($this->table, $limit, $first);
         return $query->result_array();
     }

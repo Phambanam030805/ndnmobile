@@ -87,10 +87,10 @@
                                             </td>
                                             <td class="text-center">
                                                 <div class="trash-action-btns">
-                                                    <a class="btn btn-action-restore" href="<?php echo base_url('admin/customer/restore/'.$val['id']); ?>" role="button" title="Khôi phục tài khoản này">
-                                                        <i class="fa fa-undo"></i> Khôi phục
-                                                    </a>
                                                     <?php if($user['role'] == 1): ?>
+                                                        <a class="btn btn-action-restore" href="<?php echo base_url('admin/customer/restore/'.$val['id']); ?>" role="button" title="Khôi phục tài khoản này">
+                                                            <i class="fa fa-undo"></i> Khôi phục
+                                                        </a>
                                                         <a class="btn btn-action-delete" href="<?php echo base_url('admin/customer/delete/'.$val['id']); ?>" role="button" title="Xóa vĩnh viễn tài khoản" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn khách hàng: <?php echo htmlspecialchars($val['fullname']); ?>? Thao tác này không thể hoàn tác!')">
                                                             <i class="fa fa-trash"></i> Xóa VV
                                                         </a>

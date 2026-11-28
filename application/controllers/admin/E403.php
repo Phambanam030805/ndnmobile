@@ -10,17 +10,11 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class E403 extends CI_Controller {
+class E403 extends Admin_Controller {
 
 	public function __construct(){
 		parent::__construct();
 		$this->load->model('backend/Mnguoidung');
-		$this->load->model('backend/Mdonhang');
-		if(!$this->session->userdata('sessionadmin'))
-		{
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
 		$this->data['com']='e403';
 	}
 

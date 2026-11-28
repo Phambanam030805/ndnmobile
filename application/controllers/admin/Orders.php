@@ -14,24 +14,15 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Orders extends CI_Controller {
+class Orders extends Admin_Controller {
 
   public function __construct()
   {
     parent::__construct();
-    $this->load->model('backend/Mdonhang');
     $this->load->model('backend/Msanpham');
     $this->load->model('backend/Mchitietdonhang');
     $this->load->model('backend/Mcustomer');
-    $this->load->library('session');
-    
-    // Kiểm tra quyền Admin/Staff
-    if(!$this->session->userdata('sessionadmin'))
-    {
-      redirect('admin/user/login','refresh');
-    }
-    $this->data['user']=$this->session->userdata('sessionadmin');
-    $this->data['com']='orders';
+    $this->data['com'] = 'orders';
   }
 
   public function index()
@@ -110,6 +101,7 @@ class Orders extends CI_Controller {
    */
   public function do_archive($id)
   {
+    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
@@ -134,6 +126,7 @@ class Orders extends CI_Controller {
    */
   public function unarchive($id)
   {
+    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
@@ -146,12 +139,18 @@ class Orders extends CI_Controller {
     redirect('admin/orders/archive');
   }
 
+  public function view($id)
+  {
+    $this->detail($id);
+  }
+
   public function detail($id)
   {
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
       redirect('admin/orders');
+      return;
     }
     
     // Truy vấn thông tin khách hàng an toàn qua bảng users
@@ -178,6 +177,7 @@ class Orders extends CI_Controller {
    */
   public function status($id)
   {
+    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row)
     {
@@ -251,6 +251,7 @@ class Orders extends CI_Controller {
 
   public function trash($id)
   {
+    $this->_check_super_admin();
     $row=$this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
@@ -278,6 +279,13 @@ class Orders extends CI_Controller {
 
   public function restore($id)
   {
+    $this->_check_super_admin();
+    $row = $this->db->where('id', (int)$id)->get('orders')->row_array();
+    if(!$row) {
+      $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
+      redirect('admin/orders/recyclebin');
+      return;
+    }
     $this->Mdonhang->orders_restore((int)$id);
     $this->session->set_flashdata('success', 'Khôi phục đơn hàng thành công!');
     redirect('admin/orders/recyclebin');
@@ -289,6 +297,7 @@ class Orders extends CI_Controller {
    */
   public function cancelorder($id)
   {
+    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');

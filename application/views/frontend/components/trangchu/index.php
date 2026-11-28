@@ -128,8 +128,8 @@
                         </div>
 
                         <!-- Tên sản phẩm -->
-                        <a href="<?= base_url($row['alias']) ?>" title="<?= htmlspecialchars($row['name']) ?>" style="text-decoration: none;">
-                            <h3 class="product-name" style="min-height: 38px; font-size: 14px; text-align: left; margin-bottom: 6px;"><?= $row['name'] ?></h3>
+                        <a href="<?= base_url($row['alias']) ?>" title="<?= html_escape($row['name']) ?>" style="text-decoration: none;">
+                            <h3 class="product-name" style="min-height: 38px; font-size: 14px; text-align: left; margin-bottom: 6px;"><?= html_escape($row['name']) ?></h3>
                         </a>
 
                         <!-- Giá sản phẩm -->
@@ -208,14 +208,14 @@
 
                         <!-- Ảnh sản phẩm -->
                         <div class="product-img-box" style="height: 180px; display: flex; align-items: center; justify-content: center; padding: 8px;">
-                            <a href="<?= base_url($row['alias']) ?>" title="<?= htmlspecialchars($row['name']) ?>" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
-                                <img src="<?= base_url('public/images/products/'.$row['avatar']) ?>" alt="<?= htmlspecialchars($row['name']) ?>" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                            <a href="<?= base_url($row['alias']) ?>" title="<?= html_escape($row['name']) ?>" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+                                <img src="<?= base_url('public/images/products/'.$row['avatar']) ?>" alt="<?= html_escape($row['name']) ?>" style="max-height: 100%; max-width: 100%; object-fit: contain;">
                             </a>
                         </div>
 
                         <!-- Tên sản phẩm -->
-                        <a href="<?= base_url($row['alias']) ?>" title="<?= htmlspecialchars($row['name']) ?>" style="text-decoration: none;">
-                            <h3 class="product-name" style="min-height: 38px; font-size: 14px; text-align: left; margin-bottom: 6px;"><?= $row['name'] ?></h3>
+                        <a href="<?= base_url($row['alias']) ?>" title="<?= html_escape($row['name']) ?>" style="text-decoration: none;">
+                            <h3 class="product-name" style="min-height: 38px; font-size: 14px; text-align: left; margin-bottom: 6px;"><?= html_escape($row['name']) ?></h3>
                         </a>
 
                         <!-- Giá sản phẩm -->

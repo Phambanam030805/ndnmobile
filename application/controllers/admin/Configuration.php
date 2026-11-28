@@ -10,26 +10,25 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Configuration extends CI_Controller {
+class Configuration extends Admin_Controller {
 
 	public function __construct()
 	{
 		parent::__construct();
 		$this->load->model('backend/Mcauhinh');
 		$this->load->model('backend/Mnguoidung');
-		$this->load->model('backend/Mdonhang');
-
-		if(!$this->session->userdata('sessionadmin'))
-		{
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
 		$this->data['com']='configuration';
 	}
 	
 	public function update($id=1)
 	{
+		$this->_check_super_admin();
 		$this->data['row']=$this->Mcauhinh->configuration_detail($id);
+		if(!$this->data['row']) {
+			$this->session->set_flashdata('error', 'Không tìm thấy cấu hình hệ thống!');
+			redirect('admin','refresh');
+			return;
+		}
 
 		$this->load->library('form_validation');
 		$this->load->library('session');	
@@ -38,13 +37,16 @@ class Configuration extends CI_Controller {
 		{
 			$mydata= array(
 				'mail_smtp' => $this->input->post('mail_smtp', TRUE), 
-				'mail_smtp_password'=> $this->input->post('mail_smtp_password', TRUE),
 				'mail_noreply'=> $this->input->post('mail_noreply', TRUE),
 				'priceShip'=> (int)$this->input->post('priceShip'),
 				'title'=> $this->input->post('title', TRUE), 
 				'description'=> $this->input->post('description', TRUE),
 				'phone_hotline'=> $this->input->post('phone_hotline', TRUE),
 			);
+			$smtp_pass = trim((string)$this->input->post('mail_smtp_password', TRUE));
+			if ($smtp_pass !== '') {
+				$mydata['mail_smtp_password'] = $smtp_pass;
+			}
 			
 			$this->Mcauhinh->configuration_update($mydata,$id);
 
@@ -54,6 +56,7 @@ class Configuration extends CI_Controller {
 
 			$this->session->set_flashdata('success', 'Cập nhật Cấu hình thành công');
 			redirect('admin/configuration/update','refresh');
+			return;
 		} 
 		$this->data['view']='update';
 		$this->data['title']='Cấu hình';

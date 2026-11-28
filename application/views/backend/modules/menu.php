@@ -213,6 +213,7 @@ $user_id = !empty($auth_user['id']) ? $auth_user['id'] : 1;
                 </li>
 
                 <!-- CẤU HÌNH HỆ THỐNG -->
+                <?php if(isset($user['role']) && (int)$user['role'] === 1): ?>
                 <li class="menu-item-node <?php echo ($active_menu === 'configuration') ? 'active' : ''; ?>" data-nav-name="cau hinh he thong setting config">
                     <a href="<?php echo base_url('admin/configuration/update'); ?>" class="nav-pill" data-toggle="tooltip" data-placement="right" title="Cấu hình Website & Cửa hàng">
                         <span class="nav-icon-wrap icon-slate">
@@ -221,6 +222,7 @@ $user_id = !empty($auth_user['id']) ? $auth_user['id'] : 1;
                         <span class="nav-label">Cấu hình hệ thống</span>
                     </a>
                 </li>
+                <?php endif; ?>
 
                 <!-- THOÁT / LOGOUT -->
                 <li class="menu-item-node" data-nav-name="thoat dang xuat logout">

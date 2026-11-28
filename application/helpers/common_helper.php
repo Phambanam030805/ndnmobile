@@ -14,11 +14,13 @@ if ( ! function_exists('render_price')) {
  */
 if ( ! function_exists('word_limiter_custom')) {
     function word_limiter_custom($str, $limit = 20) {
-        $str = strip_tags($str);
-        if (str_word_count($str, 0) > $limit) {
-            $words = str_word_count($str, 2);
-            $pos = array_keys($words);
-            $str = substr($str, 0, $pos[$limit]) . '...';
+        $str = trim(preg_replace('/\s+/u', ' ', strip_tags((string)$str)));
+        if ($str === '') {
+            return '';
+        }
+        $words = preg_split('/\s+/u', $str);
+        if (count($words) > $limit) {
+            return implode(' ', array_slice($words, 0, $limit)) . '...';
         }
         return $str;
     }
@@ -29,11 +31,12 @@ if ( ! function_exists('word_limiter_custom')) {
  */
 if ( ! function_exists('render_order_status')) {
     function render_order_status($status) {
-        switch ($status) {
-            case 0: return '<span class="label label-warning">Chưa kiểm tra</span>';
-            case 1: return '<span class="label label-primary">Đang xử lý</span>';
-            case 2: return '<span class="label label-success">Đã giao hàng</span>';
-            case 3: return '<span class="label label-danger">Đã hủy</span>';
+        switch ((int)$status) {
+            case 0: return '<span class="label label-warning">Đang chờ duyệt</span>';
+            case 1: return '<span class="label label-primary">Đang giao hàng</span>';
+            case 2: return '<span class="label label-success">Đã giao thành công</span>';
+            case 3: return '<span class="label label-danger">Khách hàng đã hủy</span>';
+            case 4: return '<span class="label label-danger">Nhân viên đã hủy</span>';
             default: return '<span class="label label-default">Không xác định</span>';
         }
     }

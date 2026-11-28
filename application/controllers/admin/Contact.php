@@ -10,17 +10,12 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Contact extends CI_Controller {
+class Contact extends Admin_Controller {
 
 	public function __construct(){
 		parent::__construct();
 		$this->load->model('backend/Mlienhe');
-        $this->load->model('backend/Mnguoidung');
-        $this->load->model('backend/Mdonhang');
-		if(!$this->session->userdata('sessionadmin')){
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
+		$this->load->model('backend/Mnguoidung');
 		$this->data['com']='contact';
 	}
 	public function index(){
@@ -49,6 +44,7 @@ class Contact extends CI_Controller {
 	}
 	public function status($id)
 	{
+		$this->_check_super_admin();
 		$row = $this->Mlienhe->contact_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại hoặc đã bị xóa!');
@@ -90,6 +86,7 @@ class Contact extends CI_Controller {
 	 */
 	public function send_reply($id)
 	{
+		$this->_check_super_admin();
 		$row = $this->Mlienhe->contact_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại hoặc đã bị xóa!');
@@ -97,23 +94,29 @@ class Contact extends CI_Controller {
 			return;
 		}
 
-		$to_email = $this->input->post('to_email', TRUE);
-		$subject  = $this->input->post('subject', TRUE);
-		$content  = $this->input->post('content', TRUE);
+		$to_email = trim((string)$this->input->post('to_email', TRUE));
+		$subject  = trim((string)$this->input->post('subject', TRUE));
+		$content  = trim((string)$this->input->post('content', TRUE));
 
-		if(empty($to_email) || empty($subject) || empty($content)) {
-			$this->session->set_flashdata('error', 'Vui lòng nhập đầy đủ tiêu đề và nội dung phản hồi!');
-			redirect('admin/contact/detail/' . $id);
+		if(empty($to_email) || !filter_var($to_email, FILTER_VALIDATE_EMAIL) || empty($subject) || empty($content)) {
+			$this->session->set_flashdata('error', 'Vui lòng nhập email người nhận hợp lệ, đầy đủ tiêu đề và nội dung phản hồi!');
+			redirect('admin/contact/detail/' . (int)$id);
 			return;
 		}
 
-		// Lấy cấu hình SMTP
+		// Lấy cấu hình SMTP từ biến môi trường hoặc bảng configs
 		$this->load->model('backend/Mcauhinh');
 		$config_db = $this->Mcauhinh->configuration_detail();
 
-		$smtp_user  = !empty($config_db['mail_smtp']) ? $config_db['mail_smtp'] : 'phambanam385@gmail.com';
-		$smtp_pass  = !empty($config_db['mail_smtp_password']) ? str_replace(' ', '', $config_db['mail_smtp_password']) : 'ykmwyaxeyfajxlyk';
+		$smtp_user  = getenv('SMTP_USER') ?: trim((string)($config_db['mail_smtp'] ?? ''));
+		$smtp_pass  = getenv('SMTP_PASS') ?: (!empty($config_db['mail_smtp_password']) ? str_replace(' ', '', (string)$config_db['mail_smtp_password']) : '');
 		$site_title = !empty($config_db['title']) ? $config_db['title'] : 'NDN Mobile';
+
+		if (empty($smtp_user) || empty($smtp_pass)) {
+			$this->session->set_flashdata('error', 'Chưa cấu hình tài khoản hoặc mật khẩu SMTP gửi thư trong Cấu hình hệ thống!');
+			redirect('admin/contact/detail/' . (int)$id);
+			return;
+		}
 
 		$this->load->library('email');
 		$this->email->clear();
@@ -177,12 +180,26 @@ class Contact extends CI_Controller {
 	}
     public function delete($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mlienhe->contact_detail($id);
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại!');
+			redirect('admin/contact/recyclebin','refresh');
+			return;
+		}
 		$this->Mlienhe->contact_delete($id);
 		$this->session->set_flashdata('success', 'Xóa thành công');
 		redirect('admin/contact/recyclebin','refresh');
 	}
 	public function trash($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mlienhe->contact_detail($id);
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại!');
+			redirect('admin/contact','refresh');
+			return;
+		}
 		$mydata= array('trash' => 0);
 		$this->Mlienhe->contact_update($mydata,$id);
 		$this->session->set_flashdata('success', 'Xóa vào thùng rác thành công');
@@ -203,6 +220,13 @@ class Contact extends CI_Controller {
 	}
 	public function restore($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->Mlienhe->contact_detail($id);
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại!');
+			redirect('admin/contact/recyclebin','refresh');
+			return;
+		}
 		$this->Mlienhe->contact_restore($id);
 		$this->session->set_flashdata('success', 'Khôi phục thành công');
 		redirect('admin/contact/recyclebin','refresh');

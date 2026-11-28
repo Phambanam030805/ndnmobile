@@ -478,6 +478,16 @@ function onProvinceChange() {
         }
     });
 
+function updateVietQrPreviewAmount(amount) {
+    var img = jQuery('#vietqrDemoImg');
+    if (!img.length || typeof amount === 'undefined' || amount === null) return;
+    var amt = Math.max(0, Math.round(Number(amount) || 0));
+    var src = img.attr('src');
+    if (src) {
+        img.attr('src', src.replace(/amount=\d+/, 'amount=' + amt));
+    }
+}
+
     // Tính toán lại phí giao hàng theo tỉnh thành thời gian thực
     var postData = { provinceid: provinceId };
     postData[CSRF_NAME] = CSRF_HASH;
@@ -496,6 +506,7 @@ function onProvinceChange() {
                 }
                 jQuery('#summaryGrandTotalText').text(res.grand_total_text);
                 jQuery('#mobileGrandTotalText').text(res.grand_total_text);
+                updateVietQrPreviewAmount(res.grand_total);
             }
         }
     });
@@ -533,7 +544,7 @@ function applyCouponAjax() {
     var originalText = btn.html();
     btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>');
 
-    var postData = { code: code };
+    var postData = { code: code, provinceid: jQuery('#provinceSelect').val() || 0 };
     postData[CSRF_NAME] = CSRF_HASH;
 
     jQuery.ajax({
@@ -549,6 +560,7 @@ function applyCouponAjax() {
                 jQuery('#summaryDiscountText').text(res.discount_formatted);
                 jQuery('#summaryGrandTotalText').text(res.total_formatted);
                 jQuery('#mobileGrandTotalText').text(res.total_formatted);
+                updateVietQrPreviewAmount(res.total);
             } else {
                 feedbackBox.html('<div class="alert alert-danger py-2 mb-0" style="padding: 8px 12px; font-size: 13px;"><i class="fa fa-times-circle"></i> ' + res.message + '</div>').slideDown(200);
             }
@@ -561,7 +573,7 @@ function applyCouponAjax() {
 }
 
 function removeCouponAjax() {
-    var postData = {};
+    var postData = { provinceid: jQuery('#provinceSelect').val() || 0 };
     postData[CSRF_NAME] = CSRF_HASH;
 
     jQuery.ajax({
@@ -575,6 +587,7 @@ function removeCouponAjax() {
             jQuery('#couponCodeInput').val('');
             jQuery('#summaryGrandTotalText').text(res.total_formatted);
             jQuery('#mobileGrandTotalText').text(res.total_formatted);
+            updateVietQrPreviewAmount(res.total);
         }
     });
 }
@@ -606,6 +619,9 @@ function copyToClipboard(text, btn) {
  * 5. Real-time Form Validation (Phone, Email, Name)
  */
 jQuery(document).ready(function($) {
+    if ($('#provinceSelect').val()) {
+        onProvinceChange();
+    }
     $('#checkoutMainForm').on('submit', function(e) {
         var isValid = true;
 

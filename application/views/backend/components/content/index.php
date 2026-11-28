@@ -5,9 +5,11 @@
             <small>Danh sách tin tức & bài đánh giá công nghệ</small>
         </h1>
         <div class="breadcrumb" style="top: 12px; background: transparent; padding: 0; display: flex; align-items: center; gap: 8px;">
-            <a class="btn btn-modern-sync" href="<?php echo base_url('admin/content/sync_news'); ?>" role="button" title="Kích hoạt tự động quét và cào thêm bài viết mới nhất">
-                <i class="fa fa-refresh"></i> Quét & Cập nhật tin tự động ngay
-            </a>
+            <?php if($user['role'] == 1): ?>
+                <a class="btn btn-modern-sync" href="<?php echo base_url('admin/content/sync_news'); ?>" role="button" title="Kích hoạt tự động quét và cào thêm bài viết mới nhất">
+                    <i class="fa fa-refresh"></i> Quét & Cập nhật tin tự động ngay
+                </a>
+            <?php endif; ?>
             <a class="btn btn-modern-trash" href="<?php echo base_url('admin/content/recyclebin'); ?>" role="button">
                 <i class="fa fa-trash-o"></i> Thùng rác (<b><?php echo (int)$this->Mnoidung->content_trash_count('news'); ?></b>)
             </a>
@@ -106,29 +108,41 @@
                                                 </span>
                                             </td>
                                             <td class="text-center">
-                                                <a href="<?php echo base_url('admin/content/status/'.$row['id']); ?>" 
-                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN bài viết [' . htmlspecialchars(addslashes($row['title'])) . ']?\nBài viết sẽ không hiển thị ở mục Tin tức.' : 'Bạn có chắc chắn muốn HIỂN THỊ bài viết [' . htmlspecialchars(addslashes($row['title'])) . ']?'; ?>');"
-                                                   class="status-toggle-link" 
-                                                   title="<?php echo ($row['status'] == 1) ? 'Bấm để tắt hiển thị' : 'Bấm để hiển thị bài viết'; ?>">
+                                                <?php if($user['role'] == 1): ?>
+                                                    <a href="<?php echo base_url('admin/content/status/'.$row['id']); ?>" 
+                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN bài viết [' . htmlspecialchars(addslashes($row['title'])) . ']?\nBài viết sẽ không hiển thị ở mục Tin tức.' : 'Bạn có chắc chắn muốn HIỂN THỊ bài viết [' . htmlspecialchars(addslashes($row['title'])) . ']?'; ?>');"
+                                                       class="status-toggle-link" 
+                                                       title="<?php echo ($row['status'] == 1) ? 'Bấm để tắt hiển thị' : 'Bấm để hiển thị bài viết'; ?>">
+                                                        <?php if($row['status'] == 1): ?>
+                                                            <span class="badge-status-modern active">
+                                                                <i class="fa fa-check-circle"></i> Hiển thị
+                                                            </span>
+                                                        <?php else: ?>
+                                                            <span class="badge-status-modern hidden-status">
+                                                                <i class="fa fa-eye-slash"></i> Ẩn bài
+                                                            </span>
+                                                        <?php endif; ?>
+                                                    </a>
+                                                <?php else: ?>
                                                     <?php if($row['status'] == 1): ?>
-                                                        <span class="badge-status-modern active">
-                                                            <i class="fa fa-check-circle"></i> Hiển thị
-                                                        </span>
+                                                        <span class="badge-status-modern active"><i class="fa fa-check-circle"></i> Hiển thị</span>
                                                     <?php else: ?>
-                                                        <span class="badge-status-modern hidden-status">
-                                                            <i class="fa fa-eye-slash"></i> Ẩn bài
-                                                        </span>
+                                                        <span class="badge-status-modern hidden-status"><i class="fa fa-eye-slash"></i> Ẩn bài</span>
                                                     <?php endif; ?>
-                                                </a>
+                                                <?php endif; ?>
                                             </td>
                                             <td class="text-center">
                                                 <div class="action-btn-group">
-                                                    <a class="btn-action-edit" href="<?php echo base_url('admin/content/update/'.$row['id']); ?>" title="Chỉnh sửa bài viết">
-                                                        <i class="fa fa-pencil"></i> Sửa
-                                                    </a>
-                                                    <a class="btn-action-delete" href="<?php echo base_url('admin/content/trash/'.$row['id']); ?>" onclick="return confirm('Bạn có chắc chắn muốn chuyển bài viết này vào thùng rác?');" title="Chuyển vào thùng rác">
-                                                        <i class="fa fa-trash"></i> Xóa
-                                                    </a>
+                                                    <?php if($user['role'] == 1): ?>
+                                                        <a class="btn-action-edit" href="<?php echo base_url('admin/content/update/'.$row['id']); ?>" title="Chỉnh sửa bài viết">
+                                                            <i class="fa fa-pencil"></i> Sửa
+                                                        </a>
+                                                        <a class="btn-action-delete" href="<?php echo base_url('admin/content/trash/'.$row['id']); ?>" onclick="return confirm('Bạn có chắc chắn muốn chuyển bài viết này vào thùng rác?');" title="Chuyển vào thùng rác">
+                                                            <i class="fa fa-trash"></i> Xóa
+                                                        </a>
+                                                    <?php else: ?>
+                                                        <span class="text-muted"><i class="fa fa-lock"></i> Khóa</span>
+                                                    <?php endif; ?>
                                                 </div>
                                             </td>
                                         </tr>

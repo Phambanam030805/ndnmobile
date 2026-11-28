@@ -136,6 +136,7 @@ class Dangnhap extends CI_Controller {
                                  ->row_array();
 
             if ($customer && $this->verify_and_rehash_password($raw_password, $customer['password'], $customer['id'])) {
+                $this->session->sess_regenerate(TRUE);
                 $this->session->set_userdata('sessionKhachHang', $customer);
                 $this->session->set_userdata('id', $customer['id']);
                 $this->session->set_userdata('email', $customer['email']);
@@ -163,6 +164,7 @@ class Dangnhap extends CI_Controller {
                                   ->row_array();
 
             if ($adminUser && $this->verify_and_rehash_password($raw_password, $adminUser['password'], $adminUser['id'])) {
+                $this->session->sess_regenerate(TRUE);
                 $this->session->set_userdata('sessionadmin', $adminUser);
                 $this->session->set_userdata('id', $adminUser['id']);
                 $this->session->set_userdata('fullname', $adminUser['fullname']);
@@ -250,7 +252,7 @@ class Dangnhap extends CI_Controller {
                 if (!$user) {
                     $this->data['error'] = 'Email này chưa được đăng ký trong hệ thống NDN Mobile!';
                 } else {
-                    $otp = sprintf('%06d', mt_rand(100000, 999999));
+                    $otp = sprintf('%06d', random_int(100000, 999999));
                     $expired_at = date('Y-m-d H:i:s', strtotime('+15 minutes'));
 
                     $this->db->trans_start();
@@ -273,54 +275,61 @@ class Dangnhap extends CI_Controller {
                         $this->data['error'] = 'Có lỗi xảy ra khi tạo mã xác minh. Vui lòng thử lại!';
                     } else {
                         $config_db = $this->Mcauhinh->configuration_detail();
+                        $smtp_user = getenv('SMTP_USER') ?: trim((string)($config_db['mail_smtp'] ?? ''));
+                        $smtp_pass = getenv('SMTP_PASS') ?: (!empty($config_db['mail_smtp_password']) ? str_replace(' ', '', (string)$config_db['mail_smtp_password']) : '');
 
-                        $this->load->library('email');
-                        $this->email->clear();
-                        $email_config = [
-                            'protocol'    => 'smtp',
-                            'smtp_host'   => 'smtp.gmail.com',
-                            'smtp_port'   => 465,
-                            'smtp_crypto' => 'ssl',
-                            'smtp_timeout'=> 30,
-                            'smtp_user'   => $config_db['mail_smtp'],
-                            'smtp_pass'   => str_replace(' ', '', $config_db['mail_smtp_password']),
-                            'charset'     => 'utf-8',
-                            'newline'     => "\r\n",
-                            'crlf'        => "\r\n",
-                            'mailtype'    => 'html',
-                        ];
-                        $this->email->initialize($email_config);
-                        $this->email->from($config_db['mail_smtp'], $config_db['title']);
-                        $this->email->to($email);
-                        $this->email->subject('Mã OTP khôi phục mật khẩu - NDN Mobile');
-
-                        $body = '
-                        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #edf2f7; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
-                            <div style="background: #d70018; padding: 24px; text-align: center;">
-                                <h2 style="color: #fff; margin: 0; font-size: 22px; font-weight: 700;">NDN Mobile</h2>
-                            </div>
-                            <div style="padding: 30px; background: #fff;">
-                                <p style="font-size: 15px; color: #334155;">Xin chào <strong>' . htmlspecialchars($user['fullname'], ENT_QUOTES, 'UTF-8') . '</strong>,</p>
-                                <p style="font-size: 14px; color: #64748b; line-height: 1.6;">Bạn vừa yêu cầu khôi phục mật khẩu tài khoản tại NDN Mobile. Dưới đây là mã xác thực OTP của bạn:</p>
-                                <div style="text-align: center; margin: 28px 0;">
-                                    <span style="font-size: 36px; font-weight: 800; letter-spacing: 8px; color: #d70018; background: #fff5f5; padding: 14px 28px; border-radius: 10px; border: 2px dashed #d70018; display: inline-block;">' . $otp . '</span>
-                                </div>
-                                <p style="color: #ef4444; font-size: 13px; font-weight: 600;">⚠️ Mã có hiệu lực trong vòng 15 phút. Tuyệt đối không chia sẻ mã này cho bất kỳ ai.</p>
-                                <p style="color: #64748b; font-size: 13px;">Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.</p>
-                                <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 24px 0;">
-                                <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0;">© ' . date('Y') . ' NDN Mobile. Hotline hỗ trợ: 1800.6868</p>
-                            </div>
-                        </div>';
-
-                        $this->email->message($body);
-
-                        if ($this->email->send()) {
-                            $this->session->set_userdata('reset_email', $email);
-                            redirect('nhap-otp', 'refresh');
-                            return;
+                        if (empty($smtp_user) || empty($smtp_pass)) {
+                            $this->data['error'] = 'Máy chủ gửi thư chưa được cấu hình SMTP. Vui lòng liên hệ quản trị viên!';
                         } else {
-                            log_message('error', 'Lỗi gửi mail OTP: ' . $this->email->print_debugger(['headers']));
-                            $this->data['error'] = 'Không thể gửi email OTP do lỗi kết nối máy chủ gửi thư. Vui lòng thử lại sau!';
+                            $this->load->library('email');
+                            $this->email->clear();
+                            $email_config = [
+                                'protocol'    => 'smtp',
+                                'smtp_host'   => 'smtp.gmail.com',
+                                'smtp_port'   => 465,
+                                'smtp_crypto' => 'ssl',
+                                'smtp_timeout'=> 30,
+                                'smtp_user'   => $smtp_user,
+                                'smtp_pass'   => $smtp_pass,
+                                'charset'     => 'utf-8',
+                                'newline'     => "\r\n",
+                                'crlf'        => "\r\n",
+                                'mailtype'    => 'html',
+                            ];
+                            $this->email->initialize($email_config);
+                            $this->email->from($smtp_user, !empty($config_db['title']) ? $config_db['title'] : 'NDN Mobile');
+                            $this->email->to($email);
+                            $this->email->subject('Mã OTP khôi phục mật khẩu - NDN Mobile');
+
+                            $body = '
+                            <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #edf2f7; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                                <div style="background: #d70018; padding: 24px; text-align: center;">
+                                    <h2 style="color: #fff; margin: 0; font-size: 22px; font-weight: 700;">NDN Mobile</h2>
+                                </div>
+                                <div style="padding: 30px; background: #fff;">
+                                    <p style="font-size: 15px; color: #334155;">Xin chào <strong>' . htmlspecialchars($user['fullname'], ENT_QUOTES, 'UTF-8') . '</strong>,</p>
+                                    <p style="font-size: 14px; color: #64748b; line-height: 1.6;">Bạn vừa yêu cầu khôi phục mật khẩu tài khoản tại NDN Mobile. Dưới đây là mã xác thực OTP của bạn:</p>
+                                    <div style="text-align: center; margin: 28px 0;">
+                                        <span style="font-size: 36px; font-weight: 800; letter-spacing: 8px; color: #d70018; background: #fff5f5; padding: 14px 28px; border-radius: 10px; border: 2px dashed #d70018; display: inline-block;">' . $otp . '</span>
+                                    </div>
+                                    <p style="color: #ef4444; font-size: 13px; font-weight: 600;">⚠️ Mã có hiệu lực trong vòng 15 phút. Tuyệt đối không chia sẻ mã này cho bất kỳ ai.</p>
+                                    <p style="color: #64748b; font-size: 13px;">Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email.</p>
+                                    <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 24px 0;">
+                                    <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0;">© ' . date('Y') . ' NDN Mobile. Hotline hỗ trợ: 1800.6868</p>
+                                </div>
+                            </div>';
+
+                            $this->email->message($body);
+
+                            if ($this->email->send()) {
+                                $this->session->set_userdata('reset_email', $email);
+                                $this->session->set_userdata('otp_attempts', 0);
+                                redirect('nhap-otp', 'refresh');
+                                return;
+                            } else {
+                                log_message('error', 'Lỗi gửi mail OTP: ' . $this->email->print_debugger(['headers']));
+                                $this->data['error'] = 'Không thể gửi email OTP do lỗi kết nối máy chủ gửi thư. Vui lòng thử lại sau!';
+                            }
                         }
                     }
                 }
@@ -347,22 +356,36 @@ class Dangnhap extends CI_Controller {
         if ($this->input->post()) {
             $otp_input = trim((string)$this->input->post('otp', TRUE));
 
-            $record = $this->db
-                ->where('email', $email)
-                ->where('token', $otp_input)
-                ->where('used', 0)
-                ->where('expired_at >=', date('Y-m-d H:i:s'))
-                ->get('password_resets')
-                ->row_array();
-
-            if ($record) {
-                // Đánh dấu mã đã sử dụng
-                $this->db->where('id', (int)$record['id'])->update('password_resets', ['used' => 1]);
-                $this->session->set_userdata('otp_verified', TRUE);
-                redirect('dat-lai-mat-khau', 'refresh');
-                return;
+            if (!preg_match('/^\d{6}$/', $otp_input)) {
+                $this->data['error'] = 'Mã OTP phải gồm đúng 6 chữ số!';
             } else {
-                $this->data['error'] = 'Mã OTP không chính xác hoặc đã hết hiệu lực!';
+                $record = $this->db
+                    ->where('email', $email)
+                    ->where('token', $otp_input)
+                    ->where('used', 0)
+                    ->where('expired_at >=', date('Y-m-d H:i:s'))
+                    ->get('password_resets')
+                    ->row_array();
+
+                if ($record) {
+                    // Đánh dấu mã đã sử dụng
+                    $this->db->where('id', (int)$record['id'])->update('password_resets', ['used' => 1]);
+                    $this->session->unset_userdata('otp_attempts');
+                    $this->session->set_userdata('otp_verified', TRUE);
+                    redirect('dat-lai-mat-khau', 'refresh');
+                    return;
+                } else {
+                    $attempts = (int)$this->session->userdata('otp_attempts') + 1;
+                    if ($attempts >= 5) {
+                        $this->db->where('email', $email)->delete('password_resets');
+                        $this->session->unset_userdata(['reset_email', 'otp_attempts', 'otp_verified']);
+                        $this->session->set_flashdata('error', 'Bạn đã nhập sai mã OTP quá 5 lần. Vui lòng yêu cầu gửi lại mã mới!');
+                        redirect('quen-mat-khau', 'refresh');
+                        return;
+                    }
+                    $this->session->set_userdata('otp_attempts', $attempts);
+                    $this->data['error'] = 'Mã OTP không chính xác hoặc đã hết hiệu lực! (Còn ' . (5 - $attempts) . ' lần thử)';
+                }
             }
         }
 

@@ -256,6 +256,7 @@
 
                                 <hr style="margin: 20px 0; border-top: 1px dashed #e2e8f0;">
 
+                                <?php if($user['role'] == 1): ?>
                                 <!-- Form quản trị trạng thái tài khoản duy nhất -->
                                 <?php echo form_open('admin/customer/detail/'.$row['id'], ['id' => 'customer-status-form']); ?>
                                     <div class="form-group-custom">
@@ -282,6 +283,7 @@
                                         <i class="fa fa-check-circle"></i> Cập nhật trạng thái tài khoản
                                     </button>
                                 <?php echo form_close(); ?>
+                                <?php endif; ?>
 
                                 <div class="account-metric-list">
                                     <div class="metric-row">

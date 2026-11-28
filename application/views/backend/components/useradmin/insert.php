@@ -7,7 +7,7 @@
                     <span class="glyphicon glyphicon-floppy-save"></span>
                     Lưu[Thêm]
                 </button>
-                <a class="btn btn-primary btn-sm" href="admin/useradmin" role="button">
+                <a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/useradmin'); ?>" role="button">
                     <span class="glyphicon glyphicon-remove do_nos"></span> Thoát
                 </a>
             </div>
@@ -85,6 +85,6 @@
           </div>
           <!-- /.row -->
         </section>
-    </form>
+    <?php echo form_close(); ?>
 <!-- /.content -->
 </div><!-- /.content-wrapper -->

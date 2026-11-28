@@ -1,6 +1,5 @@
-<?php echo form_open_multipart('admin/content/update/'.$row['id']); ?>
 <div class="content-wrapper">
-	<form action="<?php echo base_url() ?>admin/content/update.html" enctype="multipart/form-data" method="POST" accept-charset="utf-8">
+	<?php echo form_open_multipart('admin/content/update/'.$row['id']); ?>
 		<section class="content-header">
 			<h1><i class="glyphicon glyphicon-text-background"></i> Cập nhật bài viết</h1>
 			<div class="breadcrumb">
@@ -8,7 +7,7 @@
 					<span class="glyphicon glyphicon-floppy-save"></span>
 					Lưu[Cập nhật]
 				</button>
-				<a class="btn btn-primary btn-sm" href="admin/content" role="button">
+				<a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/content'); ?>" role="button">
 					<span class="glyphicon glyphicon-remove do_nos"></span> Thoát
 				</a>
 			</div>
@@ -55,6 +54,6 @@
 		  </div>
 		  <!-- /.row -->
 		</section>
-	</form>
+	<?php echo form_close(); ?>
 <!-- /.content -->
 </div><!-- /.content-wrapper -->

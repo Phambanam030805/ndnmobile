@@ -12,46 +12,76 @@ class Sanpham extends MY_Controller {
         $this->load->library('phantrang');
     }
     
-    public function index(){
-        $f = 'created_at';
-        $od = 'desc';
+    private function _resolve_sort($post_key, $session_key, $default_field = 'created_at', $default_dir = 'desc')
+    {
+        $allowed_fields = ['created_at', 'price', 'price_sale', 'number_buy', 'name'];
+        $allowed_dirs   = ['asc', 'desc'];
 
-        if($this->input->post('sapxep')){
-            $dksx = $this->input->post('sapxep');
-            $char = explode('-', $dksx);
-            $f = $char[0];
-            $od = $char[1];
-            if($f == 'created') $f = 'created_at'; // Tự động sửa nếu nhận giá trị cũ
-            $this->session->set_userdata('sortby', array('0' => $f, '1' => $od));
-        } else if($this->session->userdata('sortby')){
-            $data = $this->session->userdata('sortby');
-            $f = $data[0];
-            $od = $data[1];
-            if($f == 'created') $f = 'created_at'; // Tự động sửa nếu bộ nhớ cũ còn lưu 'created'
+        $f = $default_field;
+        $od = $default_dir;
+
+        $posted = $this->input->post($post_key);
+        if (!empty($posted) && is_string($posted)) {
+            $parts = explode('-', $posted, 2);
+            if (count($parts) === 2) {
+                $cand_f = trim($parts[0]);
+                if ($cand_f === 'created') $cand_f = 'created_at';
+                $cand_od = strtolower(trim($parts[1]));
+                if (in_array($cand_f, $allowed_fields, true) && in_array($cand_od, $allowed_dirs, true)) {
+                    $f = $cand_f;
+                    $od = $cand_od;
+                    $this->session->set_userdata($session_key, [$f, $od]);
+                }
+            }
+        } elseif ($this->session->userdata($session_key)) {
+            $saved = $this->session->userdata($session_key);
+            if (is_array($saved) && count($saved) >= 2) {
+                $cand_f = ($saved[0] === 'created') ? 'created_at' : $saved[0];
+                $cand_od = strtolower((string)$saved[1]);
+                if (in_array($cand_f, $allowed_fields, true)) $f = $cand_f;
+                if (in_array($cand_od, $allowed_dirs, true)) $od = $cand_od;
+            }
         }
+
+        return [$f, $od];
+    }
+
+    private function _parse_price_filter()
+    {
+        $raw = trim((string)$this->input->get('price', TRUE));
+        if ($raw === '') {
+            return [null, null, ''];
+        }
+        $parts = explode('-', $raw, 2);
+        $min = (isset($parts[0]) && $parts[0] !== '' && is_numeric($parts[0]) && (int)$parts[0] >= 0) ? (int)$parts[0] : null;
+        $max = (isset($parts[1]) && $parts[1] !== '' && is_numeric($parts[1]) && (int)$parts[1] >= 0) ? (int)$parts[1] : null;
+        if ($min === null && $max === null) {
+            return [null, null, ''];
+        }
+        $safe = ($min !== null ? $min : 0) . ($max !== null ? '-' . $max : (strpos($raw, '-') !== false ? '-' : ''));
+        return [$min, $max, $safe];
+    }
+
+    public function index(){
+        list($f, $od) = $this->_resolve_sort('sapxep', 'sortby', 'created_at', 'desc');
 
         $limit = 6;
         $current = $this->phantrang->PageCurrent();
         $first = $this->phantrang->PageFirst($limit, $current);
 
         // Xử lý Lọc theo giá
-        $price_min = null; $price_max = null;
-        if($this->input->get('price')){
-            $price_range = explode('-', $this->input->get('price'));
-            $price_min = $price_range[0];
-            $price_max = isset($price_range[1]) ? $price_range[1] : null;
-        }
+        list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_sanpham_count($price_min, $price_max);
         
         $config_url = base_url('san-pham');
-        if($this->input->get('price')) $config_url .= '?price='.$this->input->get('price');
+        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
 
         $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
         $this->data['list'] = $this->Msanpham->product_sanpham($limit, $first, $f, $od, $price_min, $price_max);
         $this->data['categories'] = $this->Mdanhmuc->category_brands();
         $this->data['total'] = $total;
-        $this->data['current_price'] = $this->input->get('price');
+        $this->data['current_price'] = $safe_price;
         $this->data['title'] = 'NDN Mobile - Tất cả sản phẩm';
         $this->data['view'] = 'index';
 
@@ -64,45 +94,25 @@ class Sanpham extends MY_Controller {
     }
 
     public function sale(){
-        $f = 'created_at';
-        $od = 'desc';
-
-        if($this->input->post('sapxep')){
-            $dksx = $this->input->post('sapxep');
-            $char = explode('-', $dksx);
-            $f = $char[0];
-            $od = $char[1];
-            if($f == 'created') $f = 'created_at';
-            $this->session->set_userdata('sortby-sale', array('0' => $f, '1' => $od));
-        } else if($this->session->userdata('sortby-sale')){
-            $data = $this->session->userdata('sortby-sale');
-            $f = $data[0];
-            $od = $data[1];
-            if($f == 'created') $f = 'created_at';
-        }
+        list($f, $od) = $this->_resolve_sort('sapxep', 'sortby-sale', 'created_at', 'desc');
 
         $limit = 6;
         $current = $this->phantrang->PageCurrent();
         $first = $this->phantrang->PageFirst($limit, $current);
 
         // Xử lý Lọc theo giá
-        $price_min = null; $price_max = null;
-        if($this->input->get('price')){
-            $price_range = explode('-', $this->input->get('price'));
-            $price_min = $price_range[0];
-            $price_max = isset($price_range[1]) ? $price_range[1] : null;
-        }
+        list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_sale_count($price_min, $price_max);
         
         $config_url = base_url('khuyen-mai');
-        if($this->input->get('price')) $config_url .= '?price='.$this->input->get('price');
+        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
 
         $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
         $this->data['list'] = $this->Msanpham->product_sale_list($limit, $first, $f, $od, $price_min, $price_max);
         $this->data['categories'] = $this->Mdanhmuc->category_brands();
         $this->data['total'] = $total;
-        $this->data['current_price'] = $this->input->get('price');
+        $this->data['current_price'] = $safe_price;
         $this->data['is_sale_page'] = true;
         $this->data['page_title_custom'] = 'SẢN PHẨM KHUYẾN MÃI HOT';
         $this->data['title'] = 'NDN Mobile - Khuyến mãi hot, săn deal giá sốc';
@@ -117,45 +127,25 @@ class Sanpham extends MY_Controller {
     }
 
     public function hot(){
-        $f = 'number_buy';
-        $od = 'desc';
-
-        if($this->input->post('sapxep')){
-            $dksx = $this->input->post('sapxep');
-            $char = explode('-', $dksx);
-            $f = $char[0];
-            $od = $char[1];
-            if($f == 'created') $f = 'created_at';
-            $this->session->set_userdata('sortby-hot', array('0' => $f, '1' => $od));
-        } else if($this->session->userdata('sortby-hot')){
-            $data = $this->session->userdata('sortby-hot');
-            $f = $data[0];
-            $od = $data[1];
-            if($f == 'created') $f = 'created_at';
-        }
+        list($f, $od) = $this->_resolve_sort('sapxep', 'sortby-hot', 'number_buy', 'desc');
 
         $limit = 6;
         $current = $this->phantrang->PageCurrent();
         $first = $this->phantrang->PageFirst($limit, $current);
 
         // Xử lý Lọc theo giá
-        $price_min = null; $price_max = null;
-        if($this->input->get('price')){
-            $price_range = explode('-', $this->input->get('price'));
-            $price_min = $price_range[0];
-            $price_max = isset($price_range[1]) ? $price_range[1] : null;
-        }
+        list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_selling_count($price_min, $price_max);
         
         $config_url = base_url('ban-chay');
-        if($this->input->get('price')) $config_url .= '?price='.$this->input->get('price');
+        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
 
         $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
         $this->data['list'] = $this->Msanpham->product_selling_list($limit, $first, $f, $od, $price_min, $price_max);
         $this->data['categories'] = $this->Mdanhmuc->category_brands();
         $this->data['total'] = $total;
-        $this->data['current_price'] = $this->input->get('price');
+        $this->data['current_price'] = $safe_price;
         $this->data['is_hot_page'] = true;
         $this->data['page_title_custom'] = 'TOP SẢN PHẨM BÁN CHẠY';
         $this->data['title'] = 'NDN Mobile - Top sản phẩm bán chạy nhất';
@@ -170,22 +160,7 @@ class Sanpham extends MY_Controller {
     }
 
     public function category($link){
-        $f = 'created_at';
-        $od = 'desc';
-
-        if($this->input->post('sapxep-category')){
-            $dksx = $this->input->post('sapxep-category');
-            $char = explode('-', $dksx);
-            $f = $char[0];
-            $od = $char[1];
-            if($f == 'created') $f = 'created_at';
-            $this->session->set_userdata('sortby-category', array('0' => $f, '1' => $od));
-        } else if($this->session->userdata('sortby-category')){
-            $data = $this->session->userdata('sortby-category');
-            $f = $data[0];
-            $od = $data[1];
-            if($f == 'created') $f = 'created_at';
-        }
+        list($f, $od) = $this->_resolve_sort('sapxep-category', 'sortby-category', 'created_at', 'desc');
         
         $catid = $this->Mdanhmuc->category_id($link);
         if(!$catid) redirect('trang-chu');
@@ -198,23 +173,18 @@ class Sanpham extends MY_Controller {
         $first = $this->phantrang->PageFirst($limit, $current);
 
         // Xử lý Lọc theo giá cho Category
-        $price_min = null; $price_max = null;
-        if($this->input->get('price')){
-            $price_range = explode('-', $this->input->get('price'));
-            $price_min = $price_range[0];
-            $price_max = isset($price_range[1]) ? $price_range[1] : null;
-        }
+        list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_chude_count($listcat, $price_min, $price_max);
         
-        $config_url = base_url('san-pham/'.$link);
-        if($this->input->get('price')) $config_url .= '?price='.$this->input->get('price');
+        $config_url = base_url('san-pham/' . rawurlencode($link));
+        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
 
         $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
         $this->data['list'] = $this->Msanpham->product_list_cat_limit($listcat, $limit, $first, $f, $od, $price_min, $price_max);
         $this->data['categories'] = $this->Mdanhmuc->category_brands();
         $this->data['total'] = $total;
-        $this->data['current_price'] = $this->input->get('price');
+        $this->data['current_price'] = $safe_price;
         $this->data['current_cat_link'] = $link;
         $this->data['title'] = 'NDN Mobile - '.$this->data['categoryname'];  
         $this->data['view'] = 'category';
@@ -249,7 +219,9 @@ class Sanpham extends MY_Controller {
 
         // Tạo cấu trúc Schema.org JSON-LD chuẩn SEO Google Rich Snippets
         $price = ($row['price_sale'] > 0) ? (int)$row['price_sale'] : (int)$row['price'];
-        $in_stock = ($row['number'] - $row['number_buy'] > 0 && $row['status'] == 1);
+        $available_stock = $this->Msanpham->get_available_stock($row['id'], $row);
+        $this->data['available_stock'] = $available_stock;
+        $in_stock = ($available_stock > 0);
         $total_reviews = isset($this->data['review_breakdown']['total']) && $this->data['review_breakdown']['total'] > 0 ? $this->data['review_breakdown']['total'] : 1;
         $avg_rating = isset($this->data['review_breakdown']['avg']) && $this->data['review_breakdown']['avg'] > 0 ? $this->data['review_breakdown']['avg'] : 5.0;
 
@@ -317,8 +289,8 @@ class Sanpham extends MY_Controller {
             return;
         }
 
-        $stock = $row['number'] - $row['number_buy'];
-        $is_in_stock = ($stock > 0 && $row['status'] == 1);
+        $stock = $this->Msanpham->get_available_stock($id, $row);
+        $is_in_stock = ($stock > 0);
         $price = (int)$row['price'];
         $price_sale = (int)$row['price_sale'];
         $sale_percent = (int)$row['sale'];
@@ -447,8 +419,8 @@ class Sanpham extends MY_Controller {
             return;
         }
 
-        $available_stock = (int)$product['number'] - (int)$product['number_buy'];
-        if ($available_stock <= 0 || $product['status'] == 0) {
+        $available_stock = $this->Msanpham->get_available_stock($id, $product);
+        if ($available_stock <= 0) {
             echo json_encode(['status' => 'error', 'message' => 'Rất tiếc, sản phẩm này hiện đã hết hàng!']);
             return;
         }
@@ -461,11 +433,15 @@ class Sanpham extends MY_Controller {
         $cart = $this->session->userdata('cart');
         if(!$cart) $cart = [];
 
+        $cart_info = $this->session->userdata('cart_info');
+        if(!$cart_info) $cart_info = [];
+
         $current_qty_in_cart = isset($cart[$cart_key]) ? (int)$cart[$cart_key] : 0;
-        if (($current_qty_in_cart + $quantity) > $available_stock) {
+        $total_for_product = $this->_sum_cart_qty_for_product($cart, $cart_info, $id);
+        if (($total_for_product + $quantity) > $available_stock) {
             echo json_encode([
                 'status' => 'error', 
-                'message' => 'Số lượng yêu cầu vượt quá số lượng còn lại trong kho (Hiện còn: ' . $available_stock . ' sản phẩm)!'
+                'message' => 'Số lượng yêu cầu vượt quá số lượng khả dụng trong kho (Hiện còn: ' . $available_stock . ' sản phẩm)!'
             ]);
             return;
         }
@@ -473,8 +449,6 @@ class Sanpham extends MY_Controller {
         $cart[$cart_key] = $current_qty_in_cart + $quantity;
 
         // Lưu kèm thông tin thuộc tính để hiển thị trong giỏ hàng
-        $cart_info = $this->session->userdata('cart_info');
-        if(!$cart_info) $cart_info = [];
         $cart_info[$cart_key] = [
             'id' => $id,
             'name' => $product['name'],
@@ -492,7 +466,7 @@ class Sanpham extends MY_Controller {
 
         $total_money = 0;
         foreach ($cart as $key => $value) {
-            $info = $cart_info[$key];
+            $info = isset($cart_info[$key]) ? $cart_info[$key] : ['id' => (int)(is_numeric($key) ? $key : explode('_', $key)[0])];
             $row = $this->Msanpham->product_detail_id($info['id']);
             if ($row) {
                 $price = ($row['price_sale'] > 0) ? $row['price_sale'] : $row['price'];
@@ -526,9 +500,12 @@ class Sanpham extends MY_Controller {
         $quantity = 1;
 
         $product = $this->Msanpham->product_detail_id($id);
-        if (!$product || ($product['number'] - $product['number_buy'] <= 0)) {
+        $available_stock = $product ? $this->Msanpham->get_available_stock($id, $product) : 0;
+        $back_url = !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : base_url($product ? $product['alias'] : 'san-pham');
+
+        if (!$product || $available_stock <= 0) {
             $this->session->set_flashdata('error', 'Sản phẩm bạn chọn hiện đang tạm hết hàng!');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($back_url);
             return;
         }
 
@@ -539,14 +516,22 @@ class Sanpham extends MY_Controller {
         $cart = $this->session->userdata('cart');
         if(!$cart) $cart = [];
 
+        $cart_info = $this->session->userdata('cart_info');
+        if(!$cart_info) $cart_info = [];
+
+        $total_for_product = $this->_sum_cart_qty_for_product($cart, $cart_info, $id);
+        if (($total_for_product + $quantity) > $available_stock) {
+            $this->session->set_flashdata('error', 'Số lượng yêu cầu vượt quá số lượng khả dụng trong kho (Hiện còn: ' . $available_stock . ' sản phẩm)!');
+            redirect($back_url);
+            return;
+        }
+
         if(isset($cart[$cart_key])){
             $cart[$cart_key] += $quantity;
         } else {
             $cart[$cart_key] = $quantity;
         }
 
-        $cart_info = $this->session->userdata('cart_info');
-        if(!$cart_info) $cart_info = [];
         $cart_info[$cart_key] = [
             'id' => $id,
             'name' => $product['name'],
@@ -566,9 +551,10 @@ class Sanpham extends MY_Controller {
         $sl = (int)$this->input->post('sl');
         $cart = $this->session->userdata('cart');
         $cart_info = $this->session->userdata('cart_info');
+        if(!$cart_info) $cart_info = [];
         
         if($cart){
-            $id_decoded = urldecode($id);
+            $id_decoded = urldecode((string)$id);
             $target_key = null;
             if(array_key_exists($id, $cart)) {
                 $target_key = $id;
@@ -577,12 +563,47 @@ class Sanpham extends MY_Controller {
             }
             
             if($target_key !== null){
-                $cart[$target_key] = ($sl > 0) ? $sl : 1;
+                $sl = ($sl > 0) ? $sl : 1;
+                $pid = isset($cart_info[$target_key]['id']) ? (int)$cart_info[$target_key]['id'] : (int)(is_numeric($target_key) ? $target_key : explode('_', $target_key)[0]);
+                $product = $this->Msanpham->product_detail_id($pid);
+                if(!$product){
+                    echo json_encode(['status' => 'error', 'message' => 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh!']);
+                    return;
+                }
+                $available_stock = $this->Msanpham->get_available_stock($pid, $product);
+                $other_qty = $this->_sum_cart_qty_for_product($cart, $cart_info, $pid, $target_key);
+                if($sl > 100 || ($other_qty + $sl) > $available_stock){
+                    $max_allowed = max(0, min(100, $available_stock - $other_qty));
+                    echo json_encode([
+                        'status' => 'error',
+                        'message' => 'Sản phẩm [' . $product['name'] . '] hiện chỉ còn ' . $available_stock . ' máy khả dụng (tối đa đặt ' . $max_allowed . ' máy)!'
+                    ]);
+                    return;
+                }
+                $cart[$target_key] = $sl;
                 $this->session->set_userdata('cart', $cart);
             }
         }
         
         echo json_encode(['status' => 'success']);
+    }
+
+    private function _sum_cart_qty_for_product($cart, $cart_info, $product_id, $exclude_key = null)
+    {
+        $total = 0;
+        if (!is_array($cart)) {
+            return 0;
+        }
+        foreach ($cart as $k => $qty) {
+            if ($exclude_key !== null && (string)$k === (string)$exclude_key) {
+                continue;
+            }
+            $pid = isset($cart_info[$k]['id']) ? (int)$cart_info[$k]['id'] : (int)(is_numeric($k) ? $k : explode('_', $k)[0]);
+            if ($pid === (int)$product_id) {
+                $total += (int)$qty;
+            }
+        }
+        return $total;
     }
 
     public function remove(){

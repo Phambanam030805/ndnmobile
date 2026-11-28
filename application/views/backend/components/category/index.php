@@ -243,16 +243,26 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <a href="<?php echo base_url('admin/category/status/' . $row['id']); ?>" 
-                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN loại sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?\nCác sản phẩm thuộc danh mục này có thể bị ẩn trên website.' : 'Bạn có chắc chắn muốn KÍCH HOẠT HIỂN THỊ loại sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?'; ?>');"
-                                                   class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>"
-                                                   title="Bấm để chuyển đổi trạng thái hiển thị">
-                                                    <?php if($row['status'] == 1): ?>
-                                                        <i class="fa fa-check-circle"></i> Hoạt động
-                                                    <?php else: ?>
-                                                        <i class="fa fa-eye-slash"></i> Tạm ẩn
-                                                    <?php endif; ?>
-                                                </a>
+                                                <?php if($user['role'] == 1): ?>
+                                                    <a href="<?php echo base_url('admin/category/status/' . $row['id']); ?>" 
+                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN loại sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?\nCác sản phẩm thuộc danh mục này có thể bị ẩn trên website.' : 'Bạn có chắc chắn muốn KÍCH HOẠT HIỂN THỊ loại sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?'; ?>');"
+                                                       class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>"
+                                                       title="Bấm để chuyển đổi trạng thái hiển thị">
+                                                        <?php if($row['status'] == 1): ?>
+                                                            <i class="fa fa-check-circle"></i> Hoạt động
+                                                        <?php else: ?>
+                                                            <i class="fa fa-eye-slash"></i> Tạm ẩn
+                                                        <?php endif; ?>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>">
+                                                        <?php if($row['status'] == 1): ?>
+                                                            <i class="fa fa-check-circle"></i> Hoạt động
+                                                        <?php else: ?>
+                                                            <i class="fa fa-eye-slash"></i> Tạm ẩn
+                                                        <?php endif; ?>
+                                                    </span>
+                                                <?php endif; ?>
                                             </td>
 
                                             <td class="text-center">
@@ -263,14 +273,16 @@
                                                            title="Chỉnh sửa loại sản phẩm">
                                                             <i class="fa fa-pencil"></i> Sửa
                                                         </a>
-                                                    <?php endif; ?>
 
-                                                    <a href="<?php echo base_url('admin/category/trash/' . $row['id']); ?>" 
-                                                       onclick="return confirm('Chuyển danh mục [<?php echo htmlspecialchars(addslashes($row['name'])); ?>] vào thùng rác?');" 
-                                                       class="btn-action-pill btn-action-trash" 
-                                                       title="Xóa vào thùng rác">
-                                                        <i class="fa fa-trash"></i> Xóa
-                                                    </a>
+                                                        <a href="<?php echo base_url('admin/category/trash/' . $row['id']); ?>" 
+                                                           onclick="return confirm('Chuyển danh mục [<?php echo htmlspecialchars(addslashes($row['name'])); ?>] vào thùng rác?');" 
+                                                           class="btn-action-pill btn-action-trash" 
+                                                           title="Xóa vào thùng rác">
+                                                            <i class="fa fa-trash"></i> Xóa
+                                                        </a>
+                                                    <?php else: ?>
+                                                        <span class="text-muted"><i class="fa fa-lock"></i> Khóa</span>
+                                                    <?php endif; ?>
                                                 </div>
                                             </td>
                                         </tr>

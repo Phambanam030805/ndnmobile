@@ -10,7 +10,7 @@ class Mcauhinh extends CI_Model {
 
     public function configuration_detail($id = 1)
     {
-       $this->db->where('id', 1);
+       $this->db->where('id', (int)$id);
        $query = $this->db->get($this->table);
        return $query->row_array();   
     }
@@ -18,7 +18,7 @@ class Mcauhinh extends CI_Model {
     // Cập nhật
     public function configuration_update($mydata, $id = 1)
     {
-        $this->db->where('id', 1);
+        $this->db->where('id', (int)$id);
         $this->db->update($this->table, $mydata);
     }
 }

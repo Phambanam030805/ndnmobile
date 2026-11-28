@@ -1,13 +1,12 @@
-<?php echo form_open_multipart('admin/sliders/insert'); ?>
 <div class="content-wrapper" style="min-height: 454px;">
-    <form action="<?php echo base_url() ?>admin/sliders/insert.html" enctype="multipart/form-data" method="post" accept-charset="utf-8">
+    <?php echo form_open_multipart('admin/sliders/insert'); ?>
         <section class="content-header">
             <h1><i class="glyphicon glyphicon-picture"></i> Thêm Sliders</h1>
             <div class="breadcrumb">
                 <button name="THEM_NEW" type="submit" class="btn btn-primary btn-sm">
                     <span class="glyphicon glyphicon-floppy-save"></span> Lưu[Thêm]
                 </button>
-                <a class="btn btn-primary btn-sm" href="admin/sliders" role="button">
+                <a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/sliders'); ?>" role="button">
                     <span class="glyphicon glyphicon-remove"></span> Thoát
                 </a>
             </div>
@@ -46,5 +45,5 @@
                 </div><!-- /.box -->
             </div><!-- /.row -->
         </section><!-- /.content -->
-    </form>         
+    <?php echo form_close(); ?>         
 </div>

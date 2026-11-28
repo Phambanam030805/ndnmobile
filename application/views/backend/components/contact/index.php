@@ -148,16 +148,26 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <a href="<?php echo base_url('admin/contact/status/' . $row['id']); ?>" 
-                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Đánh dấu thư liên hệ của [' . htmlspecialchars(addslashes($fullname)) . '] là CHƯA XEM?' : 'Đánh dấu thư liên hệ của [' . htmlspecialchars(addslashes($fullname)) . '] là ĐÃ XEM / ĐÃ XỬ LÝ?'; ?>');"
-                                                   class="status-toggle-badge <?php echo $is_read ? 'is-read' : 'is-unread'; ?>"
-                                                   title="Bấm để đánh dấu <?php echo $is_read ? 'Chưa xem' : 'Đã xem'; ?>">
-                                                    <?php if($is_read): ?>
-                                                        <i class="fa fa-check-circle"></i> Đã xem
-                                                    <?php else: ?>
-                                                        <i class="fa fa-envelope"></i> Chưa xem
-                                                    <?php endif; ?>
-                                                </a>
+                                                <?php if($user['role'] == 1): ?>
+                                                    <a href="<?php echo base_url('admin/contact/status/' . $row['id']); ?>" 
+                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Đánh dấu thư liên hệ của [' . htmlspecialchars(addslashes($fullname)) . '] là CHƯA XEM?' : 'Đánh dấu thư liên hệ của [' . htmlspecialchars(addslashes($fullname)) . '] là ĐÃ XEM / ĐÃ XỬ LÝ?'; ?>');"
+                                                       class="status-toggle-badge <?php echo $is_read ? 'is-read' : 'is-unread'; ?>"
+                                                       title="Bấm để đánh dấu <?php echo $is_read ? 'Chưa xem' : 'Đã xem'; ?>">
+                                                        <?php if($is_read): ?>
+                                                            <i class="fa fa-check-circle"></i> Đã xem
+                                                        <?php else: ?>
+                                                            <i class="fa fa-envelope"></i> Chưa xem
+                                                        <?php endif; ?>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="status-toggle-badge <?php echo $is_read ? 'is-read' : 'is-unread'; ?>">
+                                                        <?php if($is_read): ?>
+                                                            <i class="fa fa-check-circle"></i> Đã xem
+                                                        <?php else: ?>
+                                                            <i class="fa fa-envelope"></i> Chưa xem
+                                                        <?php endif; ?>
+                                                    </span>
+                                                <?php endif; ?>
                                                 <?php if(!empty($row['introtext'])): ?>
                                                     <span class="badge-has-replied" style="display: block; margin-top: 5px; font-size: 11px; font-weight: 600; color: #15803d; background: #dcfce7; padding: 2px 8px; border-radius: 6px; border: 1px solid #bbf7d0;" title="Đã gửi email phản hồi lúc <?php echo htmlspecialchars($row['updated_at']); ?>">
                                                         <i class="fa fa-reply"></i> Đã phản hồi
@@ -173,12 +183,14 @@
                                                         <i class="fa fa-eye"></i> Xem
                                                     </a>
 
-                                                    <a href="<?php echo base_url('admin/contact/trash/' . $row['id']); ?>" 
-                                                       onclick="return confirm('Chuyển thư liên hệ của [<?php echo htmlspecialchars(addslashes($fullname)); ?>] vào thùng rác?');" 
-                                                       class="btn-action-pill btn-action-trash" 
-                                                       title="Xóa vào thùng rác">
-                                                        <i class="fa fa-trash"></i>
-                                                    </a>
+                                                    <?php if($user['role'] == 1): ?>
+                                                        <a href="<?php echo base_url('admin/contact/trash/' . $row['id']); ?>" 
+                                                           onclick="return confirm('Chuyển thư liên hệ của [<?php echo htmlspecialchars(addslashes($fullname)); ?>] vào thùng rác?');" 
+                                                           class="btn-action-pill btn-action-trash" 
+                                                           title="Xóa vào thùng rác">
+                                                            <i class="fa fa-trash"></i>
+                                                        </a>
+                                                    <?php endif; ?>
                                                 </div>
                                             </td>
                                         </tr>

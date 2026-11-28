@@ -106,9 +106,11 @@
                                                     <a class="btn btn-action-view" href="<?php echo base_url('admin/orders/detail/'.$val['id']); ?>" role="button" title="Xem chi tiết đơn hàng">
                                                         <i class="fa fa-eye"></i> Xem
                                                     </a>
-                                                    <a class="btn btn-action-restore" href="<?php echo base_url('admin/orders/restore/'.$val['id']); ?>" role="button" title="Khôi phục lại đơn hàng">
-                                                        <i class="fa fa-undo"></i> Khôi phục
-                                                    </a>
+                                                    <?php if($user['role'] == 1): ?>
+                                                        <a class="btn btn-action-restore" href="<?php echo base_url('admin/orders/restore/'.$val['id']); ?>" role="button" title="Khôi phục lại đơn hàng">
+                                                            <i class="fa fa-undo"></i> Khôi phục
+                                                        </a>
+                                                    <?php endif; ?>
                                                 </div>
                                             </td>
                                         </tr>

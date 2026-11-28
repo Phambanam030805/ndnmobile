@@ -133,11 +133,18 @@ class Thongtin extends CI_Controller {
     }
 
     /**
-     * Hủy đơn hàng (Chặn IDOR & Giới hạn chỉ hủy khi đơn chưa được duyệt)
-     * URL: /thongtin/update/{order_id}
+     * Hủy đơn hàng (Yêu cầu POST + CSRF, chặn IDOR & chỉ hủy khi đơn chưa được duyệt)
+     * URL: /account/orders/update/{order_id}
      */
     public function update($id = null) {
-        if (!$id || !is_numeric($id)) {
+        if ($this->input->method() !== 'post') {
+            $this->session->set_flashdata('error', 'Yêu cầu hủy đơn không hợp lệ!');
+            redirect('thong-tin-khach-hang', 'refresh');
+            return;
+        }
+
+        $id = (int)$id;
+        if ($id <= 0) {
             redirect('thong-tin-khach-hang', 'refresh');
             return;
         }
@@ -145,7 +152,7 @@ class Thongtin extends CI_Controller {
         $currentCustomerId = (int)$this->session->userdata('id');
 
         // BẢO MẬT IDOR: Chỉ cho phép thao tác trên đơn hàng của chính mình
-        $order = $this->db->where('id', (int)$id)
+        $order = $this->db->where('id', $id)
                           ->where('customer_id', $currentCustomerId)
                           ->where('trash', 1)
                           ->get('orders')
@@ -160,8 +167,8 @@ class Thongtin extends CI_Controller {
         $status = (int)$order['status'];
         if ($status === 0) {
             // Hủy đơn (status = 3)
-            $this->Mdonhang->order_update(['status' => 3], (int)$id);
-            $this->session->set_flashdata('success', 'Đã hủy đơn hàng #' . $order['orderCode'] . ' thành công!');
+            $this->Mdonhang->order_update(['status' => 3], $id);
+            $this->session->set_flashdata('success', 'Đã hủy đơn hàng #' . html_escape($order['orderCode']) . ' thành công!');
         } else {
             $this->session->set_flashdata('error', 'Đơn hàng đã được xác nhận hoặc đang vận chuyển, không thể hủy!');
         }

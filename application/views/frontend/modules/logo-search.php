@@ -20,15 +20,16 @@
       </div>
       
       <!-- 2. Khung Tìm Kiếm Tối Ưu -->
-      <div class="header-search-area">
+      <div class="header-search-area" style="position: relative;">
         <form action="<?php echo base_url('search'); ?>" method="get" class="search-form-clean">
           <div class="search-input-box">
-            <input type="text" name="search" class="search-field" placeholder="Bạn tìm điện thoại gì hôm nay? (iPhone, Samsung, Xiaomi, OPPO...)" autocomplete="off">
+            <input type="text" name="search" id="txtsearch" class="search-field" placeholder="Bạn tìm điện thoại gì hôm nay? (iPhone, Samsung, Xiaomi, OPPO...)" autocomplete="off">
             <button class="search-submit-btn" type="submit" title="Tìm kiếm">
               <i class="fa fa-search"></i>
             </button>
           </div>
         </form>
+        <ul class="search-quick" style="display: none; top: 100%; left: 0; right: 0; z-index: 1050; list-style: none; margin: 4px 0 0; padding: 0; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden; background: #fff;"></ul>
       </div>
       
       <!-- 3. Cụm Tiện Ích Hiện Đại (Tài khoản, Yêu thích, So sánh, Giỏ hàng) -->

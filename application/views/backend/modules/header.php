@@ -76,7 +76,7 @@
                 <!-- 👤 USER DROPDOWN PROFILE -->
                 <?php
                     $image    = (!empty($user['img'])) ? $user['img'] : 'user.png';
-                    $fullname = isset($user['fullname']) ? $user['fullname'] : 'Admin';
+                    $fullname = html_escape(isset($user['fullname']) ? $user['fullname'] : 'Admin');
                     $phone    = isset($user['phone']) ? $user['phone'] : 'Quản trị viên cấp cao';
                 ?>
                 <li class="dropdown user user-menu">

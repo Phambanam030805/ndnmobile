@@ -520,7 +520,7 @@
         <div style="text-align: center; margin: 8px 0 10px;">
           <h2 style="font-size: 14pt; font-weight: bold; margin: 0; text-transform: uppercase; letter-spacing: 0.5px;">BÁO CÁO THỐNG KÊ DOANH THU & KẾT QUẢ KINH DOANH</h2>
           <div style="font-size: 10.5pt; font-style: italic; margin-top: 2px;">Kỳ thống kê: Toàn bộ năm <?php echo $selected_year; ?> (Từ 01/01/<?php echo $selected_year; ?> đến 31/12/<?php echo $selected_year; ?>)</div>
-          <div style="font-size: 9.5pt; color: #333333; margin-top: 2px;">Người lập biểu: <strong><?php echo !empty($user['fullname']) ? $user['fullname'] : $user['username']; ?></strong> | Thời điểm kết xuất: <?php echo date('d/m/Y H:i:s'); ?></div>
+          <div style="font-size: 9.5pt; color: #333333; margin-top: 2px;">Người lập biểu: <strong><?php echo html_escape(!empty($user['fullname']) ? $user['fullname'] : $user['username']); ?></strong> | Thời điểm kết xuất: <?php echo date('d/m/Y H:i:s'); ?></div>
         </div>
 
         <!-- 3. MỤC I: TỔNG QUAN CHỈ SỐ HOẠT ĐỘNG TOÀN HỆ THỐNG (KPIS) -->
@@ -721,7 +721,7 @@
                 <strong style="font-size: 11pt;">NGƯỜI LẬP BÁO CÁO</strong><br>
                 <span style="font-size: 9.5pt; font-style: italic;">(Ký và ghi rõ họ tên)</span>
                 <br><br><br><br><br>
-                <strong style="font-size: 11pt;"><?php echo !empty($user['fullname']) ? $user['fullname'] : $user['username']; ?></strong>
+                <strong style="font-size: 11pt;"><?php echo html_escape(!empty($user['fullname']) ? $user['fullname'] : $user['username']); ?></strong>
               </td>
               <td style="width: 33%; vertical-align: top; border: none; padding: 0;">
                 <strong style="font-size: 11pt;">KẾ TOÁN TRƯỞNG</strong><br>
@@ -882,7 +882,7 @@
               <i class="fas fa-crown" style="color: #f59e0b;"></i>
               Top Sản phẩm bán chạy nhất
             </h3>
-            <a href="admin/product" style="font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: none;">
+            <a href="<?php echo base_url('admin/product'); ?>" style="font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: none;">
               Xem kho sản phẩm <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
             </a>
           </div>
@@ -901,13 +901,17 @@
                   <?php foreach ($best_selling_products as $p): 
                     $actual_sold = (int)$p['real_sold'];
                     $cur_price = $p['price_sale'] > 0 ? $p['price_sale'] : $p['price'];
+                    $p_avatar = !empty($p['avatar']) ? $p['avatar'] : '';
+                    $p_img_url = (strpos($p_avatar, 'http://') === 0 || strpos($p_avatar, 'https://') === 0)
+                      ? $p_avatar
+                      : (!empty($p_avatar) ? base_url('public/images/products/' . $p_avatar) : base_url('public/images/favicon.svg'));
                   ?>
                   <tr>
                     <td>
                       <div style="display: flex; align-items: center; gap: 10px;">
-                        <img src="public/images/products/<?php echo $p['avatar']; ?>" style="width: 36px; height: 36px; object-fit: contain; border-radius: 6px; border: 1px solid #f1f5f9; background: #fff;">
+                        <img src="<?php echo $p_img_url; ?>" onerror="this.onerror=null; this.src='<?php echo base_url('public/images/favicon.svg'); ?>';" style="width: 36px; height: 36px; object-fit: contain; border-radius: 6px; border: 1px solid #f1f5f9; background: #fff;">
                         <div>
-                          <div style="font-weight: 700; color: #1e293b;"><?php echo $p['name']; ?></div>
+                          <div style="font-weight: 700; color: #1e293b;"><?php echo htmlspecialchars($p['name']); ?></div>
                           <div style="font-size: 11px; color: #94a3b8;">ID: #<?php echo $p['id']; ?></div>
                         </div>
                       </div>
@@ -942,7 +946,7 @@
               <i class="fas fa-receipt"></i>
               Đơn hàng gần đây
             </h3>
-            <a href="admin/orders" style="font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: none;">
+            <a href="<?php echo base_url('admin/orders'); ?>" style="font-size: 12.5px; font-weight: 600; color: var(--primary); text-decoration: none;">
               Quản lý toàn bộ đơn <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
             </a>
           </div>
@@ -962,12 +966,12 @@
                   <?php foreach ($latest_orders as $o): ?>
                   <tr>
                     <td>
-                      <a href="admin/orders/view/<?php echo $o['id']; ?>" style="font-weight: 700; color: #0284c7; text-decoration: none;">
-                        #<?php echo $o['orderCode']; ?>
+                      <a href="<?php echo base_url('admin/orders/detail/' . (int)$o['id']); ?>" style="font-weight: 700; color: #0284c7; text-decoration: none;">
+                        #<?php echo html_escape($o['orderCode']); ?>
                       </a>
                     </td>
                     <td style="font-weight: 600; color: #334155;">
-                      <?php echo $o['fullname']; ?>
+                      <?php echo html_escape($o['fullname']); ?>
                     </td>
                     <td style="font-size: 12px; color: #64748b;">
                       <?php echo date('d/m/Y H:i', strtotime($o['order_date'])); ?>
@@ -1180,8 +1184,8 @@
 
   // 2. Hàm xuất Báo cáo Doanh nghiệp ra tệp Microsoft Excel (.xls) chuẩn lưới dữ liệu doanh nghiệp
   function exportEnterpriseExcel() {
-    var year = '<?php echo $selected_year; ?>';
-    var reporter = '<?php echo !empty($user['fullname']) ? $user['fullname'] : $user['username']; ?>';
+    var year = <?php echo (int)$selected_year; ?>;
+    var reporter = <?php echo json_encode(!empty($user['fullname']) ? $user['fullname'] : $user['username'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
     var exportDate = '<?php echo date('d/m/Y H:i'); ?>';
 
     var excelHtml = `

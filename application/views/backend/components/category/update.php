@@ -86,7 +86,7 @@
                                     <label class="form-label-custom">Danh mục cha (Phân cấp bậc)</label>
                                     <div class="select-wrapper">
                                         <select name="parentid" class="form-control-custom select-custom">
-                                            <option value="0" <?php if($row['parentid'] == 0) echo 'selected'; ?>>★ Là danh mục gốc (Cấp cao nhất)</option>
+                                            <option value="0" <?php if(empty($row['parentid'])) echo 'selected'; ?>>★ Là danh mục gốc (Cấp cao nhất)</option>
                                             <?php echo $option_parentid; ?>
                                         </select>
                                         <i class="fa fa-chevron-down select-arrow"></i>

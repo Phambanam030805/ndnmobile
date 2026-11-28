@@ -33,7 +33,7 @@
                                         $imgSrc = base_url('public/images/posts/' . $item['img']);
                                     }
                                 } else {
-                                    $imgSrc = base_url('public/images/no-image.jpg');
+                                    $imgSrc = base_url('public/images/favicon.svg');
                                 }
 
                                 // Xử lý mô tả ngắn gọn gàng
@@ -59,7 +59,7 @@
                                                     <span class="category-floating-badge"><i class="fas fa-mobile-alt"></i> Mobile</span>
                                                     <img src="<?php echo $imgSrc; ?>" 
                                                          alt="<?php echo htmlspecialchars($item['title']); ?>"
-                                                         onerror="this.src='<?php echo base_url('public/images/no-image.jpg'); ?>';">
+                                                         onerror="this.src='<?php echo base_url('public/images/favicon.svg'); ?>';">
                                                 </div>
                                             </a>
                                         </div>
@@ -68,7 +68,7 @@
                                         <div class="col-md-8 col-sm-7 col-xs-12" style="padding: 0 10px 0 25px;">
                                             <div class="news-item-content">
                                                 <div class="news-item-meta">
-                                                    <span><i class="far fa-calendar-alt"></i> <?php echo date("d/m/Y", strtotime($item['created'])); ?></span>
+                                                    <span><i class="far fa-calendar-alt"></i> <?php echo !empty($item['created_at']) ? date("d/m/Y", strtotime($item['created_at'])) : ''; ?></span>
                                                     <span><i class="far fa-user"></i> Ban biên tập NDN</span>
                                                     <span><i class="far fa-clock"></i> 3 phút đọc</span>
                                                 </div>

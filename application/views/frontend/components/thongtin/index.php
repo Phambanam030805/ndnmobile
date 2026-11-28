@@ -181,15 +181,14 @@
                                             </span>
                                         </td>
                                         <td class="text-right">
-                                            <a href="<?php echo base_url('account/orders/'.$value['id']); ?>" class="btn-view-order-luxury" title="Xem chi tiết đơn hàng">
+                                            <a href="<?php echo base_url('account/orders/'.(int)$value['id']); ?>" class="btn-view-order-luxury" title="Xem chi tiết đơn hàng">
                                                 <i class="far fa-eye"></i> Xem
                                             </a>
-                                            <a href="<?php echo base_url('thongtin/update/'.$value['id']); ?>" 
-                                               class="btn-cancel-order-luxury" 
-                                               onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng #<?php echo $value['orderCode']; ?> không?')"
-                                               title="Hủy đơn hàng">
-                                                <i class="fas fa-times"></i> Hủy
-                                            </a>
+                                            <?php echo form_open('account/orders/update/' . (int)$value['id'], ['style' => 'display:inline-block; margin:0;', 'onsubmit' => "return confirm('Bạn có chắc chắn muốn hủy đơn hàng #" . html_escape(addslashes((string)$value['orderCode'])) . " không?');"]); ?>
+                                                <button type="submit" class="btn-cancel-order-luxury" style="border:none; cursor:pointer;" title="Hủy đơn hàng">
+                                                    <i class="fas fa-times"></i> Hủy
+                                                </button>
+                                            <?php echo form_close(); ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

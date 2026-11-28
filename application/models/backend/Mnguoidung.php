@@ -127,4 +127,15 @@ class Mnguoidung extends CI_Model {
         $this->db->where('id', $id);
         $this->db->delete($this->table);
     }
+
+    /**
+     * Danh sách nhóm quyền quản trị
+     */
+    public function groupadmin_list()
+    {
+        return array(
+            array('id' => 1, 'name' => 'Quản trị viên (Admin)'),
+            array('id' => 2, 'name' => 'Nhân viên')
+        );
+    }
 }

@@ -46,9 +46,16 @@ class Mcauhinh extends CI_Model {
     /**
      * Tính phí giao hàng dựa trên giá trị đơn hàng (Miễn phí từ 5.000.000đ)
      */
-    public function config_price_ship($total_money = 0){
+    public function config_price_ship($total_money = 0, $province_id = 0){
         if((float)$total_money >= 5000000) {
             return 0;
+        }
+        $province_id = (int)$province_id;
+        if($province_id > 0) {
+            if($province_id == 101 || $province_id == 102) {
+                return 20000;
+            }
+            return 35000;
         }
         $config = $this->configuration_detail();
         return (isset($config['priceShip']) && (float)$config['priceShip'] > 0) ? (float)$config['priceShip'] : 30000;

@@ -47,17 +47,17 @@
                                             ?>
                                             <tr>
                                                 <td class="cart-img">
-                                                    <a href="<?php echo $row['alias'] ?>">
-                                                        <img src="<?php echo base_url(); ?>public/images/products/<?php echo $row['avatar'] ?>" alt="<?php echo $row['name'] ?>">
+                                                    <a href="<?php echo base_url($row['alias']); ?>">
+                                                        <img src="<?php echo base_url(); ?>public/images/products/<?php echo $row['avatar'] ?>" alt="<?php echo htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8'); ?>">
                                                     </a>
                                                 </td>
                                                 <td class="cart-name">
-                                                    <a href="<?php echo $row['alias'] ?>" style="font-weight: bold;"><?php echo $row['name'] ?></a>
+                                                    <a href="<?php echo base_url($row['alias']); ?>" style="font-weight: bold;"><?php echo html_escape($row['name']); ?></a>
                                                     <?php if(!empty($info['color']) || !empty($info['capacity'])): ?>
                                                         <div class="cart-variant-info" style="font-size: 12px; color: #777; margin-top: 4px;">
-                                                            <?php if($info['color']) echo '<span>Màu: '.$info['color'].'</span>'; ?>
-                                                            <?php if($info['color'] && $info['capacity']) echo ' | '; ?>
-                                                            <?php if($info['capacity']) echo '<span>Dung lượng: '.$info['capacity'].'</span>'; ?>
+                                                            <?php if(!empty($info['color'])) echo '<span>Màu: '.html_escape($info['color']).'</span>'; ?>
+                                                            <?php if(!empty($info['color']) && !empty($info['capacity'])) echo ' | '; ?>
+                                                            <?php if(!empty($info['capacity'])) echo '<span>Dung lượng: '.html_escape($info['capacity']).'</span>'; ?>
                                                         </div>
                                                     <?php endif; ?>
                                                 </td>
@@ -65,16 +65,16 @@
                                                     <?php echo number_format($price) ?>₫
                                                 </td>
                                                 <td class="text-center" style="width: 120px;">
-                                                    <input name="quantity" id="<?php echo $key ?>" 
+                                                    <input name="quantity" id="<?php echo html_escape($key); ?>" 
                                                            class="form-control text-center input-qty-modern" 
-                                                           type="number" value="<?php echo $value ?>" min="1" 
-                                                           onchange="onChangeSL('<?php echo $key ?>')">
+                                                           type="number" value="<?php echo (int)$value; ?>" min="1" 
+                                                           onchange="onChangeSL('<?php echo html_escape(addslashes($key)); ?>')">
                                                 </td>
                                                 <td class="text-center font-weight-bold">
                                                     <?php echo number_format($subtotal) ?>₫
                                                 </td>
                                                 <td class="text-center">
-                                                    <a href="<?php echo base_url('giohang/remove/'.$row['id']); ?>" 
+                                                    <a href="<?php echo base_url('giohang/remove/'.rawurlencode($key)); ?>" 
                                                        class="btn-remove-cart" 
                                                        title="Xóa sản phẩm"
                                                        style="cursor: pointer; padding: 8px; display: inline-block;">
@@ -87,7 +87,7 @@
                                 </table>
                             </div>
                             <div class="card-footer-modern">
-                                <a href="san-pham" class="btn btn-link text-danger">
+                                <a href="<?php echo base_url('san-pham'); ?>" class="btn btn-link text-danger">
                                     <i class="fa fa-arrow-left"></i> Tiếp tục mua hàng
                                 </a>
                             </div>
@@ -117,11 +117,11 @@
                                 </div>
                                 <p class="promo-text"><i class="fa fa-gift"></i> Mua tại cửa hàng giảm 5%</p>
                                 <?php if($this->session->userdata('sessionKhachHang')): ?>
-                                    <button type="button" onclick="window.location.href='info-order'" class="btn btn-danger btn-block btn-checkout-modern">
+                                    <button type="button" onclick="window.location.href='<?php echo base_url('info-order'); ?>'" class="btn btn-danger btn-block btn-checkout-modern">
                                         THANH TOÁN NGAY <i class="fa fa-chevron-right"></i>
                                     </button>
                                 <?php else: ?>
-                                    <button type="button" onclick="window.location.href='info-order'" class="btn btn-warning btn-block btn-checkout-modern" style="background: #e67e22; border-color: #d35400; color: #fff; font-weight: 700;">
+                                    <button type="button" onclick="window.location.href='<?php echo base_url('info-order'); ?>'" class="btn btn-warning btn-block btn-checkout-modern" style="background: #e67e22; border-color: #d35400; color: #fff; font-weight: 700;">
                                         <i class="fa fa-lock"></i> ĐĂNG NHẬP ĐỂ ĐẶT HÀNG <i class="fa fa-chevron-right"></i>
                                     </button>
                                     <p class="text-center" style="font-size: 12px; color: #777; margin-top: 6px; margin-bottom: 0;">
@@ -151,7 +151,7 @@
                 </div>
                 <h3>Giỏ hàng của bạn đang trống!</h3>
                 <p>Hãy dạo quanh một vòng và chọn cho mình những sản phẩm ưng ý nhé.</p>
-                <a href="san-pham" class="btn btn-danger btn-lg btn-modern mt-4">
+                <a href="<?php echo base_url('san-pham'); ?>" class="btn btn-danger btn-lg btn-modern mt-4">
                     <i class="fa fa-shopping-cart"></i> MUA SẮM NGAY
                 </a>
             </div>
@@ -180,6 +180,9 @@
                 '<?php echo $this->security->get_csrf_token_name(); ?>': getCsrfToken()
             },
             success: function(data) {
+                if (data && data.status === 'error' && data.message) {
+                    alert(data.message);
+                }
                 window.location.reload();
             },
             error: function() {

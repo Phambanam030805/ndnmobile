@@ -10,18 +10,13 @@
  * @property Phantrang $phantrang
  * @property array $data
  */
-class Producer extends CI_Controller {
+class Producer extends Admin_Controller {
 
 	public function __construct(){
 		parent::__construct();
 		$this->load->model('backend/Mnhacungcap');
-        $this->load->model('backend/Mnguoidung');
-        $this->load->model('backend/Mdonhang');
-		if(!$this->session->userdata('sessionadmin')){
-			redirect('admin/user/login','refresh');
-		}
-		$this->data['user']=$this->session->userdata('sessionadmin');
-		$this->data['com']='producer';
+		$this->load->model('backend/Mnguoidung');
+		$this->data['com'] = 'producer';
 	}
 
 	public function index(){
@@ -50,27 +45,25 @@ class Producer extends CI_Controller {
 	}
 
 	public function insert(){
-		$user_role=$this->session->userdata('sessionadmin');
-		if($user_role['role']==2){
-			redirect('admin/E403/index','refresh');
-		}
+		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
 		$this->load->library('form_validation');
 		$this->load->library('session');
 		$this->load->library('alias');
-		$this->form_validation->set_rules('name', 'Tên nhà cung cấp', 'required|is_unique[suppliers.name]');
-		$this->form_validation->set_rules('code', 'Mã code', 'required|is_unique[suppliers.code]');
-		$this->form_validation->set_rules('keyword', 'Từ khóa', 'required');
+		$this->form_validation->set_rules('name', 'Tên nhà cung cấp', 'required|trim|is_unique[suppliers.name]');
+		$this->form_validation->set_rules('code', 'Mã code', 'required|trim|is_unique[suppliers.code]');
+		$this->form_validation->set_rules('keyword', 'Từ khóa', 'required|trim');
 		if ($this->form_validation->run() == TRUE){
+			$status_val = (int)$this->input->post('status');
 			$mydata= array(
-				'name' =>$_POST['name'], 
-				'code'=>$_POST['code'], 
-				'keyword'=>$_POST['keyword'],
-				'created_at'=>$today,
-				'updated_at'=>$today,
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'name'       => trim((string)$this->input->post('name', TRUE)), 
+				'code'       => trim((string)$this->input->post('code', TRUE)), 
+				'keyword'    => trim((string)$this->input->post('keyword', TRUE)),
+				'created_at' => $today,
+				'updated_at' => $today,
+				'trash'      => 1,
+				'status'     => in_array($status_val, [0, 1], true) ? $status_val : 1
 			);
 			$this->Mnhacungcap->producer_insert($mydata);
 			$this->session->set_flashdata('success', 'Thêm nhà cung cấp thành công');
@@ -83,37 +76,39 @@ class Producer extends CI_Controller {
 	}
 
 	public function update($id){
-		$user_role=$this->session->userdata('sessionadmin');
-		if($user_role['role']==2){
-			redirect('admin/E403/index','refresh');
-		}
+		$this->_check_super_admin();
 		$this->data['row']=$this->Mnhacungcap->producer_detail($id);
+		if(!$this->data['row']){
+			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại hoặc đã bị xóa!');
+			redirect('admin/producer','refresh');
+			return;
+		}
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
 		$this->load->library('form_validation');
 		$this->load->library('session');
 		$this->load->library('alias');
 
-		// Đảm bảo mã code luôn được giữ nguyên nếu form submit không gửi kèm
-		if (empty($_POST['code']) && !empty($this->data['row']['code'])) {
-			$_POST['code'] = $this->data['row']['code'];
+		$this->form_validation->set_rules('name', 'Tên nhà cung cấp', 'required|trim');
+		if ($this->input->post('code') !== NULL) {
+			$this->form_validation->set_rules('code', 'Mã code', 'required|trim');
 		}
-
-		$this->form_validation->set_rules('name', 'Tên nhà cung cấp', 'required');
-		$this->form_validation->set_rules('code', 'Mã code', 'required');
-		$this->form_validation->set_rules('keyword', 'Từ khóa', 'required');
+		$this->form_validation->set_rules('keyword', 'Từ khóa', 'required|trim');
 		if ($this->form_validation->run() == TRUE) {
+			$code_post = trim((string)$this->input->post('code', TRUE));
+			$code_val = ($code_post !== '') ? $code_post : $this->data['row']['code'];
+			$status_val = (int)$this->input->post('status');
 			$mydata= array(
-				'name' =>$_POST['name'], 
-				'code'=>$_POST['code'], 
-				'keyword'=>$_POST['keyword'],
-				'updated_at'=>$today,
-				'trash'=>1,
-				'status'=>$_POST['status']
+				'name'       => trim((string)$this->input->post('name', TRUE)), 
+				'code'       => $code_val, 
+				'keyword'    => trim((string)$this->input->post('keyword', TRUE)),
+				'updated_at' => $today,
+				'status'     => in_array($status_val, [0, 1], true) ? $status_val : 1
 			);
 			$this->Mnhacungcap->producer_update($mydata, $id);
 			$this->session->set_flashdata('success', 'Cập nhật nhà cung cấp thành công');
 			redirect('admin/producer/','refresh');
+			return;
 		} 
 		$this->data['view']='update';
 		$this->data['title']='Cập nhật nhà cung cấp';
@@ -121,6 +116,7 @@ class Producer extends CI_Controller {
 	}
 
 	public function status($id){
+		$this->_check_super_admin();
 		$row=$this->Mnhacungcap->producer_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại hoặc đã bị xóa!');
@@ -149,6 +145,21 @@ class Producer extends CI_Controller {
 	}
 
 	public function trash($id){
+		$this->_check_super_admin();
+		$row = $this->Mnhacungcap->producer_detail($id);
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại hoặc đã bị xóa!');
+			redirect('admin/producer','refresh');
+			return;
+		}
+		$this->db->group_start()->where('producer_id', (int)$id)->or_where('producer', (int)$id)->group_end();
+		$this->db->where('trash', 1);
+		$used_products = $this->db->count_all_results('products');
+		if($used_products > 0) {
+			$this->session->set_flashdata('error', 'Nhà cung cấp này đang có sản phẩm liên kết, không thể đưa vào thùng rác!');
+			redirect('admin/producer','refresh');
+			return;
+		}
 		$mydata= array('trash' => 0);
 		$this->Mnhacungcap->producer_update($mydata, $id);
 		$this->session->set_flashdata('success', 'Xóa nhà cung cấp vào thùng rác thành công');
@@ -157,12 +168,33 @@ class Producer extends CI_Controller {
 
 	public function restore($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->db->where('id', (int)$id)->get('suppliers')->row_array();
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại!');
+			redirect('admin/producer/recyclebin','refresh');
+			return;
+		}
 		$this->Mnhacungcap->producer_restore($id);
 		$this->session->set_flashdata('success', 'Khôi phục nhà cung cấp thành công');
 		redirect('admin/producer/recyclebin','refresh');
 	}
 	public function delete($id)
 	{
+		$this->_check_super_admin();
+		$row = $this->db->where('id', (int)$id)->get('suppliers')->row_array();
+		if(!$row) {
+			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại!');
+			redirect('admin/producer/recyclebin','refresh');
+			return;
+		}
+		$this->db->group_start()->where('producer_id', (int)$id)->or_where('producer', (int)$id)->group_end();
+		$used_products = $this->db->count_all_results('products');
+		if($used_products > 0) {
+			$this->session->set_flashdata('error', 'Không thể xóa vĩnh viễn vì vẫn còn sản phẩm thuộc nhà cung cấp này!');
+			redirect('admin/producer/recyclebin','refresh');
+			return;
+		}
 		$this->Mnhacungcap->producer_delete($id);
 		$this->session->set_flashdata('success', 'Xóa nhà cung cấp thành công');
 		redirect('admin/producer/recyclebin','refresh');

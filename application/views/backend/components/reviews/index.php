@@ -180,25 +180,39 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <a href="<?php echo base_url('admin/reviews/status/' . $row['id']); ?>" 
-                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn chuyển đánh giá của [' . htmlspecialchars(addslashes($fullname)) . '] về trạng thái CHỜ DUYỆT (Tạm ẩn khỏi sản phẩm)?' : 'Bạn có chắc chắn muốn DUYỆT đánh giá của [' . htmlspecialchars(addslashes($fullname)) . '] để hiển thị công khai trên website?'; ?>');"
-                                                   class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-pending'; ?>"
-                                                   title="Bấm để <?php echo ($row['status'] == 1) ? 'chuyển sang Chờ duyệt (Tạm ẩn)' : 'Duyệt hiển thị'; ?>">
-                                                    <?php if($row['status'] == 1): ?>
-                                                        <i class="fa fa-check-circle"></i> Đã duyệt
-                                                    <?php else: ?>
-                                                        <i class="fa fa-clock-o"></i> Chờ duyệt
-                                                    <?php endif; ?>
-                                                </a>
+                                                <?php if($user['role'] == 1): ?>
+                                                    <a href="<?php echo base_url('admin/reviews/status/' . $row['id']); ?>" 
+                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn chuyển đánh giá của [' . htmlspecialchars(addslashes($fullname)) . '] về trạng thái CHỜ DUYỆT (Tạm ẩn khỏi sản phẩm)?' : 'Bạn có chắc chắn muốn DUYỆT đánh giá của [' . htmlspecialchars(addslashes($fullname)) . '] để hiển thị công khai trên website?'; ?>');"
+                                                       class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-pending'; ?>"
+                                                       title="Bấm để <?php echo ($row['status'] == 1) ? 'chuyển sang Chờ duyệt (Tạm ẩn)' : 'Duyệt hiển thị'; ?>">
+                                                        <?php if($row['status'] == 1): ?>
+                                                            <i class="fa fa-check-circle"></i> Đã duyệt
+                                                        <?php else: ?>
+                                                            <i class="fa fa-clock-o"></i> Chờ duyệt
+                                                        <?php endif; ?>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-pending'; ?>">
+                                                        <?php if($row['status'] == 1): ?>
+                                                            <i class="fa fa-check-circle"></i> Đã duyệt
+                                                        <?php else: ?>
+                                                            <i class="fa fa-clock-o"></i> Chờ duyệt
+                                                        <?php endif; ?>
+                                                    </span>
+                                                <?php endif; ?>
                                             </td>
 
                                             <td class="text-center">
-                                                <a href="<?php echo base_url('admin/reviews/trash/' . $row['id']); ?>" 
-                                                   onclick="return confirm('Chuyển đánh giá của [<?php echo htmlspecialchars(addslashes($fullname)); ?>] vào thùng rác?');" 
-                                                   class="btn-action-pill btn-action-trash" 
-                                                   title="Xóa đánh giá">
-                                                    <i class="fa fa-trash"></i> Xóa
-                                                </a>
+                                                <?php if($user['role'] == 1): ?>
+                                                    <a href="<?php echo base_url('admin/reviews/trash/' . $row['id']); ?>" 
+                                                       onclick="return confirm('Chuyển đánh giá của [<?php echo htmlspecialchars(addslashes($fullname)); ?>] vào thùng rác?');" 
+                                                       class="btn-action-pill btn-action-trash" 
+                                                       title="Xóa đánh giá">
+                                                        <i class="fa fa-trash"></i> Xóa
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="text-muted"><i class="fa fa-lock"></i> Khóa</span>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

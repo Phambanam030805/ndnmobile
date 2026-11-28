@@ -1,18 +1,12 @@
 <?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
-class Reviews extends CI_Controller {
+class Reviews extends Admin_Controller {
 
     public function __construct()
     {
         parent::__construct();
         $this->load->model('backend/Mreview');
         $this->load->model('backend/Msanpham');
-        $this->load->model('backend/Mdonhang');
-        if(!$this->session->userdata('sessionadmin'))
-        {
-            redirect('admin/user/login','refresh');
-        }
-        $this->data['user']=$this->session->userdata('sessionadmin');
         $this->data['com']='reviews';
     }
 
@@ -50,6 +44,7 @@ class Reviews extends CI_Controller {
 
     public function status($id)
     {
+        $this->_check_super_admin();
         $row = $this->Mreview->review_detail($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại hoặc đã bị xóa!');
@@ -66,15 +61,20 @@ class Reviews extends CI_Controller {
         $this->session->set_flashdata('success', 'Đã chuyển trạng thái đánh giá của [' . $customer_name . '] sang "' . $status_label . '" thành công!');
 
         $referer = $this->input->server('HTTP_REFERER');
-        if (!empty($referer) && strpos($referer, 'admin/reviews') !== false) {
-            redirect($referer);
-        } else {
-            redirect('admin/reviews');
-        }
+        $qs = !empty($referer) ? parse_url($referer, PHP_URL_QUERY) : '';
+        $target = 'admin/reviews' . (!empty($qs) ? '?' . $qs : '');
+        redirect($target);
     }
 
     public function trash($id)
     {
+        $this->_check_super_admin();
+        $row = $this->db->where('id', (int)$id)->get('reviews')->row_array();
+        if (!$row) {
+            $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
+            redirect('admin/reviews', 'refresh');
+            return;
+        }
         $mydata= array('trash' => 0);
         $this->Mreview->review_update($mydata, $id);
         $this->session->set_flashdata('success', 'Xóa đánh giá vào thùng rác thành công');
@@ -97,6 +97,13 @@ class Reviews extends CI_Controller {
 
     public function restore($id)
     {
+        $this->_check_super_admin();
+        $row = $this->db->where('id', (int)$id)->get('reviews')->row_array();
+        if (!$row) {
+            $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
+            redirect('admin/reviews/recyclebin', 'refresh');
+            return;
+        }
         $mydata= array('trash' => 1);
         $this->Mreview->review_update($mydata, $id);
         $this->session->set_flashdata('success', 'Khôi phục đánh giá thành công');
@@ -105,6 +112,13 @@ class Reviews extends CI_Controller {
 
     public function delete($id)
     {
+        $this->_check_super_admin();
+        $row = $this->db->where('id', (int)$id)->get('reviews')->row_array();
+        if (!$row) {
+            $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
+            redirect('admin/reviews/recyclebin', 'refresh');
+            return;
+        }
         $this->Mreview->review_delete($id);
         $this->session->set_flashdata('success', 'Xóa vĩnh viễn đánh giá thành công');
         redirect('admin/reviews/recyclebin','refresh');

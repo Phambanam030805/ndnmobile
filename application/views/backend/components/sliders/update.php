@@ -1,13 +1,12 @@
-<?php echo form_open_multipart('admin/sliders/update/'.$row['id']); ?>
 <div class="content-wrapper" style="min-height: 454px;">
-    <form action="<?php echo base_url() ?>admin/sliders/update.html" enctype="multipart/form-data" method="post" accept-charset="utf-8">
+    <?php echo form_open_multipart('admin/sliders/update/'.$row['id']); ?>
         <section class="content-header">
             <h1><i class="glyphicon glyphicon-picture"></i> Sửa Sliders</h1>
             <div class="breadcrumb">
                 <button name="THEM_NEW" type="submit" class="btn btn-primary btn-sm">
-                        <span class="glyphicon glyphicon-floppy-save"></span> Lưu[Thêm]
+                        <span class="glyphicon glyphicon-floppy-save"></span> Lưu[Cập nhật]
                 </button>
-                <a class="btn btn-primary btn-sm" href="admin/sliders" role="button">
+                <a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/sliders'); ?>" role="button">
                     <span class="glyphicon glyphicon-remove"></span> Thoát
                 </a>
             </div>
@@ -22,12 +21,12 @@
                                 <!--ND-->
                             <div class="form-group">
                                 <label>Tên sliders<span class = "maudo">(*)</span></label>
-                                <input type="text" name="title" placeholder="Tên sliders" class="form-control" value="<?php echo $row['title'] ?>">
+                                <input type="text" name="name" placeholder="Tên sliders" class="form-control" value="<?php echo htmlspecialchars($row['title']); ?>">
                                 <div class="error" id="password_error"><?php echo form_error('name')?></div>
                             </div>
                             <div class="form-group">
                                 <label>Liên kết <span class = "maudo">(*)</span></label>
-                                <input type="text" name="link" class="form-control" placeholder="http://link.com" value="<?php echo $row['link'] ?>">
+                                <input type="text" name="link" class="form-control" placeholder="http://link.com" value="<?php echo htmlspecialchars($row['link']); ?>">
                                 <div class="error" id="password_error"><?php echo form_error('link')?></div>
                             </div>
 
@@ -52,5 +51,5 @@
                 </div><!-- /.col -->
             </div><!-- /.row -->
         </section><!-- /.content -->
-    </form>         
+    <?php echo form_close(); ?>         
 </div>

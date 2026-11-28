@@ -19,16 +19,29 @@ class Msanpham extends CI_Model {
     }
 
     /**
-     * Hàm bổ trợ lọc theo giá
+     * Hàm bổ trợ lọc theo giá (ép kiểu an toàn)
      */
     private function _apply_price_filter($min = null, $max = null)
     {
-        if ($min !== null && $min !== '') {
-            $this->db->where('price >=', $min);
+        if ($min !== null && $min !== '' && is_numeric($min)) {
+            $this->db->where('price >=', (int)$min);
         }
-        if ($max !== null && $max !== '') {
-            $this->db->where('price <=', $max);
+        if ($max !== null && $max !== '' && is_numeric($max)) {
+            $this->db->where('price <=', (int)$max);
         }
+    }
+
+    /**
+     * Hàm bổ trợ sắp xếp an toàn theo whitelist (Chống SQL Injection)
+     */
+    private function _apply_sort($f = 'created_at', $od = 'desc')
+    {
+        $allowed_fields = ['id', 'created_at', 'price', 'price_sale', 'number_buy', 'name'];
+        $allowed_dirs   = ['asc', 'desc'];
+
+        $safe_field = in_array($f, $allowed_fields, true) ? $f : 'created_at';
+        $safe_dir   = in_array(strtolower((string)$od), $allowed_dirs, true) ? strtolower((string)$od) : 'desc';
+        $this->db->order_by($safe_field, $safe_dir);
     }
 
     /**
@@ -52,7 +65,7 @@ class Msanpham extends CI_Model {
     {       
         $this->_apply_default_filters();
         $this->_apply_price_filter($price_min, $price_max);
-        $this->db->order_by($f, $od);
+        $this->_apply_sort($f, $od);
         return $this->db->get($this->table, $limit, $first)->result_array();
     }
 
@@ -76,7 +89,7 @@ class Msanpham extends CI_Model {
         if(!empty($listcat)){
             $this->db->where_in('catid', $listcat);
         }
-        $this->db->order_by($f, $od);
+        $this->_apply_sort($f, $od);
         return $this->db->get($this->table, $limit, $first)->result_array();
     }
 
@@ -115,7 +128,7 @@ class Msanpham extends CI_Model {
         $this->db->where('price_sale >', 0);
         $this->db->where('price_sale < price');
         $this->_apply_price_filter($price_min, $price_max);
-        $this->db->order_by($f, $od);
+        $this->_apply_sort($f, $od);
         return $this->db->get($this->table, $limit, $first)->result_array();
     }
 
@@ -149,7 +162,7 @@ class Msanpham extends CI_Model {
     {
         $this->_apply_default_filters();
         $this->_apply_price_filter($price_min, $price_max);
-        $this->db->order_by($f, $od);
+        $this->_apply_sort($f, $od);
         return $this->db->get($this->table, $limit, $first)->result_array();
     }
 
@@ -284,5 +297,28 @@ class Msanpham extends CI_Model {
         }
 
         return $products;
+    }
+
+    /**
+     * Tính tồn kho thực tế khả dụng (đã trừ đơn đang chờ duyệt / đang giao)
+     */
+    public function get_available_stock($product_id, $product_row = null)
+    {
+        if (!$product_row) {
+            $product_row = $this->product_detail_id((int)$product_id);
+        }
+        if (!$product_row || (int)$product_row['status'] !== 1) {
+            return 0;
+        }
+        $reserved_row = $this->db->select('COALESCE(SUM(oi.count), 0) as reserved_qty', FALSE)
+                                 ->from('order_items oi')
+                                 ->join('orders o', 'o.id = oi.order_id')
+                                 ->where('oi.product_id', (int)$product_id)
+                                 ->where('o.trash', 1)
+                                 ->where_in('o.status', array(0, 1))
+                                 ->get()
+                                 ->row_array();
+        $reserved = $reserved_row ? (int)$reserved_row['reserved_qty'] : 0;
+        return max(0, (int)$product_row['number'] - (int)$product_row['number_buy'] - $reserved);
     }
 }

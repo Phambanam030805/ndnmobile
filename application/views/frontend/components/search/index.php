@@ -27,18 +27,18 @@
                                     <div class="col-md-3 col-sm-6 col-xs-6">
                                         <div class="product-lt product-card-modern">
                                             <div class="lt-product-group-image">
-                                                <a href="<?php echo base_url($sp['alias']); ?>" title="<?php echo $sp['name'] ?>" >
-                                                    <img class="img-p" src="<?php echo base_url('public/images/products/'.$sp['avatar']); ?>" alt="">
+                                                <a href="<?php echo base_url($sp['alias']); ?>" title="<?php echo html_escape($sp['name']); ?>" >
+                                                    <img class="img-p" src="<?php echo base_url('public/images/products/'.$sp['avatar']); ?>" alt="<?php echo html_escape($sp['name']); ?>">
                                                 </a>
                                                 <?php if($sp['sale'] > 0) :?>
                                                     <div class="giam-percent">
-                                                        <span>-<?php echo $sp['sale'] ?>%</span>
+                                                        <span>-<?php echo (int)$sp['sale'] ?>%</span>
                                                     </div>
                                                 <?php endif; ?>
                                             </div>
                                             <div class="lt-product-group-info">
-                                                <a href="<?php echo base_url($sp['alias']); ?>" title="<?php echo $sp['name'] ?>">
-                                                    <h3><?php echo $sp['name'] ?></h3>
+                                                <a href="<?php echo base_url($sp['alias']); ?>" title="<?php echo html_escape($sp['name']); ?>">
+                                                    <h3><?php echo html_escape($sp['name']); ?></h3>
                                                 </a>
                                                 <div class="price-box">
                                                     <?php if($sp['sale'] > 0) :?>

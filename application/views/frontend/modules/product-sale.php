@@ -9,13 +9,13 @@
                     if($menu['sale'] > 0){
                         $html_menu.="<div class = 'spost clearfix'>";
                             $html_menu.="<div class='entry-image'>";
-                                $html_menu.="<a href=".$menu['alias']." title=' ".$menu['name']."'>";
+                                $html_menu.="<a href='".base_url($menu['alias'])."' title=' ".htmlspecialchars($menu['name'], ENT_QUOTES, 'UTF-8')."'>";
                                     $html_menu.="<img src='".base_url()."public/images/products/".$menu['avatar']."'>";
                                 $html_menu.="</a>";
                             $html_menu.='</div>';
                             $html_menu.='<div class="entry-c" style="width:194px;">';
                                 $html_menu.='<div class="entry-title">';
-                                    $html_menu.="<a class='ws-nw overflow ellipsis' href=".$menu['alias']." title=' ".$menu['name']."'>";
+                                    $html_menu.="<a class='ws-nw overflow ellipsis' href='".base_url($menu['alias'])."' title=' ".htmlspecialchars($menu['name'], ENT_QUOTES, 'UTF-8')."'>";
                                         $html_menu.=$menu['name'];
                                     $html_menu.="</a>";
                                 $html_menu.='</div>';

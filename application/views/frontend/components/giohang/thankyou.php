@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 // 1. Chuẩn bị dữ liệu hiển thị hóa đơn
 $orderCode = !empty($get['orderCode']) ? $get['orderCode'] : 'N/A';
-$orderDate = !empty($get['orderdate']) ? date('d/m/Y - H:i', strtotime($get['orderdate'])) : date('d/m/Y - H:i');
+$orderDate = !empty($get['order_date']) ? date('d/m/Y - H:i', strtotime($get['order_date'])) : date('d/m/Y - H:i');
 $customerName = !empty($get['fullname']) ? $get['fullname'] : 'Khách hàng';
 $customerPhone = !empty($get['phone']) ? $get['phone'] : '';
 
@@ -22,8 +22,8 @@ $paymentMethodName = ((int)($get['payment_method'] ?? 0) === 1) ? 'Chuyển kho�
 // Thông tin cửa hàng chuẩn hóa
 $storeConfig = $this->Mcauhinh->configuration_detail();
 $storeTitle   = !empty($storeConfig['title']) ? $storeConfig['title'] : 'NDN Mobile';
-$storeHotline = !empty($storeConfig['hotline']) ? $storeConfig['hotline'] : '0794.358.619';
-$storeAddress = !empty($storeConfig['address']) ? $storeConfig['address'] : 'Hà Nội, Việt Nam';
+$storeHotline = !empty($storeConfig['phone_hotline']) ? $storeConfig['phone_hotline'] : '0794.358.619';
+$storeAddress = 'Ninh Bình, Việt Nam';
 $storeEmail   = !empty($storeConfig['mail_smtp']) ? $storeConfig['mail_smtp'] : 'hotro@ndnmobile.vn';
 ?>
 
