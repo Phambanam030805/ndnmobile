@@ -42,10 +42,18 @@ class Reviews extends Admin_Controller {
         $this->load->view('backend/layout', $this->data);
     }
 
+    private function _find_review($id)
+    {
+        return $this->db->where('id', (int)$id)
+                        ->where('type', 'review')
+                        ->get('posts')
+                        ->row_array();
+    }
+
     public function status($id)
     {
         $this->_check_super_admin();
-        $row = $this->Mreview->review_detail($id);
+        $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại hoặc đã bị xóa!');
             redirect('admin/reviews');
@@ -69,7 +77,7 @@ class Reviews extends Admin_Controller {
     public function trash($id)
     {
         $this->_check_super_admin();
-        $row = $this->db->where('id', (int)$id)->get('reviews')->row_array();
+        $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
             redirect('admin/reviews', 'refresh');
@@ -98,7 +106,7 @@ class Reviews extends Admin_Controller {
     public function restore($id)
     {
         $this->_check_super_admin();
-        $row = $this->db->where('id', (int)$id)->get('reviews')->row_array();
+        $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
             redirect('admin/reviews/recyclebin', 'refresh');
@@ -113,7 +121,7 @@ class Reviews extends Admin_Controller {
     public function delete($id)
     {
         $this->_check_super_admin();
-        $row = $this->db->where('id', (int)$id)->get('reviews')->row_array();
+        $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
             redirect('admin/reviews/recyclebin', 'refresh');

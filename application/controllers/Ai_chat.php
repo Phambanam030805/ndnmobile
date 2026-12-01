@@ -265,11 +265,12 @@ class Ai_chat extends CI_Controller {
         $this->db->where('status', 1);
         $this->db->where('trash', 1);
 
+        $effective_price = 'CASE WHEN price_sale > 0 THEN price_sale ELSE price END';
         if ($price_min !== null) {
-            $this->db->where('price >=', $price_min);
+            $this->db->where($effective_price . ' >= ' . (int)$price_min, null, false);
         }
         if ($price_max !== null) {
-            $this->db->where('price <=', $price_max);
+            $this->db->where($effective_price . ' <= ' . (int)$price_max, null, false);
         }
 
         if ($brand !== null) {

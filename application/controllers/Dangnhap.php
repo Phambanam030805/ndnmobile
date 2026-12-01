@@ -130,50 +130,60 @@ class Dangnhap extends CI_Controller {
             // 1. Kiểm tra tài khoản Khách hàng (Role = 3)
             $customer = $this->db->where('username', $username)
                                  ->where('role', 3)
-                                 ->where('status', 1)
                                  ->where('trash', 1)
                                  ->get('users')
                                  ->row_array();
 
             if ($customer && $this->verify_and_rehash_password($raw_password, $customer['password'], $customer['id'])) {
-                $this->session->sess_regenerate(TRUE);
-                $this->session->set_userdata('sessionKhachHang', $customer);
-                $this->session->set_userdata('id', $customer['id']);
-                $this->session->set_userdata('email', $customer['email']);
-                $this->session->set_userdata('fullname', $customer['fullname']);
-
-                // Chuyển hướng thông minh sau khi đăng nhập thành công
-                if ($this->session->userdata('redirect_back')) {
-                    $redirect_url = $this->session->userdata('redirect_back');
-                    $this->session->unset_userdata('redirect_back');
-                    redirect($redirect_url, 'refresh');
-                } elseif ($this->session->userdata('cart')) {
-                    redirect('gio-hang', 'refresh');
+                if ((int)$customer['status'] !== 1) {
+                    $this->data['error'] = 'Tài khoản của bạn đã bị khóa, vui lòng liên hệ quản trị viên!';
                 } else {
-                    redirect('trang-chu', 'refresh');
+                    $this->session->sess_regenerate(TRUE);
+                    $this->session->set_userdata('sessionKhachHang', $customer);
+                    $this->session->set_userdata('id', $customer['id']);
+                    $this->session->set_userdata('email', $customer['email']);
+                    $this->session->set_userdata('fullname', $customer['fullname']);
+
+                    // Chuyển hướng thông minh sau khi đăng nhập thành công
+                    if ($this->session->userdata('redirect_back')) {
+                        $redirect_url = $this->session->userdata('redirect_back');
+                        $this->session->unset_userdata('redirect_back');
+                        redirect($redirect_url, 'refresh');
+                    } elseif ($this->session->userdata('cart')) {
+                        redirect('gio-hang', 'refresh');
+                    } else {
+                        redirect('trang-chu', 'refresh');
+                    }
+                    return;
                 }
-                return;
             }
 
-            // 2. Kiểm tra tài khoản Quản trị viên (Role = 1)
-            $adminUser = $this->db->where('username', $username)
-                                  ->where('role', 1)
-                                  ->where('status', 1)
-                                  ->where('trash', 1)
-                                  ->get('users')
-                                  ->row_array();
+            // 2. Kiểm tra tài khoản Quản trị viên / Nhân viên quản trị (Role = 1 hoặc 2)
+            if (empty($this->data['error'])) {
+                $adminUser = $this->db->where('username', $username)
+                                      ->where_in('role', [1, 2])
+                                      ->where('trash', 1)
+                                      ->get('users')
+                                      ->row_array();
 
-            if ($adminUser && $this->verify_and_rehash_password($raw_password, $adminUser['password'], $adminUser['id'])) {
-                $this->session->sess_regenerate(TRUE);
-                $this->session->set_userdata('sessionadmin', $adminUser);
-                $this->session->set_userdata('id', $adminUser['id']);
-                $this->session->set_userdata('fullname', $adminUser['fullname']);
-                $this->session->set_userdata('img', $adminUser['img']);
-                redirect('admin', 'refresh');
-                return;
+                if ($adminUser && $this->verify_and_rehash_password($raw_password, $adminUser['password'], $adminUser['id'])) {
+                    if ((int)$adminUser['status'] !== 1) {
+                        $this->data['error'] = 'Tài khoản của bạn đã bị khóa, vui lòng liên hệ quản trị viên!';
+                    } else {
+                        $this->session->sess_regenerate(TRUE);
+                        $this->session->set_userdata('sessionadmin', $adminUser);
+                        $this->session->set_userdata('id', $adminUser['id']);
+                        $this->session->set_userdata('fullname', $adminUser['fullname']);
+                        $this->session->set_userdata('img', $adminUser['img']);
+                        redirect('admin', 'refresh');
+                        return;
+                    }
+                }
             }
 
-            $this->data['error'] = 'Tên đăng nhập hoặc mật khẩu không chính xác!';
+            if (empty($this->data['error'])) {
+                $this->data['error'] = 'Tên đăng nhập hoặc mật khẩu không chính xác!';
+            }
         }
 
         $this->data['title'] = 'NDN Mobile - Đăng nhập';

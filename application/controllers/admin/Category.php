@@ -100,8 +100,13 @@ class Category extends Admin_Controller {
                     $mydata['parentid'] = null;
                 }
             }
-            $row_max = $this->db->select_max('orders')->get('categories')->row();
-            $mydata['orders'] = (isset($row_max->orders)) ? $row_max->orders + 1 : 1;
+            $orders_input = $this->input->post('orders');
+            if ($orders_input !== null && $orders_input !== '' && is_numeric($orders_input)) {
+                $mydata['orders'] = (int)$orders_input;
+            } else {
+                $row_max = $this->db->select_max('orders')->get('categories')->row();
+                $mydata['orders'] = (isset($row_max->orders)) ? (int)$row_max->orders + 1 : 1;
+            }
             $this->Mdanhmuc->category_insert($mydata);
 
             $this->session->set_flashdata('success', 'Thêm danh mục thành công');

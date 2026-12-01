@@ -92,10 +92,10 @@ class Sliders extends Admin_Controller {
 		}
 	}
 
-	public function update($id)
+	public function update($id = null)
 	{
 		$this->_check_super_admin();
-		$row_old = $this->Mtrinhchieu->content_detail($id);
+		$row_old = ($id && is_numeric($id)) ? $this->Mtrinhchieu->content_detail((int)$id) : null;
 		if (!$row_old || $row_old['type'] !== 'slider') {
 			$this->session->set_flashdata('error', 'Banner không tồn tại hoặc đã bị xóa!');
 			redirect('admin/sliders', 'refresh');

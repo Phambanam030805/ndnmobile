@@ -41,10 +41,16 @@
                                     <?php 
                                         $addr_txt = htmlspecialchars($order['address']);
                                         if(!empty($order['district']) && isset($this->Mquanhuyen)) {
-                                            $addr_txt .= ', ' . $this->Mquanhuyen->district_name($order['district']);
+                                            $district_name = $this->Mquanhuyen->district_name($order['district']);
+                                            if (!empty($district_name)) {
+                                                $addr_txt .= ', ' . htmlspecialchars($district_name);
+                                            }
                                         }
                                         if(!empty($order['province']) && isset($this->Mtinhthanh)) {
-                                            $addr_txt .= ', ' . $this->Mtinhthanh->province_name($order['province']);
+                                            $province_name = $this->Mtinhthanh->province_name($order['province']);
+                                            if (!empty($province_name)) {
+                                                $addr_txt .= ', ' . htmlspecialchars($province_name);
+                                            }
                                         }
                                         echo $addr_txt;
                                     ?>

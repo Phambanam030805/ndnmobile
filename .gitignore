@@ -22,3 +22,8 @@ inspect_db.py
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# Word documents, lock files & local scratch dumps
+*.docx
+~$*
+_check_doan.txt

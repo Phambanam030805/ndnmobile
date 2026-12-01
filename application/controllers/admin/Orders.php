@@ -22,6 +22,8 @@ class Orders extends Admin_Controller {
     $this->load->model('backend/Msanpham');
     $this->load->model('backend/Mchitietdonhang');
     $this->load->model('backend/Mcustomer');
+    $this->load->model('frontend/Mtinhthanh');
+    $this->load->model('frontend/Mquanhuyen');
     $this->data['com'] = 'orders';
   }
 

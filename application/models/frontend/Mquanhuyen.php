@@ -26,7 +26,7 @@ class Mquanhuyen extends CI_Model {
      */
     public function district_name($id) {
         $this->db->where('id', $id);
-        $this->db->where_in('type', ['Quận', 'Huyện', 'Thành phố']);
+        $this->db->where_in('type', ['Quận', 'Huyện', 'Thị xã', 'Thành phố']);
         $query = $this->db->get('locations');
         if ($query->num_rows() > 0) {
             $row = $query->row_array();

@@ -23,11 +23,12 @@ class Msanpham extends CI_Model {
      */
     private function _apply_price_filter($min = null, $max = null)
     {
+        $effective_price = 'CASE WHEN price_sale > 0 THEN price_sale ELSE price END';
         if ($min !== null && $min !== '' && is_numeric($min)) {
-            $this->db->where('price >=', (int)$min);
+            $this->db->where($effective_price . ' >= ' . (int)$min, null, false);
         }
         if ($max !== null && $max !== '' && is_numeric($max)) {
-            $this->db->where('price <=', (int)$max);
+            $this->db->where($effective_price . ' <= ' . (int)$max, null, false);
         }
     }
 

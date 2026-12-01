@@ -208,7 +208,6 @@ class Giohang extends CI_Controller {
                     $info = isset($cart_info[$key]) ? $cart_info[$key] : [];
                     $pid = isset($info['id']) ? (int)$info['id'] : (int)(is_numeric($key) ? $key : explode('_', $key)[0]);
                     $pRow = isset($productsById[$pid]) ? $productsById[$pid] : $this->Msanpham->product_detail_id($pid);
-                    $pRow = $this->Msanpham->product_detail_id($pid);
                     $priceItem = ($pRow['price_sale'] > 0) ? (float)$pRow['price_sale'] : (float)$pRow['price'];
 
                     $itemData = [

@@ -15,23 +15,30 @@ class Mdonhang extends CI_Model {
     }
 
     // 1. Lấy danh sách đơn hàng cho trang quản lý (hỗ trợ tìm kiếm, lọc trạng thái & phân biệt lưu trữ)
-    public function orders_listorders($limit, $first, $search = '', $status = '', $is_archive = 0)
+    private function _apply_order_filters($search = '', $status = '', $is_archive = 0)
     {
         $this->db->where('trash', 1);
         $this->db->where('is_archive', (int)$is_archive);
         if ($status !== '' && $status !== null) {
             $this->db->where('status', (int)$status);
         }
-        if (!empty($search)) {
+        $search = trim((string)$search);
+        if ($search !== '') {
+            $search_code = ltrim($search, '#');
             $this->db->group_start();
-            $this->db->like('orderCode', $search);
+            $this->db->like('orderCode', $search_code !== '' ? $search_code : $search);
             $this->db->or_like('fullname', $search);
             $this->db->or_like('phone', $search);
             if (is_numeric($search)) {
-                $this->db->or_where('id', $search);
+                $this->db->or_where('id', (int)$search);
             }
             $this->db->group_end();
         }
+    }
+
+    public function orders_listorders($limit, $first, $search = '', $status = '', $is_archive = 0)
+    {
+        $this->_apply_order_filters($search, $status, $is_archive);
         $this->db->order_by('order_date', 'desc'); 
         $query = $this->db->get($this->table, $limit, $first);
         return $query->result_array();
@@ -40,21 +47,7 @@ class Mdonhang extends CI_Model {
     // 2. Đếm tổng đơn hàng để phân trang
     public function orders_count($search = '', $status = '', $is_archive = 0)
     {
-        $this->db->where('trash', 1);
-        $this->db->where('is_archive', (int)$is_archive);
-        if ($status !== '' && $status !== null) {
-            $this->db->where('status', (int)$status);
-        }
-        if (!empty($search)) {
-            $this->db->group_start();
-            $this->db->like('orderCode', $search);
-            $this->db->or_like('fullname', $search);
-            $this->db->or_like('phone', $search);
-            if (is_numeric($search)) {
-                $this->db->or_where('id', $search);
-            }
-            $this->db->group_end();
-        }
+        $this->_apply_order_filters($search, $status, $is_archive);
         return $this->db->count_all_results($this->table);
     }
 

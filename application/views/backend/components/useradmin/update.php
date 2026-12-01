@@ -68,7 +68,11 @@
                             </div>
                             <div class="profile-meta-item">
                                 <span class="meta-label">Trạng thái:</span>
-                                <span class="badge-status-active"><i class="fa fa-check-circle"></i> Đang kích hoạt</span>
+                                <?php if ((int)$row['status'] === 1): ?>
+                                    <span class="badge-status-active"><i class="fa fa-check-circle"></i> Đang kích hoạt</span>
+                                <?php else: ?>
+                                    <span class="badge-status-locked" style="color: #dc2626; font-weight: 600;"><i class="fa fa-lock"></i> Tạm khóa</span>
+                                <?php endif; ?>
                             </div>
                         </div>
 

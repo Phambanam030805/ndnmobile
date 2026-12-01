@@ -657,5 +657,6 @@ class Sanpham extends MY_Controller {
             }
         }
         $this->session->unset_userdata('coupon_price');
+        $this->session->unset_userdata('id_coupon_price');
     }
 }

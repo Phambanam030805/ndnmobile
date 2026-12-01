@@ -77,6 +77,7 @@ $route['reset_password'] = 'thongtin/reset_password';
 
 // --- ADMIN DASHBOARD ---
 $route['admin'] = 'admin/dashboard';
+$route['admin/dashboard'] = 'admin/dashboard';
 
 // --- TÀI KHOẢN ADMIN ---
 $route['admin/user/login'] = 'admin/user/login';

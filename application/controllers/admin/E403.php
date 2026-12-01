@@ -19,8 +19,19 @@ class E403 extends Admin_Controller {
 	}
 
 	public function index(){
-		$this->data['view']='index';
-		$this->data['title']='Lỗi 403 - Không có quyền truy cập';
+		$uri = strtolower(trim((string)$this->uri->uri_string(), '/'));
+		$user = $this->session->userdata('sessionadmin');
+		$is_explicit_403 = ($uri === 'admin/403' || strpos($uri, 'admin/e403') === 0 || (isset($user['role']) && (int)$user['role'] !== 1));
+
+		$this->data['is_404'] = !$is_explicit_403;
+		if ($this->data['is_404']) {
+			$this->output->set_status_header(404);
+			$this->data['title'] = 'Lỗi 404 - Không tìm thấy trang';
+		} else {
+			$this->output->set_status_header(403);
+			$this->data['title'] = 'Lỗi 403 - Không có quyền truy cập';
+		}
+		$this->data['view'] = 'index';
 		$this->load->view('backend/layout', $this->data);
 	}
 

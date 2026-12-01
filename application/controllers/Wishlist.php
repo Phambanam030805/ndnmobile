@@ -30,6 +30,7 @@ class Wishlist extends CI_Controller {
         if (!$this->session->userdata('sessionKhachHang')) {
             $this->session->set_flashdata('error', 'Vui lòng đăng nhập để xem danh sách yêu thích!');
             redirect('dang-nhap', 'refresh');
+            return;
         }
 
         $user_id = $this->session->userdata('id');
@@ -146,7 +147,8 @@ class Wishlist extends CI_Controller {
             echo json_encode(['in_wishlist' => false]);
             return;
         }
-        $user_id  = $this->session->userdata('id');
+        $user_id  = (int)$this->session->userdata('id');
+        $product_id = (int)$product_id;
         $exists   = $this->db->where('user_id', $user_id)->where('product_id', $product_id)->count_all_results('wishlists');
         $total    = $this->db->where('user_id', $user_id)->count_all_results('wishlists');
         echo json_encode(['in_wishlist' => ($exists > 0), 'total' => $total]);

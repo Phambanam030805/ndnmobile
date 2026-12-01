@@ -235,6 +235,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 shipPreview.innerHTML = '<span class="badge-fee"><i class="fa fa-money"></i> Phí ship: ' + val.toLocaleString('vi-VN') + '₫</span>';
             }
         });
+    }
     // 4. Auto fadeout Toast
     const toast = document.querySelector('.alert-toast-fixed');
     if (toast) {

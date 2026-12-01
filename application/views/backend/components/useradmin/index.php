@@ -13,7 +13,7 @@
 				echo $QuyenThem;
 			?>
 			<a class="btn btn-primary btn-sm" href="<?php echo base_url()?>admin/useradmin/recyclebin" role="button">
-				<span class="glyphicon glyphicon-trash"></span> Thùng rác (<?php $total=$this->Mnguoidung->user_trash_count(); echo $total; ?>)
+				<span class="glyphicon glyphicon-trash"></span> Thùng rác (<?php $total=$this->Mnguoidung->user_trash_count([1, 2]); echo $total; ?>)
 			</a>
 		</div>
 	</section>
