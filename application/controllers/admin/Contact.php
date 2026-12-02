@@ -44,7 +44,6 @@ class Contact extends Admin_Controller {
 	}
 	public function status($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mlienhe->contact_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại hoặc đã bị xóa!');
@@ -86,7 +85,6 @@ class Contact extends Admin_Controller {
 	 */
 	public function send_reply($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mlienhe->contact_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại hoặc đã bị xóa!');
@@ -180,8 +178,7 @@ class Contact extends Admin_Controller {
 	}
     public function delete($id)
 	{
-		$this->_check_super_admin();
-		$row = $this->Mlienhe->contact_detail($id);
+		$row = $this->Mlienhe->contact_detail($id, null);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại!');
 			redirect('admin/contact/recyclebin','refresh');
@@ -193,7 +190,6 @@ class Contact extends Admin_Controller {
 	}
 	public function trash($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mlienhe->contact_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại!');
@@ -220,8 +216,7 @@ class Contact extends Admin_Controller {
 	}
 	public function restore($id)
 	{
-		$this->_check_super_admin();
-		$row = $this->Mlienhe->contact_detail($id);
+		$row = $this->Mlienhe->contact_detail($id, null);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Thư liên hệ không tồn tại!');
 			redirect('admin/contact/recyclebin','refresh');

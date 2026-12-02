@@ -158,10 +158,10 @@ class Dangnhap extends CI_Controller {
                 }
             }
 
-            // 2. Kiểm tra tài khoản Quản trị viên / Nhân viên quản trị (Role = 1 hoặc 2)
+            // 2. Kiểm tra tài khoản Quản trị viên (Role = 1)
             if (empty($this->data['error'])) {
                 $adminUser = $this->db->where('username', $username)
-                                      ->where_in('role', [1, 2])
+                                      ->where('role', 1)
                                       ->where('trash', 1)
                                       ->get('users')
                                       ->row_array();

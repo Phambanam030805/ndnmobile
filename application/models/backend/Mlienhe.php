@@ -54,14 +54,16 @@ class Mlienhe extends CI_Model {
         $this->db->update($this->table, $mydata);
     }
 
-    // Chi tiết liên hệ (Không tự động đổi status, tránh lỗi logic khi kiểm tra trạng thái)
-    public function contact_detail($id)
+    // Chi tiết liên hệ (mặc định chỉ lấy thư chưa xóa vào thùng rác; truyền $trash = null để tìm cả trong thùng rác)
+    public function contact_detail($id, $trash = 1)
     {
-        $this->db->where('trash', 1);
-        $this->db->where('id', $id);
+        if ($trash !== null) {
+            $this->db->where('trash', (int)$trash);
+        }
+        $this->db->where('id', (int)$id);
         $this->db->where('type', 'contact');
         $query = $this->db->get($this->table);
-        return $query->row_array();   
+        return $query->row_array();
     }
 
     // Đánh dấu đã xem liên hệ

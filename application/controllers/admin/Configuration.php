@@ -22,7 +22,6 @@ class Configuration extends Admin_Controller {
 	
 	public function update($id=1)
 	{
-		$this->_check_super_admin();
 		$this->data['row']=$this->Mcauhinh->configuration_detail($id);
 		if(!$this->data['row']) {
 			$this->session->set_flashdata('error', 'Không tìm thấy cấu hình hệ thống!');

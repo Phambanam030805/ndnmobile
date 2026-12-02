@@ -85,16 +85,12 @@
                                             </td>
                                             <td class="text-center">
                                                 <div class="trash-action-btns">
-                                                    <?php if($user['role'] == 1): ?>
-                                                        <a class="btn btn-action-restore" href="<?php echo base_url('admin/producer/restore/'.$val['id']); ?>" role="button" title="Khôi phục lại đối tác này">
-                                                            <i class="fa fa-undo"></i> Khôi phục
-                                                        </a>
-                                                        <a class="btn btn-action-delete" href="<?php echo base_url('admin/producer/delete/'.$val['id']); ?>" role="button" title="Xóa vĩnh viễn" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn nhà cung cấp này? Thao tác không thể hoàn tác!')">
-                                                            <i class="fa fa-trash"></i> Xóa VV
-                                                        </a>
-                                                    <?php else: ?>
-                                                        <span class="badge-no-perm"><i class="fa fa-lock"></i> Khóa</span>
-                                                    <?php endif; ?>
+                                                    <a class="btn btn-action-restore" href="<?php echo base_url('admin/producer/restore/'.$val['id']); ?>" role="button" title="Khôi phục lại đối tác này">
+                                                        <i class="fa fa-undo"></i> Khôi phục
+                                                    </a>
+                                                    <a class="btn btn-action-delete" href="<?php echo base_url('admin/producer/delete/'.$val['id']); ?>" role="button" title="Xóa vĩnh viễn" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn nhà cung cấp này? Thao tác không thể hoàn tác!')">
+                                                        <i class="fa fa-trash"></i> Xóa VV
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

@@ -169,20 +169,10 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <?php if($user['role'] == 1): ?>
-                                                    <a href="<?php echo base_url('admin/customer/status/' . $row['id']); ?>" 
-                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Tạm khóa tài khoản khách hàng [' . htmlspecialchars(addslashes($fullname)) . ']? Khách sẽ không thể đăng nhập.' : 'Kích hoạt lại tài khoản khách hàng [' . htmlspecialchars(addslashes($fullname)) . ']?'; ?>');"
-                                                       class="status-toggle-link"
-                                                       title="Bấm để <?php echo ($row['status'] == 1) ? 'Khóa' : 'Kích hoạt'; ?> tài khoản này">
-                                                        <span class="status-badge <?php echo ($row['status'] == 1) ? 'status-active' : 'status-locked'; ?>">
-                                                            <?php if($row['status'] == 1): ?>
-                                                                <i class="fa fa-check-circle"></i> Hoạt động
-                                                            <?php else: ?>
-                                                                <i class="fa fa-lock"></i> Đang khóa
-                                                            <?php endif; ?>
-                                                        </span>
-                                                    </a>
-                                                <?php else: ?>
+                                                <a href="<?php echo base_url('admin/customer/status/' . $row['id']); ?>" 
+                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Tạm khóa tài khoản khách hàng [' . htmlspecialchars(addslashes($fullname)) . ']? Khách sẽ không thể đăng nhập.' : 'Kích hoạt lại tài khoản khách hàng [' . htmlspecialchars(addslashes($fullname)) . ']?'; ?>');"
+                                                   class="status-toggle-link"
+                                                   title="Bấm để <?php echo ($row['status'] == 1) ? 'Khóa' : 'Kích hoạt'; ?> tài khoản này">
                                                     <span class="status-badge <?php echo ($row['status'] == 1) ? 'status-active' : 'status-locked'; ?>">
                                                         <?php if($row['status'] == 1): ?>
                                                             <i class="fa fa-check-circle"></i> Hoạt động
@@ -190,7 +180,7 @@
                                                             <i class="fa fa-lock"></i> Đang khóa
                                                         <?php endif; ?>
                                                     </span>
-                                                <?php endif; ?>
+                                                </a>
                                             </td>
 
                                             <td class="text-center">
@@ -202,15 +192,13 @@
                                                         <i class="fa fa-eye"></i> Chi tiết
                                                     </a>
 
-                                                    <?php if($user['role'] == 1): ?>
-                                                        <!-- Xóa vào thùng rác -->
-                                                        <a href="<?php echo base_url('admin/customer/trash/' . $row['id']); ?>" 
-                                                           onclick="return confirm('Chuyển khách hàng [<?php echo htmlspecialchars(addslashes($fullname)); ?>] vào thùng rác?');" 
-                                                           class="btn-action-pill btn-action-trash" 
-                                                           title="Xóa vào thùng rác">
-                                                            <i class="fa fa-trash"></i> Xóa
-                                                        </a>
-                                                    <?php endif; ?>
+                                                    <!-- Xóa vào thùng rác -->
+                                                    <a href="<?php echo base_url('admin/customer/trash/' . $row['id']); ?>" 
+                                                       onclick="return confirm('Chuyển khách hàng [<?php echo htmlspecialchars(addslashes($fullname)); ?>] vào thùng rác?');" 
+                                                       class="btn-action-pill btn-action-trash" 
+                                                       title="Xóa vào thùng rác">
+                                                        <i class="fa fa-trash"></i> Xóa
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

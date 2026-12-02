@@ -2,13 +2,9 @@
 	<section class="content-header">
 		<h1><i class="glyphicon glyphicon-picture"></i> Quản lý sliders</h1>
 		<div class="breadcrumb">
-			<?php
-			if($user['role']==1){
-				echo '<a class="btn btn-primary btn-sm" href="'.base_url().'admin/sliders/insert" role="button">
+			<a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/sliders/insert'); ?>" role="button">
 				<span class="glyphicon glyphicon-plus"></span> Thêm mới
-				</a>';
-			}
-			?>
+			</a>
 			<a class="btn btn-primary btn-sm" href="<?php echo base_url()?>admin/sliders/recyclebin" role="button">
 				<span class="glyphicon glyphicon-trash"></span> Thùng rác
                 (<?php echo (isset($this->Mtrinhchieu)) ? $this->Mtrinhchieu->content_trash_count('slider') : 0; ?>)
@@ -62,40 +58,26 @@
 													</td>
 													<td><?php echo html_escape((string)$row['link']); ?></td>
 													<td class="text-center">
-														<?php if($user['role'] == 1): ?>
-															<a href="<?php echo base_url() ?>admin/sliders/status/<?php echo $row['id'] ?>"
-															   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN banner [' . htmlspecialchars(addslashes($row['title'])) . ']?\nBanner sẽ không hiển thị trên trang chủ.' : 'Bạn có chắc chắn muốn HIỂN THỊ banner [' . htmlspecialchars(addslashes($row['title'])) . ']?'; ?>');"
-															   title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm ẩn' : 'Hiển thị'; ?> banner">
-																<?php if($row['status']==1):?>
-																	<span class="glyphicon glyphicon-ok-circle mauxanh18"></span>
-																<?php else: ?>
-																	<span class="glyphicon glyphicon-remove-circle maudo"></span>
-																<?php endif; ?>
-															</a>
-														<?php else: ?>
+														<a href="<?php echo base_url() ?>admin/sliders/status/<?php echo $row['id'] ?>"
+														   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN banner [' . htmlspecialchars(addslashes($row['title'])) . ']?\nBanner sẽ không hiển thị trên trang chủ.' : 'Bạn có chắc chắn muốn HIỂN THỊ banner [' . htmlspecialchars(addslashes($row['title'])) . ']?'; ?>');"
+														   title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm ẩn' : 'Hiển thị'; ?> banner">
 															<?php if($row['status']==1):?>
 																<span class="glyphicon glyphicon-ok-circle mauxanh18"></span>
 															<?php else: ?>
 																<span class="glyphicon glyphicon-remove-circle maudo"></span>
 															<?php endif; ?>
-														<?php endif; ?>
+														</a>
 													</td>
-													<?php
-													if($user['role']==1){
-														echo '<td class="text-center">
-															<a class="btn btn-modern-edit btn-xs" href="'.base_url().'admin/sliders/update/'.$row['id'].'" role="button">
-																<span class="glyphicon glyphicon-edit"></span> Sửa
-															</a>
-														</td>
-														<td class="text-center">
-															<a class="btn btn-modern-delete btn-xs" href="'.base_url().'admin/sliders/trash/'.$row['id'].'" onclick="return confirm(\'Xác nhận xóa slider này ?\')" role="button">
-																<span class="glyphicon glyphicon-trash"></span> Xóa
-															</a>
-														</td>';
-													} else {
-														echo '<td class="text-center" colspan="2"><span class="text-muted"><i class="fa fa-lock"></i> Khóa</span></td>';
-													}
-													?>
+													<td class="text-center">
+														<a class="btn btn-modern-edit btn-xs" href="<?php echo base_url('admin/sliders/update/'.$row['id']); ?>" role="button">
+															<span class="glyphicon glyphicon-edit"></span> Sửa
+														</a>
+													</td>
+													<td class="text-center">
+														<a class="btn btn-modern-delete btn-xs" href="<?php echo base_url('admin/sliders/trash/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa slider này ?')" role="button">
+															<span class="glyphicon glyphicon-trash"></span> Xóa
+														</a>
+													</td>
 												</tr>
 											<?php endforeach; ?>
 										</tbody>

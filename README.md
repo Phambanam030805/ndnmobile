@@ -1,6 +1,6 @@
 # NDN Mobile — Website Thương mại Điện tử Bán Điện thoại Di động
 
-Hệ thống bán lẻ điện thoại di động trực tuyến xây dựng theo kiến trúc **MVC** trên nền tảng **PHP CodeIgniter 3**, cơ sở dữ liệu quan hệ **MySQL / MariaDB** gồm **13 bảng**, tích hợp giỏ hàng AJAX, thanh toán **COD / VietQR** (kèm chuẩn bị thư viện **VNPay API v2.1.0**), **AI Chatbot** tư vấn theo dữ liệu kho, **Gmail SMTP OTP**, phân quyền **RBAC 3 vai trò** và bảng điều khiển kinh doanh (In A4 / Xuất Excel).
+Hệ thống bán lẻ điện thoại di động trực tuyến xây dựng theo kiến trúc **MVC** trên nền tảng **PHP CodeIgniter 3**, cơ sở dữ liệu quan hệ **MySQL / MariaDB** gồm **13 bảng**, tích hợp giỏ hàng AJAX, thanh toán **COD / VietQR** (kèm chuẩn bị thư viện **VNPay API v2.1.0**), **AI Chatbot** tư vấn theo dữ liệu kho, **Gmail SMTP OTP**, phân quyền **2 vai trò (`Admin` / `Khách hàng`)** và bảng điều khiển kinh doanh (In A4 / Xuất Excel).
 
 ---
 
@@ -9,7 +9,7 @@ Hệ thống bán lẻ điện thoại di động trực tuyến xây dựng the
 - [2. Chức năng chi tiết](#2-chức-năng-chi-tiết)
   - [2.1. Phân hệ Khách hàng (Frontend)](#21-phân-hệ-khách-hàng-frontend)
   - [2.2. Phân hệ Quản trị (Backend Admin)](#22-phân-hệ-quản-trị-backend-admin)
-- [3. Phân quyền người dùng (RBAC) & Vòng đời đơn hàng](#3-phân-quyền-người-dùng-rbac--vòng-đời-đơn-hàng)
+- [3. Phân quyền người dùng & Vòng đời đơn hàng](#3-phân-quyền-người-dùng--vòng-đời-đơn-hàng)
 - [4. Cơ sở dữ liệu (`db_shop.sql` — 13 bảng)](#4-cơ-sở-dữ-liệu-db_shopsql--13-bảng)
 - [5. Cấu trúc thư mục mã nguồn](#5-cấu-trúc-thư-mục-mã-nguồn)
 - [6. Định tuyến URL chính (`routes.php`)](#6-định-tuyến-url-chính-routesphp)
@@ -78,7 +78,7 @@ Hệ thống bán lẻ điện thoại di động trực tuyến xây dựng the
 - **Quản lý Khuyến mãi, Khách hàng, Nhân sự, Đánh giá & Liên hệ**:
   - `Coupon`: tạo/sửa/bật-tắt/xóa mã giảm giá (`code` 5–10 ký tự duy nhất, `payment_limit >= 0`).
   - `Customer`: xem chi tiết tổng chi tiêu/số đơn, khóa/mở khóa tài khoản, chặn xóa khách đã có đơn hàng.
-  - `Useradmin`: quản lý tài khoản quản trị (`role IN (1, 2)`), bộ đếm thùng rác đồng bộ cả 2 vai trò, nhân viên `role = 2` chỉ được tự sửa hồ sơ cá nhân.
+  - `Useradmin`: quản lý tài khoản quản trị viên (`role = 1`), cập nhật hồ sơ cá nhân và mật khẩu Bcrypt.
   - `Reviews`: kiểm duyệt đánh giá sản phẩm từ bảng `posts` (`type = 'review'`).
   - `Contact`: xem chi tiết thư liên hệ (`Chưa xem` / `Đã xem`), gửi email phản hồi trực tiếp qua Gmail SMTP.
   - `Configuration` & `Sliders` & `Content`: cấu hình tiêu đề SEO, mô tả, hotline, phí ship mặc định, thông số SMTP, quản lý slider banner và tin tức công nghệ.
@@ -86,17 +86,16 @@ Hệ thống bán lẻ điện thoại di động trực tuyến xây dựng the
 
 ---
 
-## 3. Phân quyền người dùng (RBAC) & Vòng đời đơn hàng
+## 3. Phân quyền người dùng & Vòng đời đơn hàng
 
-### Phân quyền 3 vai trò (`users.role`)
+### Phân quyền 2 vai trò (`users.role`)
 
 | `role` | Vai trò | Phạm vi quyền hạn |
 |---|---|---|
-| `1` | **Super Admin** | Toàn quyền trên toàn bộ phân hệ quản trị Backend (Dashboard, duyệt/hủy đơn, sản phẩm, nhập kho, danh mục, coupon, nhân sự, cấu hình, xóa vĩnh viễn). |
-| `2` | **Nhân viên (`Staff`)** | Đăng nhập được vào `/admin`; xem Dashboard, danh sách/chi tiết đơn hàng, sản phẩm, danh mục, đánh giá và tự cập nhật hồ sơ cá nhân (`/admin/useradmin/update/{id}`). Truy cập các thao tác thay đổi dữ liệu hoặc trang quản trị cấm sẽ bị `_check_super_admin()` chuyển hướng sang trang **HTTP 403** (`/admin/E403/index`). |
+| `1` | **Quản trị viên (`Admin`)** | Toàn quyền trên toàn bộ phân hệ quản trị Backend (Dashboard, duyệt/hủy đơn, sản phẩm, nhập kho, danh mục, coupon, khách hàng, đánh giá, liên hệ, cấu hình, thùng rác). |
 | `3` | **Khách hàng (`Customer`)** | Mua sắm Frontend, giỏ hàng, thanh toán, quản lý hồ sơ cá nhân, yêu thích, tự hủy đơn chờ duyệt (`status = 0`). |
 
-> Tài khoản quản trị và khách hàng phải đồng thời thỏa `status = 1` và `trash = 1`. Kiểm tra quyền quản trị được đối soát theo thời gian thực với CSDL trong `Admin_Controller::__construct()` ([MY_Controller.php](application/core/MY_Controller.php)).
+> Tài khoản quản trị (`role = 1`) và khách hàng (`role = 3`) phải đồng thời thỏa `status = 1` và `trash = 1`. Kiểm tra đăng nhập Admin được đối soát theo thời gian thực với CSDL trong `Admin_Controller::__construct()` ([MY_Controller.php](application/core/MY_Controller.php)).
 
 ### Vòng đời đơn hàng 5 trạng thái (`orders.status = 0..4`)
 
@@ -114,7 +113,7 @@ Hệ thống bán lẻ điện thoại di động trực tuyến xây dựng the
 
 | STT | Tên bảng | Số cột | Mô tả vai trò |
 |---|---|---|---|
-| 1 | `users` | `13` | Tài khoản Quản trị viên (`role=1`), Nhân viên (`role=2`) và Khách hàng (`role=3`). |
+| 1 | `users` | `13` | Tài khoản Quản trị viên (`role=1`) và Khách hàng (`role=3`). |
 | 2 | `categories` | `14` | Danh mục sản phẩm đa cấp (`parentid`, `orders`, `status`, `trash`). |
 | 3 | `suppliers` | `8` | Thông tin nhà cung cấp / hãng phân phối chính hãng. |
 | 4 | `products` | `24` | Thông tin sản phẩm điện thoại, giá bán, biến thể `color`/`capacity`, `number`, `number_buy`. |
@@ -157,7 +156,7 @@ ndnmobile/
 │   │   ├── Tintuc.php              # Tin tức công nghệ & đồng bộ RSS
 │   │   ├── Trangchu.php            # Trang chủ
 │   │   └── Wishlist.php            # Danh sách sản phẩm yêu thích
-│   ├── core/MY_Controller.php      # Lớp cơ sở MY_Controller & Admin_Controller (RBAC)
+│   ├── core/MY_Controller.php      # Lớp cơ sở MY_Controller & Admin_Controller (xác thực Admin)
 │   ├── helpers/                    # common_helper.php, admin_helper.php
 │   ├── language/english/           # Thông báo chuẩn hóa tiếng Việt cho Form Validation
 │   ├── libraries/                  # alias.php, phantrang.php, Tech_news_crawler.php, Vnpay.php
@@ -233,5 +232,5 @@ ndnmobile/
 
 - **Kiểm tra cú pháp PHP (`php -l`)**: `178/178` tệp PHP trong `index.php` và `application/` không phát sinh lỗi cú pháp.
 - **Kiểm tra JavaScript trong View (`node --check`)**: toàn bộ script inline trên trang cấu hình `/admin/configuration/update` và các màn hình chính hoạt động ổn định, không còn lỗi cú pháp.
-- **Kiểm thử luồng nghiệp vụ & phân quyền**: kiểm tra đầy đủ route công khai, khách hàng đăng nhập, Staff (`role = 2` trả `HTTP 200` với trang được phép và `HTTP 403` với trang cấm), Super Admin (`role = 1`), đặt đơn COD/VietQR, áp/hủy coupon, đánh giá `posts.type = 'review'`, liên hệ `posts.type = 'contact'` và chu trình trạng thái đơn hàng `0 → 1 → 2 → 4` / `0 → 3`.
+- **Kiểm thử luồng nghiệp vụ & phân quyền**: kiểm tra đầy đủ route công khai, khách hàng đăng nhập (`role = 3`), quản trị viên (`role = 1`), đặt đơn COD/VietQR, áp/hủy coupon, đánh giá `posts.type = 'review'`, liên hệ `posts.type = 'contact'` và chu trình trạng thái đơn hàng `0 → 1 → 2 → 4` / `0 → 3`.
 

@@ -86,16 +86,12 @@
                                             </td>
                                             <td class="text-center">
                                                 <div class="trash-action-btns">
-                                                    <?php if($user['role'] == 1): ?>
-                                                        <a class="btn btn-action-restore" href="<?php echo base_url('admin/contact/restore/'.$row['id']); ?>" role="button" title="Khôi phục lại thư này về hộp thư đến">
-                                                            <i class="fa fa-undo"></i> Khôi phục
-                                                        </a>
-                                                        <a class="btn btn-action-delete" href="<?php echo base_url('admin/contact/delete/'.$row['id']); ?>" role="button" title="Xóa vĩnh viễn" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn thư liên hệ #<?php echo $row['id']; ?>? Thao tác không thể hoàn tác!')">
-                                                            <i class="fa fa-trash"></i> Xóa VV
-                                                        </a>
-                                                    <?php else: ?>
-                                                        <span class="text-muted" style="font-size: 11px;"><i class="fa fa-lock"></i> Khóa</span>
-                                                    <?php endif; ?>
+                                                    <a class="btn btn-action-restore" href="<?php echo base_url('admin/contact/restore/'.$row['id']); ?>" role="button" title="Khôi phục lại thư này về hộp thư đến">
+                                                        <i class="fa fa-undo"></i> Khôi phục
+                                                    </a>
+                                                    <a class="btn btn-action-delete" href="<?php echo base_url('admin/contact/delete/'.$row['id']); ?>" role="button" title="Xóa vĩnh viễn" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn thư liên hệ #<?php echo $row['id']; ?>? Thao tác không thể hoàn tác!')">
+                                                        <i class="fa fa-trash"></i> Xóa VV
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

@@ -134,8 +134,7 @@ class Mnguoidung extends CI_Model {
     public function groupadmin_list()
     {
         return array(
-            array('id' => 1, 'name' => 'Quản trị viên (Admin)'),
-            array('id' => 2, 'name' => 'Nhân viên')
+            array('id' => 1, 'name' => 'Quản trị viên (Admin)')
         );
     }
 }

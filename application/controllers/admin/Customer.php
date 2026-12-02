@@ -66,7 +66,6 @@ class Customer extends Admin_Controller {
         // Xử lý cập nhật trạng thái tài khoản (Hoạt động / Tạm khóa)
         if($this->input->post())
         {
-            $this->_check_super_admin();
             $status = (int)$this->input->post('status', TRUE);
             $mydata = array('status' => $status);
             $this->Mnguoidung->user_update($mydata, $id);
@@ -157,7 +156,6 @@ class Customer extends Admin_Controller {
      */
     public function status($id)
     {
-        $this->_check_super_admin();
         $row = $this->Mnguoidung->user_detail($id);
         if(!$row || (int)$row['role'] !== 3)
         {
@@ -193,7 +191,6 @@ class Customer extends Admin_Controller {
 
     public function trash($id)
     {
-        $this->_check_super_admin();
         $row = $this->Mnguoidung->user_detail($id);
         if(!$row || (int)$row['role'] !== 3)
         {
@@ -221,7 +218,6 @@ class Customer extends Admin_Controller {
 
     public function restore($id)
     {
-        $this->_check_super_admin();
         $row = $this->Mnguoidung->user_detail($id);
         if(!$row || (int)$row['role'] !== 3)
         {
@@ -236,7 +232,6 @@ class Customer extends Admin_Controller {
 
     public function delete($id)
     {
-        $this->_check_super_admin();
         $row = $this->Mnguoidung->user_detail($id);
         if(!$row || (int)$row['role'] !== 3)
         {

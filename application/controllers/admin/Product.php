@@ -57,7 +57,6 @@ class Product extends Admin_Controller {
 	}
 
 	public function insert(){
-		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
 		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
@@ -177,7 +176,6 @@ class Product extends Admin_Controller {
         }
 
         public function update($id){
-         $this->_check_super_admin();
          $row_old = $this->Msanpham->product_detail($id);
          if(!$row_old){
              $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');
@@ -288,7 +286,6 @@ class Product extends Admin_Controller {
           }
 
           public function status($id){
-           $this->_check_super_admin();
            $row=$this->Msanpham->product_detail($id);
            if(!$row) {
                $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');
@@ -318,7 +315,6 @@ class Product extends Admin_Controller {
          }
 
          public function trash($id){
-            $this->_check_super_admin();
             $row = $this->Msanpham->product_detail($id);
             if(!$row) {
                 $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');
@@ -342,7 +338,6 @@ class Product extends Admin_Controller {
         }
 
         public function restore($id){
-         $this->_check_super_admin();
          $row = $this->Msanpham->product_detail($id);
          if(!$row) {
              $this->session->set_flashdata('error', 'Sản phẩm không tồn tại!');
@@ -355,7 +350,6 @@ class Product extends Admin_Controller {
        }
 
        public function delete($id){
-         $this->_check_super_admin();
          $this->load->helper('file');
          $row = $this->Msanpham->product_detail($id);
          if(!$row) {
@@ -388,7 +382,6 @@ class Product extends Admin_Controller {
        }
 
        public function import($id){
-         $this->_check_super_admin();
          $row=$this->Msanpham->product_detail($id);
          if(!$row) {
              $this->session->set_flashdata('error', 'Sản phẩm không tồn tại hoặc đã bị xóa!');

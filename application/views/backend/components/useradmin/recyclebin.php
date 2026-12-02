@@ -54,22 +54,16 @@
 											</td>
 											<td><?php echo html_escape((string)$row["email"]); ?></td>
 											<td><?php echo html_escape((string)$row["phone"]); ?></td>
-											<?php if($user['role']==1): ?>
-												<td class="text-center">
-													<a class="btn btn-success btn-xs" href="<?php echo base_url('admin/useradmin/restore/'.$row['id']); ?>" role="button">
-														<span class="glyphicon glyphicon-edit"></span> Khôi phục
-													</a>
-												</td>
-												<td class="text-center">
-													<a class="btn btn-danger btn-xs" href="<?php echo base_url('admin/useradmin/delete/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa vĩnh viễn tài khoản này?');" role="button">
-														<span class="glyphicon glyphicon-trash"></span> Xóa VV
-													</a>
-												</td>
-											<?php else: ?>
-												<td class="text-center" colspan="2">
-													<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
-												</td>
-											<?php endif; ?>
+											<td class="text-center">
+												<a class="btn btn-success btn-xs" href="<?php echo base_url('admin/useradmin/restore/'.$row['id']); ?>" role="button">
+													<span class="glyphicon glyphicon-edit"></span> Khôi phục
+												</a>
+											</td>
+											<td class="text-center">
+												<a class="btn btn-danger btn-xs" href="<?php echo base_url('admin/useradmin/delete/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa vĩnh viễn tài khoản này?');" role="button">
+													<span class="glyphicon glyphicon-trash"></span> Xóa VV
+												</a>
+											</td>
 										</tr>
 									<?php endforeach; ?>
 									</tbody>

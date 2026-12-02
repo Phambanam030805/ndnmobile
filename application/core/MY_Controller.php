@@ -34,12 +34,12 @@ class Admin_Controller extends CI_Controller {
             exit;
         }
 
-        // 2. Đối soát lại tài khoản quản trị với DB theo thời gian thực
+        // 2. Đối soát lại tài khoản quản trị với DB theo thời gian thực (Chỉ cho phép Admin role = 1)
         $adminUser = $this->db->select('id, fullname, username, email, phone, address, gender, role, img, status, trash')
                               ->where('id', (int)$sessionAdmin['id'])
                               ->where('trash', 1)
                               ->where('status', 1)
-                              ->where_in('role', [1, 2])
+                              ->where('role', 1)
                               ->get('users')
                               ->row_array();
         if (empty($adminUser)) {
@@ -51,22 +51,5 @@ class Admin_Controller extends CI_Controller {
 
         // 3. Nạp các Model chuyên dùng cho Admin
         $this->load->model('backend/Mdonhang');
-    }
-
-    /**
-     * Kiểm tra tài khoản đang đăng nhập có phải SuperAdmin (role = 1) hay không
-     */
-    protected function _is_super_admin() {
-        return isset($this->data['user']['role']) && (int)$this->data['user']['role'] === 1;
-    }
-
-    /**
-     * Hàm kiểm tra quyền hạn (Chỉ SuperAdmin mới được vào)
-     */
-    protected function _check_super_admin() {
-        if (!$this->_is_super_admin()) {
-            redirect('admin/E403/index', 'location', 302);
-            exit;
-        }
     }
 }

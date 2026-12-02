@@ -36,7 +36,6 @@ class Content extends Admin_Controller {
 
 	public function sync_news()
 	{
-		$this->_check_super_admin();
 		$this->load->library('tech_news_crawler');
 		$added = $this->tech_news_crawler->crawl_latest_news(6);
 		$this->tech_news_crawler->touch_crawl_marker();
@@ -50,7 +49,6 @@ class Content extends Admin_Controller {
 
 	public function insert()
 	{
-		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
 		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
@@ -111,7 +109,6 @@ class Content extends Admin_Controller {
 
 	public function update($id)
 	{
-		$this->_check_super_admin();
 		$row_old = $this->Mnoidung->content_detail($id);
 		if (!$row_old || $row_old['type'] !== 'news') {
 			$this->session->set_flashdata('error', 'Bài viết không tồn tại hoặc đã bị xóa!');
@@ -176,7 +173,6 @@ class Content extends Admin_Controller {
 
 	public function status($id)
 	{
-		$this->_check_super_admin();
 		$row=$this->Mnoidung->content_detail($id);
 		if(!$row || $row['type'] !== 'news') {
 			$this->session->set_flashdata('error', 'Bài viết không tồn tại hoặc đã bị xóa!');
@@ -193,7 +189,6 @@ class Content extends Admin_Controller {
 
 	public function trash($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mnoidung->content_detail($id);
 		if(!$row || $row['type'] !== 'news') {
 			$this->session->set_flashdata('error', 'Bài viết không tồn tại!');
@@ -222,7 +217,6 @@ class Content extends Admin_Controller {
 
 	public function restore($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mnoidung->content_detail($id);
 		if(!$row || $row['type'] !== 'news') {
 			$this->session->set_flashdata('error', 'Bài viết không tồn tại!');
@@ -235,7 +229,6 @@ class Content extends Admin_Controller {
 	}
 	public function delete($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mnoidung->content_detail($id);
 		if(!$row || $row['type'] !== 'news') {
 			$this->session->set_flashdata('error', 'Bài viết không tồn tại!');

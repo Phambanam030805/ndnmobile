@@ -47,7 +47,6 @@ class Coupon extends Admin_Controller {
 
 	public function insert()
 	{
-		$this->_check_super_admin();
 		$today = date('Y-m-d H:i:s');
 		$this->load->library('form_validation');
 		$this->load->library('session');
@@ -86,7 +85,6 @@ class Coupon extends Admin_Controller {
 
 	public function update($id)
 	{
-		$this->_check_super_admin();
 		$this->data['row']=$this->Mgiamgia->coupon_detail($id);
 		if(!$this->data['row']) {
 			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại hoặc đã bị xóa!');
@@ -133,7 +131,6 @@ class Coupon extends Admin_Controller {
 
 	public function status($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mgiamgia->coupon_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại hoặc đã bị xóa!');
@@ -152,7 +149,6 @@ class Coupon extends Admin_Controller {
 
 	public function trash($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mgiamgia->coupon_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại hoặc đã bị xóa!');
@@ -181,7 +177,6 @@ class Coupon extends Admin_Controller {
 
 	public function restore($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->db->where('id', (int)$id)->get('coupons')->row_array();
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại!');
@@ -194,7 +189,6 @@ class Coupon extends Admin_Controller {
 	}
 	public function delete($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->db->where('id', (int)$id)->get('coupons')->row_array();
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Mã giảm giá không tồn tại!');

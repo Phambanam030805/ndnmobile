@@ -93,16 +93,12 @@
                                             </td>
                                             <td class="text-center">
                                                 <div class="trash-action-btns">
-                                                    <?php if($user['role'] == 1): ?>
-                                                        <a class="btn btn-action-restore" href="<?php echo base_url('admin/coupon/restore/'.$row['id']); ?>" role="button" title="Khôi phục lại mã giảm giá này">
-                                                            <i class="fa fa-undo"></i> Khôi phục
-                                                        </a>
-                                                        <a class="btn btn-action-delete" href="<?php echo base_url('admin/coupon/delete/'.$row['id']); ?>" role="button" title="Xóa vĩnh viễn khỏi CSDL" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn mã giảm giá: <?php echo htmlspecialchars($row['code']); ?>? Thao tác này không thể hoàn tác!')">
-                                                            <i class="fa fa-trash"></i> Xóa VV
-                                                        </a>
-                                                    <?php else: ?>
-                                                        <span class="text-muted" style="font-size: 11px;"><i class="fa fa-lock"></i> Khóa</span>
-                                                    <?php endif; ?>
+                                                    <a class="btn btn-action-restore" href="<?php echo base_url('admin/coupon/restore/'.$row['id']); ?>" role="button" title="Khôi phục lại mã giảm giá này">
+                                                        <i class="fa fa-undo"></i> Khôi phục
+                                                    </a>
+                                                    <a class="btn btn-action-delete" href="<?php echo base_url('admin/coupon/delete/'.$row['id']); ?>" role="button" title="Xóa vĩnh viễn khỏi CSDL" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn mã giảm giá: <?php echo htmlspecialchars($row['code']); ?>? Thao tác này không thể hoàn tác!')">
+                                                        <i class="fa fa-trash"></i> Xóa VV
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

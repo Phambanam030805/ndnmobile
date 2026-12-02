@@ -51,7 +51,7 @@ if ($cur_seg2 === 'product') {
 $auth_user = $this->session->userdata('sessionadmin');
 $user_name = !empty($auth_user['fullname']) ? $auth_user['fullname'] : 'Admin';
 $user_avatar = !empty($auth_user['img']) ? base_url('public/images/admin/' . $auth_user['img']) : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
-$user_role = (isset($auth_user['role']) && (int)$auth_user['role'] === 1) ? 'Super Admin' : 'Quản trị viên';
+$user_role = 'Quản trị viên';
 $user_id = !empty($auth_user['id']) ? $auth_user['id'] : 1;
 ?>
 
@@ -213,7 +213,6 @@ $user_id = !empty($auth_user['id']) ? $auth_user['id'] : 1;
                 </li>
 
                 <!-- CẤU HÌNH HỆ THỐNG -->
-                <?php if(isset($user['role']) && (int)$user['role'] === 1): ?>
                 <li class="menu-item-node <?php echo ($active_menu === 'configuration') ? 'active' : ''; ?>" data-nav-name="cau hinh he thong setting config">
                     <a href="<?php echo base_url('admin/configuration/update'); ?>" class="nav-pill" data-toggle="tooltip" data-placement="right" title="Cấu hình Website & Cửa hàng">
                         <span class="nav-icon-wrap icon-slate">
@@ -222,7 +221,6 @@ $user_id = !empty($auth_user['id']) ? $auth_user['id'] : 1;
                         <span class="nav-label">Cấu hình hệ thống</span>
                     </a>
                 </li>
-                <?php endif; ?>
 
                 <!-- THOÁT / LOGOUT -->
                 <li class="menu-item-node" data-nav-name="thoat dang xuat logout">

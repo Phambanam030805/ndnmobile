@@ -5,11 +5,9 @@
             <small style="font-weight: 400; color: #7f8c8d; font-size: 13px;">Chương trình ưu đãi voucher & coupon khuyến mãi</small>
         </h1>
         <div class="breadcrumb" style="top: 12px; background: transparent; padding: 0;">
-            <?php if($user['role'] == 1): ?>
-                <a class="btn btn-modern-add" href="<?php echo base_url('admin/coupon/insert'); ?>" role="button">
-                    <i class="fa fa-plus-circle"></i> Thêm mã giảm giá
-                </a>
-            <?php endif; ?>
+            <a class="btn btn-modern-add" href="<?php echo base_url('admin/coupon/insert'); ?>" role="button">
+                <i class="fa fa-plus-circle"></i> Thêm mã giảm giá
+            </a>
             <a class="btn btn-modern-trash" href="<?php echo base_url('admin/coupon/recyclebin'); ?>" role="button">
                 <i class="fa fa-trash-o"></i> Thùng rác (<b><?php echo (int)$this->Mgiamgia->coupon_trash_count(); ?></b>)
             </a>
@@ -172,46 +170,32 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <?php if($user['role'] == 1): ?>
-                                                    <a href="<?php echo base_url('admin/coupon/status/' . $row['id']); ?>" 
-                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM KHÓA mã giảm giá [' . htmlspecialchars(addslashes($row['code'])) . ']?\nKhách hàng sẽ không thể nhập mã này khi thanh toán.' : 'Bạn có chắc chắn muốn KÍCH HOẠT mã giảm giá [' . htmlspecialchars(addslashes($row['code'])) . ']?'; ?>');"
-                                                       class="status-toggle-badge <?php echo ($row['status'] == 1 && !$is_expired) ? 'is-active' : 'is-hidden'; ?>"
-                                                       title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm khóa' : 'Kích hoạt'; ?> mã giảm giá">
-                                                        <?php if($row['status'] == 1 && !$is_expired): ?>
-                                                            <i class="fa fa-check-circle"></i> Hoạt động
-                                                        <?php else: ?>
-                                                            <i class="fa fa-pause-circle"></i> Tạm khóa
-                                                        <?php endif; ?>
-                                                    </a>
-                                                <?php else: ?>
-                                                    <span class="status-toggle-badge <?php echo ($row['status'] == 1 && !$is_expired) ? 'is-active' : 'is-hidden'; ?>">
-                                                        <?php if($row['status'] == 1 && !$is_expired): ?>
-                                                            <i class="fa fa-check-circle"></i> Hoạt động
-                                                        <?php else: ?>
-                                                            <i class="fa fa-pause-circle"></i> Tạm khóa
-                                                        <?php endif; ?>
-                                                    </span>
-                                                <?php endif; ?>
+                                                <a href="<?php echo base_url('admin/coupon/status/' . $row['id']); ?>" 
+                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM KHÓA mã giảm giá [' . htmlspecialchars(addslashes($row['code'])) . ']?\nKhách hàng sẽ không thể nhập mã này khi thanh toán.' : 'Bạn có chắc chắn muốn KÍCH HOẠT mã giảm giá [' . htmlspecialchars(addslashes($row['code'])) . ']?'; ?>');"
+                                                   class="status-toggle-badge <?php echo ($row['status'] == 1 && !$is_expired) ? 'is-active' : 'is-hidden'; ?>"
+                                                   title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm khóa' : 'Kích hoạt'; ?> mã giảm giá">
+                                                    <?php if($row['status'] == 1 && !$is_expired): ?>
+                                                        <i class="fa fa-check-circle"></i> Hoạt động
+                                                    <?php else: ?>
+                                                        <i class="fa fa-pause-circle"></i> Tạm khóa
+                                                    <?php endif; ?>
+                                                </a>
                                             </td>
 
                                             <td class="text-center">
                                                 <div class="action-btn-group">
-                                                    <?php if($user['role'] == 1): ?>
-                                                        <a href="<?php echo base_url('admin/coupon/update/' . $row['id']); ?>" 
-                                                           class="btn-action-pill btn-action-edit" 
-                                                           title="Chỉnh sửa mã">
-                                                            <i class="fa fa-pencil"></i> Sửa
-                                                        </a>
+                                                    <a href="<?php echo base_url('admin/coupon/update/' . $row['id']); ?>" 
+                                                       class="btn-action-pill btn-action-edit" 
+                                                       title="Chỉnh sửa mã">
+                                                        <i class="fa fa-pencil"></i> Sửa
+                                                    </a>
 
-                                                        <a href="<?php echo base_url('admin/coupon/trash/' . $row['id']); ?>" 
-                                                           onclick="return confirm('Chuyển mã giảm giá [<?php echo htmlspecialchars(addslashes($row['code'])); ?>] vào thùng rác?');" 
-                                                           class="btn-action-pill btn-action-trash" 
-                                                           title="Xóa vào thùng rác">
-                                                            <i class="fa fa-trash"></i> Xóa
-                                                        </a>
-                                                    <?php else: ?>
-                                                        <span class="text-muted"><i class="fa fa-lock"></i> Khóa</span>
-                                                    <?php endif; ?>
+                                                    <a href="<?php echo base_url('admin/coupon/trash/' . $row['id']); ?>" 
+                                                       onclick="return confirm('Chuyển mã giảm giá [<?php echo htmlspecialchars(addslashes($row['code'])); ?>] vào thùng rác?');" 
+                                                       class="btn-action-pill btn-action-trash" 
+                                                       title="Xóa vào thùng rác">
+                                                        <i class="fa fa-trash"></i> Xóa
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

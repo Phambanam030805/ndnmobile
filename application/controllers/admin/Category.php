@@ -63,7 +63,6 @@ class Category extends Admin_Controller {
      */
     public function insert(): void
     {
-        $this->_check_super_admin();
 
         $d = getdate();
         $this->load->library('alias');
@@ -125,7 +124,6 @@ class Category extends Admin_Controller {
      */
     public function update(int $id): void
     {
-        $this->_check_super_admin();
 
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {
@@ -199,7 +197,6 @@ class Category extends Admin_Controller {
      */
     public function status(int $id): void
     {
-        $this->_check_super_admin();
 
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {
@@ -229,7 +226,6 @@ class Category extends Admin_Controller {
      */
     public function trash(int $id): void
     {
-        $this->_check_super_admin();
 
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {
@@ -246,7 +242,7 @@ class Category extends Admin_Controller {
         }
 
         $count_product = $this->Msanpham->product_count_parentid($row['id']);
-        $count_category = $this->Mdanhmuc->category_count_parentid($row['id']);
+        $count_category = $this->Mdanhmuc->category_count_parentid($row['id'], false);
 
         if ($count_product > 0) {
             $this->session->set_flashdata('error', 'Danh mục này còn sản phẩm bên trong! Hãy xóa sản phẩm trước!');
@@ -292,7 +288,6 @@ class Category extends Admin_Controller {
      */
     public function restore(int $id): void
     {
-        $this->_check_super_admin();
         $row = $this->db->where('id', $id)->get('categories')->row_array();
         if (!$row) {
             $this->session->set_flashdata('error', 'Loại sản phẩm không tồn tại!');
@@ -311,7 +306,6 @@ class Category extends Admin_Controller {
      */
     public function delete(int $id): void
     {
-        $this->_check_super_admin();
 
         // Bảo vệ danh mục gốc hệ thống "Điện thoại" (ID: 3)
         if ($id == 3) {

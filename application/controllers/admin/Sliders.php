@@ -36,7 +36,6 @@ class Sliders extends Admin_Controller {
 
 	public function insert()
 	{
-		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
 		$admin_id = (int)($this->data['user']['id'] ?? $this->session->userdata('id'));
@@ -94,7 +93,6 @@ class Sliders extends Admin_Controller {
 
 	public function update($id = null)
 	{
-		$this->_check_super_admin();
 		$row_old = ($id && is_numeric($id)) ? $this->Mtrinhchieu->content_detail((int)$id) : null;
 		if (!$row_old || $row_old['type'] !== 'slider') {
 			$this->session->set_flashdata('error', 'Banner không tồn tại hoặc đã bị xóa!');
@@ -171,7 +169,6 @@ class Sliders extends Admin_Controller {
 
 	public function trash($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mtrinhchieu->content_detail($id);
 		if (!$row || $row['type'] !== 'slider') {
 			$this->session->set_flashdata('error', 'Banner không tồn tại!');
@@ -186,7 +183,6 @@ class Sliders extends Admin_Controller {
 
 	public function status($id)
 	{
-		$this->_check_super_admin();
 		$row=$this->Mtrinhchieu->content_detail($id);
 		if(!$row || $row['type'] !== 'slider') {
 			$this->session->set_flashdata('error', 'Banner không tồn tại hoặc đã bị xóa!');
@@ -203,7 +199,6 @@ class Sliders extends Admin_Controller {
 
 	public function restore($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mtrinhchieu->content_detail($id);
 		if (!$row || $row['type'] !== 'slider') {
 			$this->session->set_flashdata('error', 'Banner không tồn tại!');
@@ -217,7 +212,6 @@ class Sliders extends Admin_Controller {
 
 	public function delete($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->Mtrinhchieu->content_detail($id);
 		if (!$row || $row['type'] !== 'slider') {
 			$this->session->set_flashdata('error', 'Banner không tồn tại!');

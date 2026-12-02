@@ -45,7 +45,6 @@ class Producer extends Admin_Controller {
 	}
 
 	public function insert(){
-		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
 		$this->load->library('form_validation');
@@ -76,7 +75,6 @@ class Producer extends Admin_Controller {
 	}
 
 	public function update($id){
-		$this->_check_super_admin();
 		$this->data['row']=$this->Mnhacungcap->producer_detail($id);
 		if(!$this->data['row']){
 			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại hoặc đã bị xóa!');
@@ -116,7 +114,6 @@ class Producer extends Admin_Controller {
 	}
 
 	public function status($id){
-		$this->_check_super_admin();
 		$row=$this->Mnhacungcap->producer_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại hoặc đã bị xóa!');
@@ -145,7 +142,6 @@ class Producer extends Admin_Controller {
 	}
 
 	public function trash($id){
-		$this->_check_super_admin();
 		$row = $this->Mnhacungcap->producer_detail($id);
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại hoặc đã bị xóa!');
@@ -168,7 +164,6 @@ class Producer extends Admin_Controller {
 
 	public function restore($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->db->where('id', (int)$id)->get('suppliers')->row_array();
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại!');
@@ -181,7 +176,6 @@ class Producer extends Admin_Controller {
 	}
 	public function delete($id)
 	{
-		$this->_check_super_admin();
 		$row = $this->db->where('id', (int)$id)->get('suppliers')->row_array();
 		if(!$row) {
 			$this->session->set_flashdata('error', 'Nhà cung cấp không tồn tại!');

@@ -103,7 +103,6 @@ class Orders extends Admin_Controller {
    */
   public function do_archive($id)
   {
-    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
@@ -128,7 +127,6 @@ class Orders extends Admin_Controller {
    */
   public function unarchive($id)
   {
-    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
@@ -179,7 +177,6 @@ class Orders extends Admin_Controller {
    */
   public function status($id)
   {
-    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row)
     {
@@ -253,7 +250,6 @@ class Orders extends Admin_Controller {
 
   public function trash($id)
   {
-    $this->_check_super_admin();
     $row=$this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
@@ -281,7 +277,6 @@ class Orders extends Admin_Controller {
 
   public function restore($id)
   {
-    $this->_check_super_admin();
     $row = $this->db->where('id', (int)$id)->get('orders')->row_array();
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');
@@ -299,7 +294,6 @@ class Orders extends Admin_Controller {
    */
   public function cancelorder($id)
   {
-    $this->_check_super_admin();
     $row = $this->Mdonhang->orders_detail($id);
     if(!$row) {
       $this->session->set_flashdata('error', 'Đơn hàng không tồn tại!');

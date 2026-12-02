@@ -19,21 +19,19 @@ class Useradmin extends Admin_Controller {
 	}
 
 	public function index(){
-		$this->_check_super_admin();
 		$this->load->library('phantrang');
 		$limit=10;
 		$current=$this->phantrang->PageCurrent();
 		$first=$this->phantrang->PageFirst($limit, $current);
-		$total=$this->Mnguoidung->user_count([1, 2]);
+		$total=$this->Mnguoidung->user_count([1]);
 		$this->data['strphantrang']=$this->phantrang->PagePer($total, $current, $limit, $url='admin/useradmin');
-		$this->data['list']=$this->Mnguoidung->user_all([1, 2], $limit, $first);
+		$this->data['list']=$this->Mnguoidung->user_all([1], $limit, $first);
 		$this->data['view']='index';
 		$this->data['title']='Danh sách tài khoản';
 		$this->load->view('backend/layout', $this->data);
 	}
 
 	public function insert(){
-		$this->_check_super_admin();
 		$d=getdate();
 		$today=$d['year']."/".$d['mon']."/".$d['mday']." ".$d['hours'].":".$d['minutes'].":".$d['seconds'];
 		$this->load->library('form_validation');
@@ -44,7 +42,7 @@ class Useradmin extends Admin_Controller {
 		$this->form_validation->set_rules('address', 'Địa chỉ', 'required|trim');
 		$this->form_validation->set_rules('username', 'Tên đăng nhập', 'required|trim|alpha_dash|min_length[4]|max_length[32]|is_unique[users.username]');
 		$this->form_validation->set_rules('password', 'Mật khẩu', 'required|min_length[5]|max_length[32]');
-		$this->form_validation->set_rules('role', 'Quyền', 'required|in_list[1,2]');
+		$this->form_validation->set_rules('role', 'Quyền', 'required|in_list[1]');
 		if ($this->form_validation->run() == TRUE){
 			$raw_pass = (string)$this->input->post('password');
 			$status_val = (int)$this->input->post('status');
@@ -55,7 +53,7 @@ class Useradmin extends Admin_Controller {
 				'email'      => strtolower(trim((string)$this->input->post('email', TRUE))), 
 				'username'   => trim((string)$this->input->post('username', TRUE)), 
 				'password'   => password_hash($raw_pass, PASSWORD_BCRYPT, ['cost' => 12]), 
-				'role'       => (int)$this->input->post('role'), 
+				'role'       => 1, 
 				'status'     => in_array($status_val, [0, 1], true) ? $status_val : 1,
 				'created_at' => $today,
 				'trash'      => 1
@@ -93,13 +91,8 @@ class Useradmin extends Admin_Controller {
 	}
 
 	public function update($id){
-		$user_role=$this->data['user'];
-		if((int)$user_role['role'] !== 1 && (int)$user_role['id'] !== (int)$id){
-			redirect('admin/E403/index','refresh');
-			return;
-		}
 		$row=$this->Mnguoidung->user_detail($id);
-		if(empty($row)){
+		if(empty($row) || (int)$row['role'] !== 1){
 			redirect('admin','refresh');
 			return;
 		}
@@ -175,14 +168,13 @@ class Useradmin extends Admin_Controller {
 
 	public function recyclebin()
 	{
-		$this->_check_super_admin();
 		$this->load->library('phantrang');
 		$limit=10;
 		$current=$this->phantrang->PageCurrent();
 		$first=$this->phantrang->PageFirst($limit, $current);
-		$total=$this->Mnguoidung->user_trash_count([1, 2]);
+		$total=$this->Mnguoidung->user_trash_count([1]);
 		$this->data['strphantrang']=$this->phantrang->PagePer($total, $current, $limit, $url='admin/useradmin/recyclebin');
-		$this->data['list']=$this->Mnguoidung->user_trash([1, 2], $limit, $first);
+		$this->data['list']=$this->Mnguoidung->user_trash([1], $limit, $first);
 		$this->data['view']='recyclebin';
 		$this->data['title']='Thùng rác tài khoản';
 		$this->load->view('backend/layout', $this->data);
@@ -190,7 +182,6 @@ class Useradmin extends Admin_Controller {
 
 	public function trash($id)
 	{
-		$this->_check_super_admin();
 		$user = $this->data['user'];
 		if((int)$id === (int)$user['id']){
 			$this->session->set_flashdata('error', 'Không thể xóa chính tài khoản đang đăng nhập');
@@ -198,7 +189,7 @@ class Useradmin extends Admin_Controller {
 			return;
 		}
 		$row = $this->Mnguoidung->user_detail($id);
-		if(!$row || !in_array((int)$row['role'], [1, 2], true)){
+		if(!$row || (int)$row['role'] !== 1){
 			$this->session->set_flashdata('error', 'Tài khoản không tồn tại!');
 			redirect('admin/useradmin','refresh');
 			return;
@@ -211,9 +202,8 @@ class Useradmin extends Admin_Controller {
 
 	public function status($id)
 	{
-		$this->_check_super_admin();
 		$row=$this->Mnguoidung->user_detail($id);
-		if(!$row || !in_array((int)$row['role'], [1, 2], true)){
+		if(!$row || (int)$row['role'] !== 1){
 			$this->session->set_flashdata('error', 'Tài khoản không tồn tại!');
 			redirect('admin/useradmin','refresh');
 			return;
@@ -233,9 +223,8 @@ class Useradmin extends Admin_Controller {
 	}
 
 	public function restore($id){
-		$this->_check_super_admin();
 		$row = $this->Mnguoidung->user_detail($id);
-		if(!$row || !in_array((int)$row['role'], [1, 2], true)){
+		if(!$row || (int)$row['role'] !== 1){
 			$this->session->set_flashdata('error', 'Tài khoản không tồn tại!');
 			redirect('admin/useradmin/recyclebin','refresh');
 			return;
@@ -246,7 +235,6 @@ class Useradmin extends Admin_Controller {
 	}
 
 	public function delete($id){
-		$this->_check_super_admin();
 		$user = $this->data['user'];
 		if((int)$id === (int)$user['id']){
 			$this->session->set_flashdata('error', 'Không thể xóa chính tài khoản đang đăng nhập!');
@@ -254,7 +242,7 @@ class Useradmin extends Admin_Controller {
 			return;
 		}
 		$row = $this->Mnguoidung->user_detail($id);
-		if(!$row || !in_array((int)$row['role'], [1, 2], true)){
+		if(!$row || (int)$row['role'] !== 1){
 			$this->session->set_flashdata('error', 'Tài khoản không tồn tại!');
 			redirect('admin/useradmin/recyclebin','refresh');
 			return;

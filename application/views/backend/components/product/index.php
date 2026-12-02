@@ -5,11 +5,9 @@
             <small style="font-weight: 400; color: #7f8c8d; font-size: 13px;">Danh sách điện thoại & thiết bị di động</small>
         </h1>
         <div class="breadcrumb" style="top: 12px; background: transparent; padding: 0;">
-            <?php if($user['role'] == 1): ?>
-                <a class="btn btn-modern-add" href="<?php echo base_url('admin/product/insert'); ?>" role="button">
-                    <i class="fa fa-plus-circle"></i> Thêm sản phẩm
-                </a>
-            <?php endif; ?>
+            <a class="btn btn-modern-add" href="<?php echo base_url('admin/product/insert'); ?>" role="button">
+                <i class="fa fa-plus-circle"></i> Thêm sản phẩm
+            </a>
             <a class="btn btn-modern-trash" href="<?php echo base_url('admin/product/recyclebin'); ?>" role="button">
                 <i class="fa fa-trash-o"></i> Thùng rác (<b><?php echo (int)$this->Msanpham->product_trash_count(); ?></b>)
             </a>
@@ -214,55 +212,41 @@
                                             </td>
 
                                             <td class="text-center">
-                                                <?php if($user['role'] == 1): ?>
-                                                    <a href="<?php echo base_url('admin/product/status/' . $row['id']); ?>" 
-                                                       onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?\nSản phẩm sẽ không xuất hiện trên website bán hàng.' : 'Bạn có chắc chắn muốn HIỂN THỊ sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?'; ?>');"
-                                                       class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>"
-                                                       title="Bấm để bật / tắt trạng thái hiển thị">
-                                                        <?php if($row['status'] == 1): ?>
-                                                            <i class="fa fa-check-circle"></i> Hiển thị
-                                                        <?php else: ?>
-                                                            <i class="fa fa-eye-slash"></i> Tạm ẩn
-                                                        <?php endif; ?>
-                                                    </a>
-                                                <?php else: ?>
-                                                    <span class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>">
-                                                        <?php if($row['status'] == 1): ?>
-                                                            <i class="fa fa-check-circle"></i> Hiển thị
-                                                        <?php else: ?>
-                                                            <i class="fa fa-eye-slash"></i> Tạm ẩn
-                                                        <?php endif; ?>
-                                                    </span>
-                                                <?php endif; ?>
+                                                <a href="<?php echo base_url('admin/product/status/' . $row['id']); ?>" 
+                                                   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM ẨN sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?\nSản phẩm sẽ không xuất hiện trên website bán hàng.' : 'Bạn có chắc chắn muốn HIỂN THỊ sản phẩm [' . htmlspecialchars(addslashes($row['name'])) . ']?'; ?>');"
+                                                   class="status-toggle-badge <?php echo ($row['status'] == 1) ? 'is-active' : 'is-hidden'; ?>"
+                                                   title="Bấm để bật / tắt trạng thái hiển thị">
+                                                    <?php if($row['status'] == 1): ?>
+                                                        <i class="fa fa-check-circle"></i> Hiển thị
+                                                    <?php else: ?>
+                                                        <i class="fa fa-eye-slash"></i> Tạm ẩn
+                                                    <?php endif; ?>
+                                                </a>
                                             </td>
 
                                             <td class="text-center">
                                                 <div class="action-btn-group">
-                                                    <?php if($user['role'] == 1): ?>
-                                                        <!-- Nhập hàng -->
-                                                        <a href="<?php echo base_url('admin/product/import/'.$row['id']); ?>" 
-                                                           class="btn-action-pill btn-action-import" 
-                                                           title="Nhập thêm hàng vào kho">
-                                                            <i class="fa fa-download"></i> Nhập
-                                                        </a>
+                                                    <!-- Nhập hàng -->
+                                                    <a href="<?php echo base_url('admin/product/import/'.$row['id']); ?>" 
+                                                       class="btn-action-pill btn-action-import" 
+                                                       title="Nhập thêm hàng vào kho">
+                                                        <i class="fa fa-download"></i> Nhập
+                                                    </a>
 
-                                                        <!-- Sửa -->
-                                                        <a href="<?php echo base_url('admin/product/update/'.$row['id']); ?>" 
-                                                           class="btn-action-pill btn-action-edit" 
-                                                           title="Chỉnh sửa thông tin">
-                                                            <i class="fa fa-pencil"></i> Sửa
-                                                        </a>
+                                                    <!-- Sửa -->
+                                                    <a href="<?php echo base_url('admin/product/update/'.$row['id']); ?>" 
+                                                       class="btn-action-pill btn-action-edit" 
+                                                       title="Chỉnh sửa thông tin">
+                                                        <i class="fa fa-pencil"></i> Sửa
+                                                    </a>
 
-                                                        <!-- Xóa -->
-                                                        <a href="<?php echo base_url('admin/product/trash/'.$row['id']); ?>" 
-                                                           onclick="return confirm('Chuyển sản phẩm [<?php echo htmlspecialchars(addslashes($row['name'])); ?>] vào thùng rác?');" 
-                                                           class="btn-action-pill btn-action-trash" 
-                                                           title="Xóa vào thùng rác">
-                                                            <i class="fa fa-trash"></i>
-                                                        </a>
-                                                    <?php else: ?>
-                                                        <span class="text-muted"><i class="fa fa-lock"></i> Khóa</span>
-                                                    <?php endif; ?>
+                                                    <!-- Xóa -->
+                                                    <a href="<?php echo base_url('admin/product/trash/'.$row['id']); ?>" 
+                                                       onclick="return confirm('Chuyển sản phẩm [<?php echo htmlspecialchars(addslashes($row['name'])); ?>] vào thùng rác?');" 
+                                                       class="btn-action-pill btn-action-trash" 
+                                                       title="Xóa vào thùng rác">
+                                                        <i class="fa fa-trash"></i>
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

@@ -96,24 +96,18 @@
                                             </td>
                                             <td class="text-center">
                                                 <div class="action-btn-group">
-                                                    <?php if($user['role'] == 1): ?>
-                                                        <!-- Nút Khôi phục -->
-                                                        <a class="btn-action-restore" href="<?php echo base_url('admin/product/restore/' . $row['id']); ?>" 
-                                                           title="Khôi phục sản phẩm này trở lại gian hàng">
-                                                            <i class="fa fa-undo"></i> Khôi phục
-                                                        </a>
+                                                    <!-- Nút Khôi phục -->
+                                                    <a class="btn-action-restore" href="<?php echo base_url('admin/product/restore/' . $row['id']); ?>" 
+                                                       title="Khôi phục sản phẩm này trở lại gian hàng">
+                                                        <i class="fa fa-undo"></i> Khôi phục
+                                                    </a>
 
-                                                        <!-- Nút Xóa vĩnh viễn -->
-                                                        <a class="btn-action-destroy" href="<?php echo base_url('admin/product/delete/' . $row['id']); ?>" 
-                                                           onclick="return confirm('CẢNH BÁO: Bạn có chắc chắn muốn XÓA VĨNH VIỄN sản phẩm [<?php echo htmlspecialchars(addslashes($row['name'])); ?>]? Thao tác này KHÔNG thể hoàn tác!');" 
-                                                           title="Xóa vĩnh viễn khỏi hệ thống">
-                                                            <i class="fa fa-trash"></i> Xóa VV
-                                                        </a>
-                                                    <?php else: ?>
-                                                        <span class="badge-lock" title="Chỉ Quản trị viên cấp cao mới có quyền thao tác">
-                                                            <i class="fa fa-lock"></i> Khóa
-                                                        </span>
-                                                    <?php endif; ?>
+                                                    <!-- Nút Xóa vĩnh viễn -->
+                                                    <a class="btn-action-destroy" href="<?php echo base_url('admin/product/delete/' . $row['id']); ?>" 
+                                                       onclick="return confirm('CẢNH BÁO: Bạn có chắc chắn muốn XÓA VĨNH VIỄN sản phẩm [<?php echo htmlspecialchars(addslashes($row['name'])); ?>]? Thao tác này KHÔNG thể hoàn tác!');" 
+                                                       title="Xóa vĩnh viễn khỏi hệ thống">
+                                                        <i class="fa fa-trash"></i> Xóa VV
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>

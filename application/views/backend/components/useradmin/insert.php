@@ -55,12 +55,11 @@
                                 <div class="form-group">
                                     <label>Quyền<span class = "maudo">(*)</span></label>
                                     <select name="role" class="form-control">
-                                        <option value = "">[--Chọn danh mục--]</option>
                                             <?php  
                                                 $list=$this->Mnguoidung->groupadmin_list();
                                                 $option_parentid="";
                                                 foreach ($list as $row) {
-                                                    $option_parentid.="<option value='".$row['id']."'>".$row['name']."</option>";
+                                                    $option_parentid.="<option value='".$row['id']."' selected>".$row['name']."</option>";
                                                 }
                                                 echo $option_parentid;
                                             ?>

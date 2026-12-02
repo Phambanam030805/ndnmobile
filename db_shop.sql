@@ -392,7 +392,7 @@ CREATE TABLE `users` (
   `fullname` varchar(255) NOT NULL,
   `username` varchar(225) DEFAULT NULL,
   `password` varchar(255) NOT NULL,
-  `role` int(11) NOT NULL COMMENT '1: Admin, 2: Nhân viên, 3: Khách hàng',
+  `role` int(11) NOT NULL COMMENT '1: Admin, 3: Khách hàng',
   `email` varchar(255) DEFAULT NULL,
   `phone` varchar(15) DEFAULT NULL,
   `address` varchar(255) DEFAULT NULL,

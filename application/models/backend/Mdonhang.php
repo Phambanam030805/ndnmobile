@@ -29,8 +29,8 @@ class Mdonhang extends CI_Model {
             $this->db->like('orderCode', $search_code !== '' ? $search_code : $search);
             $this->db->or_like('fullname', $search);
             $this->db->or_like('phone', $search);
-            if (is_numeric($search)) {
-                $this->db->or_where('id', (int)$search);
+            if ($search_code !== '' && ctype_digit($search_code)) {
+                $this->db->or_where('id', (int)$search_code);
             }
             $this->db->group_end();
         }

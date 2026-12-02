@@ -9,11 +9,9 @@
             <a class="btn btn-modern-back" href="<?php echo base_url('admin/contact'); ?>" role="button">
                 <i class="fa fa-arrow-left"></i> Quay lại hộp thư
             </a>
-            <?php if($user['role'] == 1): ?>
-                <a class="btn btn-modern-trash-action" href="<?php echo base_url('admin/contact/trash/'.$row['id']); ?>" role="button" onclick="return confirm('Chuyển thư này vào thùng rác?')">
-                    <i class="fa fa-trash-o"></i> Xóa thư
-                </a>
-            <?php endif; ?>
+            <a class="btn btn-modern-trash-action" href="<?php echo base_url('admin/contact/trash/'.$row['id']); ?>" role="button" onclick="return confirm('Chuyển thư này vào thùng rác?')">
+                <i class="fa fa-trash-o"></i> Xóa thư
+            </a>
         </div>
     </section>
 
@@ -133,7 +131,6 @@
                                 <?php endif; ?>
 
                                 <!-- KHUNG SOẠN & GỬI EMAIL PHẢN HỒI TRỰC TIẾP TỪ phambanam385@gmail.com -->
-                                <?php if($user['role'] == 1): ?>
                                 <div class="direct-email-reply-box">
                                     <div class="reply-box-header">
                                         <div class="reply-header-left">
@@ -203,7 +200,6 @@
                                         </div>
                                     <?php echo form_close(); ?>
                                 </div>
-                                <?php endif; ?>
 
                                 <!-- Thanh thao tác nhanh tương tác đa kênh & Đổi trạng thái -->
                                 <div class="quick-reply-wrapper">
@@ -222,15 +218,13 @@
                                         <?php endif; ?>
 
                                         <!-- Đổi trạng thái có xác nhận -->
-                                        <?php if($user['role'] == 1): ?>
-                                            <a href="<?php echo base_url('admin/contact/status/'.$row['id']); ?>" 
-                                               onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn đánh dấu thư này là CHƯA XEM / CHƯA XỬ LÝ?' : 'Bạn có chắc chắn muốn đánh dấu thư này là ĐÃ XEM / ĐÃ XỬ LÝ?'; ?>');"
-                                               class="btn-toggle-status <?php echo ($row['status'] == 1) ? 'btn-status-unread' : 'btn-status-read'; ?>"
-                                               title="Bấm đổi trạng thái xử lý thư">
-                                                <i class="fa <?php echo ($row['status'] == 1) ? 'fa-undo' : 'fa-check-circle'; ?>"></i> 
-                                                <?php echo ($row['status'] == 1) ? 'Đánh dấu Chưa đọc' : 'Đánh dấu Đã xử lý'; ?>
-                                            </a>
-                                        <?php endif; ?>
+                                        <a href="<?php echo base_url('admin/contact/status/'.$row['id']); ?>" 
+                                           onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn đánh dấu thư này là CHƯA XEM / CHƯA XỬ LÝ?' : 'Bạn có chắc chắn muốn đánh dấu thư này là ĐÃ XEM / ĐÃ XỬ LÝ?'; ?>');"
+                                           class="btn-toggle-status <?php echo ($row['status'] == 1) ? 'btn-status-unread' : 'btn-status-read'; ?>"
+                                           title="Bấm đổi trạng thái xử lý thư">
+                                            <i class="fa <?php echo ($row['status'] == 1) ? 'fa-undo' : 'fa-check-circle'; ?>"></i> 
+                                            <?php echo ($row['status'] == 1) ? 'Đánh dấu Chưa đọc' : 'Đánh dấu Đã xử lý'; ?>
+                                        </a>
                                     </div>
                                 </div>
                             </div>

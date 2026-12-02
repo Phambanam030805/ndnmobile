@@ -51,22 +51,16 @@
 													<td><?php echo htmlspecialchars($row['title']); ?></td>
 													<td><?php echo !empty($row['created_at']) ? $row['created_at'] : '---'; ?></td>
 													<td><?php $name=$this->Mnguoidung->user_name($row['created_by']); echo htmlspecialchars($name); ?></td>
-													<?php if($user['role']==1): ?>
-														<td class="text-center">
-															<a class="btn btn-success btn-xs" href="<?php echo base_url('admin/content/restore/'.$row['id']); ?>" role="button">
-																<span class="glyphicon glyphicon-edit"></span> Khôi phục
-															</a>
-														</td>
-														<td class="text-center">
-															<a class="btn btn-danger btn-xs" href="<?php echo base_url('admin/content/delete/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa vĩnh viễn bài viết này?');" role="button">
-																<span class="glyphicon glyphicon-trash"></span> Xóa VV
-															</a>
-														</td>
-													<?php else: ?>
-														<td class="text-center" colspan="2">
-															<p class="fa fa-lock" style="color:red"> Không đủ quyền</p>
-														</td>
-													<?php endif; ?>
+													<td class="text-center">
+														<a class="btn btn-success btn-xs" href="<?php echo base_url('admin/content/restore/'.$row['id']); ?>" role="button">
+															<span class="glyphicon glyphicon-edit"></span> Khôi phục
+														</a>
+													</td>
+													<td class="text-center">
+														<a class="btn btn-danger btn-xs" href="<?php echo base_url('admin/content/delete/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa vĩnh viễn bài viết này?');" role="button">
+															<span class="glyphicon glyphicon-trash"></span> Xóa VV
+														</a>
+													</td>
 												</tr>
 											<?php endforeach; ?>
 										</tbody>

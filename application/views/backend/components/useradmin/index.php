@@ -2,18 +2,11 @@
 	<section class="content-header">
 		<h1><i class="glyphicon glyphicon-cd"></i> Danh sách tài khoản cửa hàng</h1>
 		<div class="breadcrumb">
-			<?php  
-				$QuyenThem='';
-				if($user['role']==1){
-					$QuyenThem.="
-						<a class='btn btn-primary btn-sm' href='".base_url()."admin/useradmin/insert' role='button'>
-							<span class='fa fa-user-plus'></span> Thêm mới
-						</a>";
-				}
-				echo $QuyenThem;
-			?>
+			<a class="btn btn-primary btn-sm" href="<?php echo base_url('admin/useradmin/insert'); ?>" role="button">
+				<span class="fa fa-user-plus"></span> Thêm mới
+			</a>
 			<a class="btn btn-primary btn-sm" href="<?php echo base_url()?>admin/useradmin/recyclebin" role="button">
-				<span class="glyphicon glyphicon-trash"></span> Thùng rác (<?php $total=$this->Mnguoidung->user_trash_count([1, 2]); echo $total; ?>)
+				<span class="glyphicon glyphicon-trash"></span> Thùng rác (<?php $total=$this->Mnguoidung->user_trash_count([1]); echo $total; ?>)
 			</a>
 		</div>
 	</section>
@@ -74,46 +67,27 @@
 													<td><?php echo htmlspecialchars($row['phone']); ?></td>
 													<td><?php echo htmlspecialchars($row['address']); ?></td>
 													<td class="text-center">
-														<?php if($user['role']==1): ?>
-															<a href="<?php echo base_url() ?>admin/useradmin/status/<?php echo $row['id'] ?>"
-															   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM KHÓA tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?\nNgười này sẽ không thể đăng nhập vào trang quản trị.' : 'Bạn có chắc chắn muốn KÍCH HOẠT lại tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?'; ?>');"
-															   title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm khóa' : 'Kích hoạt'; ?> tài khoản">
-																<?php if($row['status']==1):?>
-																	<span class="glyphicon glyphicon-ok-circle mauxanh18"></span>
-																<?php else: ?>
-																	<span class="glyphicon glyphicon-remove-circle maudo"></span>
-																<?php endif; ?>
-															</a>
-														<?php else: ?>
+														<a href="<?php echo base_url() ?>admin/useradmin/status/<?php echo $row['id'] ?>"
+														   onclick="return confirm('<?php echo ($row['status'] == 1) ? 'Bạn có chắc chắn muốn TẠM KHÓA tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?\nNgười này sẽ không thể đăng nhập vào trang quản trị.' : 'Bạn có chắc chắn muốn KÍCH HOẠT lại tài khoản quản trị [' . htmlspecialchars(addslashes($row['fullname'])) . ']?'; ?>');"
+														   title="Bấm để <?php echo ($row['status'] == 1) ? 'Tạm khóa' : 'Kích hoạt'; ?> tài khoản">
 															<?php if($row['status']==1):?>
 																<span class="glyphicon glyphicon-ok-circle mauxanh18"></span>
 															<?php else: ?>
 																<span class="glyphicon glyphicon-remove-circle maudo"></span>
 															<?php endif; ?>
-														<?php endif; ?>
+														</a>
 													</td>
 
-													<?php  
-													if($user['role']==1){
-														echo '
-															<td class="text-center">
-																<a class="btn btn-modern-edit btn-xs" href="'.base_url().'admin/useradmin/update/'.$row['id'].'" role="button">
-																	<span class="glyphicon glyphicon-edit"></span> Sửa
-																</a>
-															</td>
-															<td class="text-center">
-																<a class="btn btn-modern-delete btn-xs" href="'.base_url().'admin/useradmin/trash/'.$row['id'].'" onclick="return confirm(\'Xác nhận xóa tài khoản này ?\')" role="button">
-																	<span class="glyphicon glyphicon-trash"></span> Xóa
-																</a>
-															</td>
-														';
-													}else{
-														echo '
-															<td class="text-center" colspan="2">
-																<p class="fa fa-lock" style="color:red"> Không thể thao tác</p>
-															</td>';
-													}
-													?>
+													<td class="text-center">
+														<a class="btn btn-modern-edit btn-xs" href="<?php echo base_url('admin/useradmin/update/'.$row['id']); ?>" role="button">
+															<span class="glyphicon glyphicon-edit"></span> Sửa
+														</a>
+													</td>
+													<td class="text-center">
+														<a class="btn btn-modern-delete btn-xs" href="<?php echo base_url('admin/useradmin/trash/'.$row['id']); ?>" onclick="return confirm('Xác nhận xóa tài khoản này ?')" role="button">
+															<span class="glyphicon glyphicon-trash"></span> Xóa
+														</a>
+													</td>
 												</tr>
 											<?php endforeach; ?>
 										</tbody>

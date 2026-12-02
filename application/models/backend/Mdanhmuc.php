@@ -61,11 +61,13 @@ class Mdanhmuc extends CI_Model {
         $this->clear_frontend_cache();
     }
 
-    // Kiểm tra tồn tại danh mục con
-    public function category_count_parentid($parentid)
+    // Kiểm tra tồn tại danh mục con (truyền $only_active = false để đếm cả danh mục con tạm ẩn)
+    public function category_count_parentid($parentid, $only_active = true)
     {
         $this->db->where('parentid', $parentid);
-        $this->db->where('status', 1);
+        if ($only_active) {
+            $this->db->where('status', 1);
+        }
         $this->db->where('trash', 1);
         $this->db->where('type', 'product');
         $query = $this->db->get($this->table);

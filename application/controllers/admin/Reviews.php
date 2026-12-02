@@ -52,7 +52,6 @@ class Reviews extends Admin_Controller {
 
     public function status($id)
     {
-        $this->_check_super_admin();
         $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại hoặc đã bị xóa!');
@@ -76,7 +75,6 @@ class Reviews extends Admin_Controller {
 
     public function trash($id)
     {
-        $this->_check_super_admin();
         $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
@@ -105,7 +103,6 @@ class Reviews extends Admin_Controller {
 
     public function restore($id)
     {
-        $this->_check_super_admin();
         $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
@@ -120,7 +117,6 @@ class Reviews extends Admin_Controller {
 
     public function delete($id)
     {
-        $this->_check_super_admin();
         $row = $this->_find_review($id);
         if (!$row) {
             $this->session->set_flashdata('error', 'Đánh giá không tồn tại!');
