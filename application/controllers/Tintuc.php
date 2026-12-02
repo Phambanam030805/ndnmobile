@@ -23,6 +23,9 @@ class Tintuc extends CI_Controller {
     }
     
 	public function index(){
+        // Tự động kiểm tra và đồng bộ tin tức điện thoại mới 1 lần/ngày nếu hôm nay chưa chạy
+        $this->tech_news_crawler->auto_crawl_daily(6);
+
 		$this->load->library('phantrang');
 		$limit=10;
 		$current=$this->phantrang->PageCurrent();
@@ -51,10 +54,13 @@ class Tintuc extends CI_Controller {
      */
     public function sync_news(){
         $added = $this->tech_news_crawler->crawl_latest_news(6);
-        echo json_encode([
-            'status' => 'success',
-            'added_articles' => $added,
-            'message' => 'Đã quét và bổ sung thành công ' . $added . ' bài viết công nghệ mới.'
-        ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        $this->tech_news_crawler->touch_crawl_marker();
+        $this->output
+            ->set_content_type('application/json', 'utf-8')
+            ->set_output(json_encode([
+                'status' => 'success',
+                'added_articles' => $added,
+                'message' => 'Đã quét và bổ sung thành công ' . $added . ' bài viết công nghệ mới.'
+            ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
     }
 }

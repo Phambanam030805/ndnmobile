@@ -63,12 +63,15 @@ class Mnoidung extends CI_Model {
         return $this->db->insert($this->table, $data);
     }
 
-    // Kiểm tra trùng bài viết theo tiêu đề hoặc link gốc
-    public function content_exists_by_title_or_alias($title, $alias){
+    // Kiểm tra trùng bài viết theo tiêu đề, slug hoặc URL nguồn gốc
+    public function content_exists_by_title_or_alias($title, $alias, $link = ''){
         $this->db->where('type', 'news');
         $this->db->group_start();
         $this->db->where('title', $title);
         $this->db->or_where('alias', $alias);
+        if (!empty($link)) {
+            $this->db->or_where('link', $link);
+        }
         $this->db->group_end();
         $query = $this->db->get($this->table);
         return $query->num_rows() > 0;

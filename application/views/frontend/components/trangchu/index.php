@@ -319,18 +319,7 @@
                     $postDate = !empty($rowPost['created_at']) ? date('d/m/Y', strtotime($rowPost['created_at'])) : date('d/m/Y');
 
                     // Xử lý đoạn tóm tắt
-                    $excerpt = '';
-                    if(!empty($rowPost['introtext'])) {
-                        $excerpt = strip_tags($rowPost['introtext']);
-                    } elseif(!empty($rowPost['fulltext'])) {
-                        $excerpt = strip_tags($rowPost['fulltext']);
-                    }
-                    if(mb_strlen($excerpt) > 100) {
-                        $excerpt = mb_substr($excerpt, 0, 100) . '...';
-                    }
-                    if(empty($excerpt)) {
-                        $excerpt = 'Khám phá chi tiết đánh giá, thông số và những tính năng nổi bật được quan tâm nhất tại NDN Mobile.';
-                    }
+                    $excerpt = safe_excerpt(isset($rowPost['introtext']) ? $rowPost['introtext'] : '', isset($rowPost['fulltext']) ? $rowPost['fulltext'] : '', 100);
             ?>
             
                 <div class="col-xs-12 col-sm-6 col-md-4">
@@ -340,7 +329,7 @@
                                 <span class="news-category-tag"><i class="fas fa-mobile-alt"></i> Smartphone</span>
                                 <img 
                                     src="<?php echo $imgUrl; ?>" 
-                                    alt="<?php echo htmlspecialchars($rowPost['title']); ?>"
+                                    alt="<?php echo safe_html_text($rowPost['title']); ?>"
                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80';">
                             </div>
                             <div class="news-body">
@@ -349,8 +338,8 @@
                                         <span><i class="far fa-calendar-alt"></i> <?php echo $postDate; ?></span>
                                         <span><i class="far fa-clock"></i> 3 phút đọc</span>
                                     </div>
-                                    <h3 class="news-title" title="<?php echo htmlspecialchars($rowPost['title']); ?>">
-                                        <?php echo $rowPost['title']; ?>
+                                    <h3 class="news-title" title="<?php echo safe_html_text($rowPost['title']); ?>">
+                                        <?php echo safe_html_text($rowPost['title']); ?>
                                     </h3>
                                     <p class="news-excerpt">
                                         <?php echo $excerpt; ?>

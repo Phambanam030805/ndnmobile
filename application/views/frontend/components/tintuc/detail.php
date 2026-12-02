@@ -17,7 +17,7 @@
 								</span>
 							</div>
 							<h1 class="entry-title" style="font-size: 26px; font-weight: 800; color: #1a1a1a; line-height: 1.4; margin-top: 5px; margin-bottom: 12px;">
-								<?php echo htmlspecialchars($row['title']); ?>
+								<?php echo safe_html_text($row['title']); ?>
 							</h1>
 							<div class="entry-meta" style="color: #888; font-size: 13px; display: flex; gap: 15px; align-items: center;">
 								<span><i class="far fa-calendar-alt" style="color: #d70018; margin-right: 5px;"></i> <?php echo date("d/m/Y H:i", strtotime($row['created_at'])); ?></span>

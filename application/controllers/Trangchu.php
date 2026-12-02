@@ -18,12 +18,16 @@ class Trangchu extends CI_Controller {
         $this->load->model('frontend/Msanpham');
         $this->load->model('frontend/Mdanhmuc');
         $this->load->model('frontend/Mnoidung');
+        $this->load->library('tech_news_crawler');
         $this->load->library('phantrang');
         $this->data['com']='trangchu';
     }
     
 	public function index($page = 1)
 	{
+        // Tự động kiểm tra và đồng bộ tin tức công nghệ mới nhất 1 lần/ngày từ RSS
+        $this->tech_news_crawler->auto_crawl_daily(6);
+
         $limit = 10;
         $current = is_numeric($page) && $page > 0 ? (int)$page : $this->phantrang->PageCurrent();
         if ($current < 1) $current = 1;

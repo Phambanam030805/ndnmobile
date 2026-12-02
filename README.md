@@ -58,7 +58,7 @@ Hệ thống bán lẻ điện thoại di động trực tuyến xây dựng the
   - Theo dõi lịch sử đơn hàng, chi tiết đơn hàng (`/account/orders/{id}`), tự hủy đơn khi đang chờ duyệt (`status = 0 → 3`).
 - **Trợ lý ảo AI, Tin tức, Đánh giá & Liên hệ** (`Ai_chat`, `Tintuc`, `Lienhe`):
   - **AI Chatbot** (`POST /ai-chat/ask`): phân tích ngữ nghĩa từ khóa tiếng Việt không dấu (hãng máy, tầm giá theo giá bán thực tế, bảo hành, trả góp, vận chuyển) và gợi ý sản phẩm trực tiếp từ CSDL.
-  - **Tin tức RSS** (`Tintuc`, `Tech_news_crawler`): tự động thu thập tin tức smartphone hàng ngày từ VnExpress, Thanh Niên, Tuổi Trẻ vào `posts` (`type = 'news'`).
+  - **Tin tức RSS** (`Trangchu`, `Tintuc`, `Tech_news_crawler`): tự động kiểm tra và thu thập tin tức smartphone **1 lần/ngày** qua `auto_crawl_daily()` (lưu mốc ngày tại `application/cache/last_news_crawl.txt`) cân bằng từ VnExpress, Thanh Niên, Tuổi Trẻ vào `posts` (`type = 'news'`, gồm tiêu đề UTF-8 sạch, đường dẫn gốc `link`, tóm tắt và `created_at` theo thời gian đăng tải RSS `pubDate`).
   - **Đánh giá sản phẩm** (`Sanpham::add_review`): lưu vào bảng `posts` (`type = 'review'`, `status = 0` chờ Admin duyệt), làm sạch dữ liệu chống Stored XSS.
   - **Liên hệ** (`/lien-he`, `POST /lienhe/ajax_send`): gửi thắc mắc lưu vào `posts` (`type = 'contact'`, `status = 0`).
 

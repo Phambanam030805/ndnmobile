@@ -37,18 +37,7 @@
                                 }
 
                                 // Xử lý mô tả ngắn gọn gàng
-                                $excerpt = '';
-                                if (!empty($item['introtext'])) {
-                                    $excerpt = strip_tags($item['introtext']);
-                                } elseif (!empty($item['fulltext'])) {
-                                    $excerpt = strip_tags($item['fulltext']);
-                                }
-                                if (mb_strlen($excerpt, 'UTF-8') > 130) {
-                                    $excerpt = mb_substr($excerpt, 0, 130, 'UTF-8') . '...';
-                                }
-                                if (empty($excerpt)) {
-                                    $excerpt = 'Khám phá chi tiết đánh giá, thông số và những tính năng nổi bật được quan tâm nhất tại NDN Mobile.';
-                                }
+                                $excerpt = safe_excerpt(isset($item['introtext']) ? $item['introtext'] : '', isset($item['fulltext']) ? $item['fulltext'] : '', 130);
                             ?>
                                 <div class="news-list-item-luxury">
                                     <div class="row" style="width: 100%; margin: 0; align-items: center; display: flex; flex-wrap: wrap;">
@@ -58,7 +47,7 @@
                                                 <div class="news-item-img-wrapper">
                                                     <span class="category-floating-badge"><i class="fas fa-mobile-alt"></i> Mobile</span>
                                                     <img src="<?php echo $imgSrc; ?>" 
-                                                         alt="<?php echo htmlspecialchars($item['title']); ?>"
+                                                         alt="<?php echo safe_html_text($item['title']); ?>"
                                                          onerror="this.src='<?php echo base_url('public/images/favicon.svg'); ?>';">
                                                 </div>
                                             </a>
@@ -73,7 +62,7 @@
                                                     <span><i class="far fa-clock"></i> 3 phút đọc</span>
                                                 </div>
                                                 <a href="<?php echo base_url('tin-tuc/' . $item['alias']); ?>" style="text-decoration: none; color: inherit;">
-                                                    <h2 class="news-item-title" title="<?php echo htmlspecialchars($item['title']); ?>"><?php echo $item['title']; ?></h2>
+                                                    <h2 class="news-item-title" title="<?php echo safe_html_text($item['title']); ?>"><?php echo safe_html_text($item['title']); ?></h2>
                                                 </a>
                                                 <div class="news-item-excerpt">
                                                     <?php echo $excerpt; ?>

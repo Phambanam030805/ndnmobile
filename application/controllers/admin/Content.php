@@ -39,6 +39,7 @@ class Content extends Admin_Controller {
 		$this->_check_super_admin();
 		$this->load->library('tech_news_crawler');
 		$added = $this->tech_news_crawler->crawl_latest_news(6);
+		$this->tech_news_crawler->touch_crawl_marker();
 		if($added > 0) {
 			$this->session->set_flashdata('success', "Đã quét và tự động cập nhật thêm {$added} bài viết công nghệ mới nhất!");
 		} else {

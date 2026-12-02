@@ -26,6 +26,33 @@ if ( ! function_exists('word_limiter_custom')) {
     }
 }
 
+if ( ! function_exists('safe_html_text')) {
+    /**
+     * Giải mã HTML entity (nếu có) và thoát ký tự HTML an toàn chống XSS
+     */
+    function safe_html_text($str) {
+        $decoded = html_entity_decode((string)$str, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return htmlspecialchars($decoded, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if ( ! function_exists('safe_excerpt')) {
+    /**
+     * Trích xuất đoạn tóm tắt sạch HTML/entity, cắt theo số ký tự UTF-8 và thoát HTML an toàn
+     */
+    function safe_excerpt($intro, $fulltext = '', $maxChars = 130, $fallback = 'Khám phá chi tiết đánh giá, thông số và những tính năng nổi bật được quan tâm nhất tại NDN Mobile.') {
+        $raw = !empty($intro) ? $intro : $fulltext;
+        $clean = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)$raw), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        if ($clean === '') {
+            return htmlspecialchars($fallback, ENT_QUOTES, 'UTF-8');
+        }
+        if (mb_strlen($clean, 'UTF-8') > $maxChars) {
+            $clean = mb_substr($clean, 0, $maxChars, 'UTF-8') . '...';
+        }
+        return htmlspecialchars($clean, ENT_QUOTES, 'UTF-8');
+    }
+}
+
 /**
  * Hiển thị trạng thái đơn hàng bằng Badge màu sắc (Dùng cho Admin)
  */
