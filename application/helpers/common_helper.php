@@ -63,7 +63,7 @@ if ( ! function_exists('render_order_status')) {
             case 1: return '<span class="label label-primary">Đang giao hàng</span>';
             case 2: return '<span class="label label-success">Đã giao thành công</span>';
             case 3: return '<span class="label label-danger">Khách hàng đã hủy</span>';
-            case 4: return '<span class="label label-danger">Nhân viên đã hủy</span>';
+            case 4: return '<span class="label label-danger">Quản trị viên đã hủy</span>';
             default: return '<span class="label label-default">Không xác định</span>';
         }
     }

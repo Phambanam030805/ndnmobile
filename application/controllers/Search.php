@@ -25,14 +25,15 @@ class Search extends CI_Controller {
         $this->load->library('phantrang');
         
         // Lấy từ khóa từ GET (lần đầu) hoặc từ Segment (khi chuyển trang)
-        $key = $this->input->get('search'); 
-        if(!$key){
+        $key = trim((string)$this->input->get('search'));
+        if($key === ''){
             $seg = $this->uri->segment(2);
-            $key = $seg ? rawurldecode($seg) : '';
+            $key = $seg ? trim(rawurldecode($seg)) : '';
         }
         
-        if(!$key) {
+        if($key === '') {
             redirect(base_url());
+            return;
         }
 
         // Chuyển đổi từ khóa sang không dấu để tìm kiếm thông minh

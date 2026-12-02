@@ -228,39 +228,59 @@ class Msanpham extends CI_Model {
     }
 
     /**
+     * Xây dựng bộ lọc tìm kiếm dùng chung cho truy vấn danh sách và đếm tổng kết quả
+     */
+    private function _apply_search_filters($key, $key_alias)
+    {
+        $key = trim((string)$key);
+        $key_alias = trim((string)$key_alias);
+
+        $this->db->from($this->table);
+        $this->db->join('categories', 'categories.id = ' . $this->table . '.catid AND categories.status = 1 AND categories.trash = 1', 'left');
+        $this->db->join('categories as parent_cat', 'parent_cat.id = categories.parentid AND parent_cat.status = 1 AND parent_cat.trash = 1', 'left');
+
+        $this->db->where($this->table . '.status', 1);
+        $this->db->where($this->table . '.trash', 1);
+
+        $words = array_values(array_filter(explode('-', $key_alias), function($w) {
+            return strlen($w) > 1;
+        }));
+
+        $this->db->group_start();
+        // 1. Tìm trong Tên & Alias sản phẩm
+        $this->db->like($this->table . '.name', $key);
+        if ($key_alias !== '') {
+            $this->db->or_like($this->table . '.alias', $key_alias);
+        }
+
+        // 2. Tìm trong Tên danh mục con và danh mục cha (vd: "điện thoại")
+        $this->db->or_like('categories.name', $key);
+        $this->db->or_like('parent_cat.name', $key);
+
+        // 3. Tìm khớp đồng thời từng từ khóa hợp lệ (tránh rỗng OR () và tránh sai ưu tiên AND/OR)
+        if (!empty($words)) {
+            $this->db->or_group_start();
+            foreach ($words as $word) {
+                $this->db->group_start();
+                $this->db->like($this->table . '.alias', $word);
+                $this->db->or_like('categories.link', $word);
+                $this->db->or_like('parent_cat.link', $word);
+                $this->db->group_end();
+            }
+            $this->db->group_end();
+        }
+        $this->db->group_end();
+    }
+
+    /**
      * Tìm kiếm sản phẩm (Tên, Alias hoặc Tên Danh Mục)
      * Cải tiến: JOIN với bảng categories để tìm kiếm thông minh theo nhóm
      */
     public function product_search($key, $key_alias, $limit, $first)
     {
         $this->db->select($this->table . '.*, categories.name as category_name');
-        $this->db->from($this->table);
-        $this->db->join('categories', 'categories.id = ' . $this->table . '.catid', 'left');
-        
-        // Áp dụng bộ lọc mặc định thủ công vì dùng từ bảng khác
-        $this->db->where($this->table . '.status', 1);
-        $this->db->where($this->table . '.trash', 1);
-        
-        $words = explode('-', $key_alias);
-        
-        $this->db->group_start();
-        // 1. Tìm trong Tên sản phẩm
-        $this->db->like($this->table . '.name', $key);
-        
-        // 2. Tìm trong Tên danh mục (Cho phép gõ "điện thoại" ra toàn bộ điện thoại)
-        $this->db->or_like('categories.name', $key);
-        
-        // 3. Tìm từ khóa lẻ trong Alias của cả SP và Danh mục
-        $this->db->or_group_start();
-        foreach ($words as $word) {
-            if (strlen($word) > 1) {
-                $this->db->like($this->table . '.alias', $word);
-                $this->db->or_like('categories.link', $word);
-            }
-        }
-        $this->db->group_end();
-        $this->db->group_end();
-        
+        $this->_apply_search_filters($key, $key_alias);
+
         $this->db->order_by($this->table . '.id', 'desc');
         $this->db->limit($limit, $first);
         return $this->db->get()->result_array();
@@ -271,27 +291,7 @@ class Msanpham extends CI_Model {
      */
     public function product_search_count($key, $key_alias)
     {
-        $this->db->from($this->table);
-        $this->db->join('categories', 'categories.id = ' . $this->table . '.catid', 'left');
-        
-        $this->db->where($this->table . '.status', 1);
-        $this->db->where($this->table . '.trash', 1);
-        
-        $words = explode('-', $key_alias);
-        
-        $this->db->group_start();
-        $this->db->like($this->table . '.name', $key);
-        $this->db->or_like('categories.name', $key);
-        $this->db->or_group_start();
-        foreach ($words as $word) {
-            if (strlen($word) > 1) {
-                $this->db->like($this->table . '.alias', $word);
-                $this->db->or_like('categories.link', $word);
-            }
-        }
-        $this->db->group_end();
-        $this->db->group_end();
-        
+        $this->_apply_search_filters($key, $key_alias);
         return $this->db->count_all_results();
     }
 

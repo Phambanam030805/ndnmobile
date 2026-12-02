@@ -52,10 +52,11 @@ $route['giohang/remove/(:any)'] = 'giohang/remove/$1';
 $route['gio-hang/remove/(:any)'] = 'giohang/remove/$1';
 $route['giohang/remove'] = 'giohang/remove';
 $route['gio-hang/remove'] = 'giohang/remove';
-$route['checkout'] = 'giohang/checkout';
+$route['checkout'] = 'giohang/info_order';
 $route['thanh-toan'] = 'giohang/info_order';
 $route['info-order'] = 'giohang/info_order';
 $route['tra-gop'] = 'chinhsach/huong_dan_tra_gop';
+$route['huong-dan-tra-gop'] = 'chinhsach/huong_dan_tra_gop';
 $route['thankyou'] = 'giohang/thankyou';
 $route['giohang/payment_qr/(:any)'] = 'giohang/payment_qr/$1';
 $route['giohang/confirm_payment/(:any)'] = 'giohang/confirm_payment/$1';
@@ -71,7 +72,7 @@ $route['ai-chat/ask'] = 'ai_chat/ask';
 
 
 // --- TÀI KHOẢN ---
-$route['account/orders/(:num)'] = 'thongtin/order';
+$route['account/orders/(:num)'] = 'thongtin/order/$1';
 $route['account/orders/update/(:num)'] = 'thongtin/update/$1';
 $route['reset_password'] = 'thongtin/reset_password';
 
@@ -185,7 +186,7 @@ $route['admin/orders/restore/(:num)'] ='admin/orders/restore/$1';
 $route['admin/orders/recyclebin'] ='admin/orders/recyclebin';
 $route['admin/orders/recyclebin/(:num)'] ='admin/orders/recyclebin/$1';
 
-// --- QUẢN LÝ NHÂN VIÊN ---
+// --- QUẢN LÝ TÀI KHOẢN QUẢN TRỊ ---
 $route['admin/useradmin']='admin/useradmin/index';
 $route['admin/useradmin/(:num)'] ='admin/useradmin/index/$1';
 $route['admin/useradmin/insert']='admin/useradmin/insert';

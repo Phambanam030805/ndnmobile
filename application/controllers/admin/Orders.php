@@ -289,7 +289,7 @@ class Orders extends Admin_Controller {
   }
 
   /**
-   * Hủy đơn hàng từ phía quản trị viên (Nhân viên hủy đơn -> status = 4)
+   * Hủy đơn hàng từ phía quản trị viên (Quản trị viên hủy đơn -> status = 4)
    * Nếu đơn hàng đã hoàn tất giao thành công (status = 2), hoàn trả lại số lượng number_buy cho kho
    */
   public function cancelorder($id)

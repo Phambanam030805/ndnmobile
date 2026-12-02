@@ -127,12 +127,8 @@ class Dangnhap extends CI_Controller {
             $username = trim($this->input->post('username', TRUE));
             $raw_password = (string)$this->input->post('password');
 
-            // 1. Kiểm tra tài khoản Khách hàng (Role = 3)
-            $customer = $this->db->where('username', $username)
-                                 ->where('role', 3)
-                                 ->where('trash', 1)
-                                 ->get('users')
-                                 ->row_array();
+            // 1. Kiểm tra tài khoản Khách hàng (Role = 3) theo username hoặc email
+            $customer = $this->_find_user_for_login($username, 3);
 
             if ($customer && $this->verify_and_rehash_password($raw_password, $customer['password'], $customer['id'])) {
                 if ((int)$customer['status'] !== 1) {
@@ -158,13 +154,9 @@ class Dangnhap extends CI_Controller {
                 }
             }
 
-            // 2. Kiểm tra tài khoản Quản trị viên (Role = 1)
+            // 2. Kiểm tra tài khoản Quản trị viên (Role = 1) theo username hoặc email
             if (empty($this->data['error'])) {
-                $adminUser = $this->db->where('username', $username)
-                                      ->where('role', 1)
-                                      ->where('trash', 1)
-                                      ->get('users')
-                                      ->row_array();
+                $adminUser = $this->_find_user_for_login($username, 1);
 
                 if ($adminUser && $this->verify_and_rehash_password($raw_password, $adminUser['password'], $adminUser['id'])) {
                     if ((int)$adminUser['status'] !== 1) {
@@ -189,6 +181,21 @@ class Dangnhap extends CI_Controller {
         $this->data['title'] = 'NDN Mobile - Đăng nhập';
         $this->data['view']  = 'dangnhap';
         $this->load->view('frontend/layout', $this->data);
+    }
+
+    /**
+     * Tìm tài khoản theo username hoặc email ứng với nhóm quyền (role)
+     */
+    private function _find_user_for_login($identity, $role)
+    {
+        return $this->db->group_start()
+                        ->where('username', $identity)
+                        ->or_where('email', $identity)
+                        ->group_end()
+                        ->where('role', (int)$role)
+                        ->where('trash', 1)
+                        ->get('users')
+                        ->row_array();
     }
 
     /**

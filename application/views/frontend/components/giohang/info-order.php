@@ -196,9 +196,9 @@ $cart_info = $this->session->userdata('cart_info') ?? [];
                         <!-- Gợi ý voucher nhanh -->
                         <div class="quick-vouchers-row mt-3">
                             <span class="quick-v-title text-muted font-weight-bold" style="font-size: 12px;">Gợi ý mã hot:</span>
-                            <span class="badge-voucher-chip" onclick="quickFillCoupon('NDN50K')">NDN50K (Giảm 50k)</span>
-                            <span class="badge-voucher-chip" onclick="quickFillCoupon('FREESHIP')">FREESHIP (Miễn ship)</span>
-                            <span class="badge-voucher-chip" onclick="quickFillCoupon('VIPMEMBER')">VIPMEMBER (Giảm 100k)</span>
+                            <span class="badge-voucher-chip" onclick="quickFillCoupon('VNPAY50')">VNPAY50 (Giảm 50k)</span>
+                            <span class="badge-voucher-chip" onclick="quickFillCoupon('WELCOME')">WELCOME (Giảm 100k)</span>
+                            <span class="badge-voucher-chip" onclick="quickFillCoupon('NDNNEW')">NDNNEW (Giảm 200k)</span>
                         </div>
                     </div>
                 </div>
@@ -478,16 +478,6 @@ function onProvinceChange() {
         }
     });
 
-function updateVietQrPreviewAmount(amount) {
-    var img = jQuery('#vietqrDemoImg');
-    if (!img.length || typeof amount === 'undefined' || amount === null) return;
-    var amt = Math.max(0, Math.round(Number(amount) || 0));
-    var src = img.attr('src');
-    if (src) {
-        img.attr('src', src.replace(/amount=\d+/, 'amount=' + amt));
-    }
-}
-
     // Tính toán lại phí giao hàng theo tỉnh thành thời gian thực
     var postData = { provinceid: provinceId };
     postData[CSRF_NAME] = CSRF_HASH;
@@ -510,6 +500,16 @@ function updateVietQrPreviewAmount(amount) {
             }
         }
     });
+}
+
+function updateVietQrPreviewAmount(amount) {
+    var img = jQuery('#vietqrDemoImg');
+    if (!img.length || typeof amount === 'undefined' || amount === null) return;
+    var amt = Math.max(0, Math.round(Number(amount) || 0));
+    var src = img.attr('src');
+    if (src) {
+        img.attr('src', src.replace(/amount=\d+/, 'amount=' + amt));
+    }
 }
 
 /**

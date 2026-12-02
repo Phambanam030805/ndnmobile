@@ -27,7 +27,7 @@ class Mthongtinkhach extends CI_Model {
     } 
 
     public function orderdetail_order_join_product($id){
-        $this->db->select('*');
+        $this->db->select('*, or.price as priceorder');
         // Đổi từ 'db_orderdetail' sang 'order_items'
         $this->db->from('order_items or');
         $this->db->where('or.order_id', $id);

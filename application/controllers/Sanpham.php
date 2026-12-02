@@ -191,7 +191,6 @@ class Sanpham extends MY_Controller {
         if(!$row) redirect('trang-chu');
 
         $this->load->model('frontend/Mnoidung');
-        $this->load->model('frontend/Mnhacungcap');
 
         // Lấy danh sách đánh giá & thống kê chi tiết rating breakdown
         $this->data['reviews'] = $this->Mnoidung->review_list_product($row['id']);
@@ -495,7 +494,15 @@ class Sanpham extends MY_Controller {
 
         $product = $this->Msanpham->product_detail_id($id);
         $available_stock = $product ? $this->Msanpham->get_available_stock($id, $product) : 0;
-        $back_url = !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : base_url($product ? $product['alias'] : 'san-pham');
+        $fallback_url = base_url($product ? $product['alias'] : 'san-pham');
+        $back_url = $fallback_url;
+        if (!empty($_SERVER['HTTP_REFERER'])) {
+            $refHost = parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST);
+            $curHost = parse_url(base_url(), PHP_URL_HOST);
+            if ($refHost && $curHost && strcasecmp($refHost, $curHost) === 0) {
+                $back_url = $_SERVER['HTTP_REFERER'];
+            }
+        }
 
         if (!$product || $available_stock <= 0) {
             $this->session->set_flashdata('error', 'Sản phẩm bạn chọn hiện đang tạm hết hàng!');

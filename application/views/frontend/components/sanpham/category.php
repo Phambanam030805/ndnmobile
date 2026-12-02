@@ -35,43 +35,39 @@
                     <div class="filter-sidebar-header">
                         <i class="fa fa-filter"></i> Khoảng giá
                     </div>
+                    <?php
+                        $catBaseUrl = base_url('san-pham/' . rawurlencode(isset($current_cat_link) ? $current_cat_link : $this->uri->segment(2)));
+                        $keepSort = (!empty($current_sort) && $current_sort !== 'created_at-desc') ? $current_sort : '';
+                        $priceRanges = [
+                            ''                   => 'Tất cả mức giá',
+                            '0-5000000'          => 'Dưới 5 triệu',
+                            '5000000-10000000'   => '5 - 10 triệu',
+                            '10000000-20000000'  => '10 - 20 triệu',
+                            '20000000-500000000' => 'Trên 20 triệu',
+                        ];
+                        $buildCatFilterUrl = function($priceKey) use ($catBaseUrl, $keepSort) {
+                            $q = [];
+                            if ($priceKey !== '') $q['price'] = $priceKey;
+                            if ($keepSort !== '') $q['sort'] = $keepSort;
+                            return $q ? ($catBaseUrl . '?' . http_build_query($q)) : $catBaseUrl;
+                        };
+                    ?>
                     <ul class="filter-price-list">
-                        <?php $catBaseUrl = base_url('san-pham/' . rawurlencode(isset($current_cat_link) ? $current_cat_link : $this->uri->segment(2))); ?>
-                        <li class="<?php echo empty($current_price) ? 'active' : ''; ?>">
-                            <a href="<?php echo $catBaseUrl; ?>">
-                                <span>Tất cả mức giá</span>
-                                <i class="fa <?php echo empty($current_price) ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
+                        <?php foreach ($priceRanges as $rangeKey => $rangeLabel):
+                            $isActive = ($rangeKey === '') ? empty($current_price) : (isset($current_price) && $current_price === $rangeKey);
+                        ?>
+                        <li class="<?php echo $isActive ? 'active' : ''; ?>">
+                            <a href="<?php echo $buildCatFilterUrl($rangeKey); ?>">
+                                <span><?php echo $rangeLabel; ?></span>
+                                <i class="fa <?php echo $isActive ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
                             </a>
                         </li>
-                        <li class="<?php echo ($current_price == '0-5000000') ? 'active' : ''; ?>">
-                            <a href="<?php echo $catBaseUrl; ?>?price=0-5000000">
-                                <span>Dưới 5 triệu</span>
-                                <i class="fa <?php echo ($current_price == '0-5000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
-                            </a>
-                        </li>
-                        <li class="<?php echo ($current_price == '5000000-10000000') ? 'active' : ''; ?>">
-                            <a href="<?php echo $catBaseUrl; ?>?price=5000000-10000000">
-                                <span>5 - 10 triệu</span>
-                                <i class="fa <?php echo ($current_price == '5000000-10000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
-                            </a>
-                        </li>
-                        <li class="<?php echo ($current_price == '10000000-20000000') ? 'active' : ''; ?>">
-                            <a href="<?php echo $catBaseUrl; ?>?price=10000000-20000000">
-                                <span>10 - 20 triệu</span>
-                                <i class="fa <?php echo ($current_price == '10000000-20000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
-                            </a>
-                        </li>
-                        <li class="<?php echo ($current_price == '20000000-500000000') ? 'active' : ''; ?>">
-                            <a href="<?php echo $catBaseUrl; ?>?price=20000000-500000000">
-                                <span>Trên 20 triệu</span>
-                                <i class="fa <?php echo ($current_price == '20000000-500000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
-                            </a>
-                        </li>
+                        <?php endforeach; ?>
                     </ul>
 
                     <?php if(!empty($current_price)): ?>
                         <div style="text-align: center; margin-top: 15px;">
-                            <a href="<?php echo $catBaseUrl; ?>" class="clear-filter-btn">
+                            <a href="<?php echo $buildCatFilterUrl(''); ?>" class="clear-filter-btn">
                                 <i class="fa fa-times-circle"></i> Xóa bộ lọc giá
                             </a>
                         </div>

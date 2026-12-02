@@ -8,7 +8,7 @@
             </h2>
             <div class="home-header-right">
                 <span class="home-product-badge">
-                    Trang <?= isset($current_page) ? $current_page : 1 ?> / 5 (Tổng <?= isset($total_products) ? $total_products : 50 ?> sản phẩm)
+                    Trang <?= isset($current_page) ? $current_page : 1 ?> / <?= isset($total_pages) ? $total_pages : max(1, (int)ceil((isset($total_products) ? $total_products : 50) / 10)) ?> (Tổng <?= isset($total_products) ? $total_products : 50 ?> sản phẩm)
                 </span>
             </div>
         </div>

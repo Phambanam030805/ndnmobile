@@ -60,7 +60,7 @@
                                     <option value="">-- Tất cả trạng thái --</option>
                                     <option value="2" <?php if(isset($status) && $status === '2') echo 'selected'; ?>>✅ Đã giao thành công</option>
                                     <option value="3" <?php if(isset($status) && $status === '3') echo 'selected'; ?>>❌ Khách hàng đã hủy</option>
-                                    <option value="4" <?php if(isset($status) && $status === '4') echo 'selected'; ?>>⛔ Nhân viên đã hủy</option>
+                                    <option value="4" <?php if(isset($status) && $status === '4') echo 'selected'; ?>>⛔ Quản trị viên đã hủy</option>
                                     <option value="0" <?php if(isset($status) && $status === '0') echo 'selected'; ?>>⏳ Đang chờ duyệt</option>
                                     <option value="1" <?php if(isset($status) && $status === '1') echo 'selected'; ?>>🚚 Đang giao hàng</option>
                                 </select>

@@ -29,18 +29,22 @@ class Trangchu extends CI_Controller {
         $this->tech_news_crawler->auto_crawl_daily(6);
 
         $limit = 10;
+        $total = $this->Msanpham->product_sanpham_count();
+        $total_pages = max(1, (int)ceil($total / $limit));
+
         $current = is_numeric($page) && $page > 0 ? (int)$page : $this->phantrang->PageCurrent();
         if ($current < 1) $current = 1;
+        if ($current > $total_pages) $current = $total_pages;
         $first = $this->phantrang->PageFirst($limit, $current);
 
         // Lấy danh sách sản phẩm phân trang (mặc định theo ID tăng dần để các hãng lần lượt hiển thị đẹp mắt)
-        $total = $this->Msanpham->product_sanpham_count();
         $config_url = base_url('trang-chu');
 
         $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
         $this->data['list_home_products'] = $this->Msanpham->product_sanpham($limit, $first, 'id', 'asc');
         $this->data['current_page'] = $current;
         $this->data['total_products'] = $total;
+        $this->data['total_pages'] = $total_pages;
 
         $this->data['title']='NDN Mobile - Điện thoại chính hãng giá tốt';
         $this->data['view']='index';

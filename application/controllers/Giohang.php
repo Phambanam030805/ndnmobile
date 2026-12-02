@@ -358,8 +358,8 @@ class Giohang extends CI_Controller {
 
             $itemsHtml = '';
             foreach ($cart as $key => $qty) {
-                $info = $cart_info[$key];
-                $pid = (int)$info['id'];
+                $info = $cart_info[$key] ?? [];
+                $pid = isset($info['id']) ? (int)$info['id'] : (int)(is_numeric($key) ? $key : explode('_', (string)$key)[0]);
                 $pRow = $this->Msanpham->product_detail_id($pid);
                 $pName = $pRow ? $pRow['name'] : 'Điện thoại';
                 $price = ($pRow && $pRow['price_sale'] > 0) ? $pRow['price_sale'] : ($pRow['price'] ?? 0);
