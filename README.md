@@ -164,8 +164,9 @@ ndnmobile/
 │   │   ├── backend/                # 12 Model quản trị (Mcauhinh, Mchitietdonhang, Mcustomer,
 │   │   │                           # Mdanhmuc, Mdonhang, Mgiamgia, Mlienhe, Mnguoidung,
 │   │   │                           # Mnhacungcap, Mnoidung, Mreview, Msanpham)
-│   │   └── frontend/               # 13 Model người dùng (bổ sung Mkhachhang, Mquanhuyen,
-│   │                               # Mtinhthanh, Mthongtinkhach)
+│   │   └── frontend/               # 12 Model người dùng (Mcauhinh, Mchitietdonhang, Mdanhmuc,
+│   │                               # Mdonhang, Mgiamgia, Mkhachhang, Mlienhe, Mnoidung,
+│   │                               # Mquanhuyen, Msanpham, Mthongtinkhach, Mtinhthanh)
 │   └── views/                      # Giao diện Frontend & Backend AdminLTE
 ├── public/                         # CSS, JS, Fonts, CKEditor, CKFinder, Upload & Images
 ├── system/                         # Nhân lõi CodeIgniter 3.1.10
@@ -183,7 +184,8 @@ ndnmobile/
   - `/san-pham`, `/san-pham/{alias}`, `/khuyen-mai`, `/ban-chay` — Danh sách & lọc sản phẩm
   - `/chi-tiet/{alias}`, `/{alias}` — Chi tiết sản phẩm
   - `/search`, `/search/quick` — Tìm kiếm & gợi ý nhanh AJAX
-  - `/gio-hang`, `/info-order` (`/thanh-toan`), `/thankyou`, `/giohang/payment_qr/{orderCode}` — Giỏ hàng & Thanh toán
+  - `/gio-hang`, `/info-order` (`/thanh-toan`, `/checkout`), `/thankyou`, `/giohang/payment_qr/{orderCode}` — Giỏ hàng & Thanh toán
+  - `/tra-gop`, `/huong-dan-tra-gop`, `/huong-dan-thanh-toan`, `/huong-dan-dat-hang`, `/dieu-khoan-dich-vu`, `/chinh-sach-bao-mat` — Chính sách & Hướng dẫn
   - `/dang-nhap`, `/dang-ky`, `/dang-xuat`, `/quen-mat-khau`, `/nhap-otp`, `/dat-lai-mat-khau` — Tài khoản & OTP
   - `/thong-tin-khach-hang`, `/account/orders/{id}`, `/yeu-thich`, `/so-sanh`, `/tin-tuc`, `/lien-he`, `/ai-chat/ask`
 - **Quản trị (Backend)**:
@@ -230,7 +232,7 @@ ndnmobile/
 
 ## 9. Trạng thái kiểm thử
 
-- **Kiểm tra cú pháp PHP (`php -l`)**: `178/178` tệp PHP trong `index.php` và `application/` không phát sinh lỗi cú pháp.
-- **Kiểm tra JavaScript trong View (`node --check`)**: toàn bộ script inline trên trang cấu hình `/admin/configuration/update` và các màn hình chính hoạt động ổn định, không còn lỗi cú pháp.
-- **Kiểm thử luồng nghiệp vụ & phân quyền**: kiểm tra đầy đủ route công khai, khách hàng đăng nhập (`role = 3`), quản trị viên (`role = 1`), đặt đơn COD/VietQR, áp/hủy coupon, đánh giá `posts.type = 'review'`, liên hệ `posts.type = 'contact'` và chu trình trạng thái đơn hàng `0 → 1 → 2 → 4` / `0 → 3`.
+- **Kiểm tra cú pháp PHP (`php -l`)**: `178/178` tệp PHP trong `application/` (cùng `index.php`) không phát sinh lỗi cú pháp.
+- **Kiểm tra JavaScript (`node -c`)**: `11/11` tệp `public/js/*.js` cùng toàn bộ script inline / `JSON-LD` trên các màn hình chính và `/admin/configuration/update` không còn lỗi cú pháp.
+- **Kiểm thử luồng nghiệp vụ & phân quyền E2E**: kiểm tra đầy đủ `20/20` route công khai, tìm kiếm từ khóa đơn/nhiều từ/có dấu, đăng nhập bằng `username` hoặc `email` (`role = 3`), quản trị viên (`role = 1`), đặt đơn COD & VietQR, áp/hủy coupon, xem/hủy đơn, đổi mật khẩu, wishlist/so sánh, đánh giá `posts.type = 'review'`, liên hệ `posts.type = 'contact'` và chu trình trạng thái đơn hàng `0 → 1 → 2 → 4` / `0 → 3`.
 

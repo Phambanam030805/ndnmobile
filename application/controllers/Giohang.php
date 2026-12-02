@@ -129,8 +129,18 @@ class Giohang extends CI_Controller {
                     $subtotal += $unitPrice * $totalRequested;
                 }
 
-                // 2. Tính phí vận chuyển theo chính sách (đồng bộ theo tỉnh/thành đã chọn)
+                // 2. Xác thực Tỉnh/Thành & Quận/Huyện hợp lệ và tính phí vận chuyển
                 $provinceId = (int)$this->input->post('city');
+                $districtId = (int)$this->input->post('DistrictId');
+                if ($provinceId <= 0 || !$this->Mtinhthanh->province_name($provinceId)) {
+                    throw new Exception("Vui lòng chọn Tỉnh/Thành phố hợp lệ!");
+                }
+                $validDistrict = $this->db->where('id', $districtId)
+                                          ->where('parent_id', $provinceId)
+                                          ->count_all_results('locations') > 0;
+                if ($districtId <= 0 || !$validDistrict) {
+                    throw new Exception("Vui lòng chọn Quận/Huyện hợp lệ thuộc Tỉnh/Thành phố đã chọn!");
+                }
                 $priceShip = (float)$this->Mcauhinh->config_price_ship($subtotal, $provinceId);
 
                 // 3. Xử lý Mã giảm giá an toàn (Ngăn chặn Race Condition & kiểm tra chủ sở hữu coupon cá nhân)
