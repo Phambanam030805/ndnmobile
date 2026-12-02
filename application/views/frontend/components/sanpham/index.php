@@ -117,28 +117,8 @@
                             </span>
                         </h1>
                         
-                        <!-- Bộ chọn sắp xếp hiện đại -->
-                        <div class="sort-container-modern">
-                            <label class="hidden-xs">Ưu tiên xem: </label>
-                            <select id="sortControl" class="sort-select-modern" onchange="sortby(this.value)">
-                                <?php 
-                                if(isset($is_sale_page) && $is_sale_page) {
-                                    $sort_session_key = 'sortby-sale';
-                                } else if(isset($is_hot_page) && $is_hot_page) {
-                                    $sort_session_key = 'sortby-hot';
-                                } else {
-                                    $sort_session_key = 'sortby';
-                                }
-                                $data = $this->session->userdata($sort_session_key);
-                                $sort = $data ? $data[0].'-'.$data[1] : (isset($is_hot_page) && $is_hot_page ? 'number_buy-desc' : 'created_at-desc');
-                                ?>
-                                <option value="created_at-desc" <?php if($sort=='created_at-desc') echo 'selected'; ?>>Mới nhất</option>
-                                <option value="number_buy-desc" <?php if($sort=='number_buy-desc') echo 'selected'; ?>>Bán chạy nhất</option>
-                                <option value="price-asc" <?php if($sort=='price-asc') echo 'selected'; ?>>Giá thấp đến cao</option>
-                                <option value="price-desc" <?php if($sort=='price-desc') echo 'selected'; ?>>Giá cao đến thấp</option>
-                                <option value="name-asc" <?php if($sort=='name-asc') echo 'selected'; ?>>Tên A - Z</option>
-                            </select>
-                        </div>
+                        <!-- Bộ chọn sắp xếp hiện đại (dùng chung) -->
+                        <?php $this->load->view('frontend/components/sanpham/_sort_control'); ?>
                     </div>
 
                     <!-- Lưới danh sách sản phẩm -->
@@ -227,29 +207,3 @@
         </div>
     </div>
 </section>
-
-<script type="text/javascript">
-    function sortby(option){
-        var strurl = "<?php 
-            if(isset($is_sale_page) && $is_sale_page) {
-                echo base_url('sanpham/sale');
-            } else if(isset($is_hot_page) && $is_hot_page) {
-                echo base_url('sanpham/hot');
-            } else {
-                echo base_url('sanpham/index');
-            }
-        ?>";
-        jQuery.ajax({
-            url: strurl,
-            type: 'POST',
-            dataType: 'json',
-            data: {
-                'sapxep': option,
-                '<?php echo $this->security->get_csrf_token_name(); ?>': '<?php echo $this->security->get_csrf_hash(); ?>'
-            },
-            success: function(data) {
-                location.reload();
-            }
-        });
-    }
-</script>

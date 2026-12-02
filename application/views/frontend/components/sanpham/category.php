@@ -36,32 +36,33 @@
                         <i class="fa fa-filter"></i> Khoảng giá
                     </div>
                     <ul class="filter-price-list">
+                        <?php $catBaseUrl = base_url('san-pham/' . rawurlencode(isset($current_cat_link) ? $current_cat_link : $this->uri->segment(2))); ?>
                         <li class="<?php echo empty($current_price) ? 'active' : ''; ?>">
-                            <a href="<?php echo base_url('san-pham/'.$this->uri->segment(2)); ?>">
+                            <a href="<?php echo $catBaseUrl; ?>">
                                 <span>Tất cả mức giá</span>
                                 <i class="fa <?php echo empty($current_price) ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
                             </a>
                         </li>
                         <li class="<?php echo ($current_price == '0-5000000') ? 'active' : ''; ?>">
-                            <a href="?price=0-5000000">
+                            <a href="<?php echo $catBaseUrl; ?>?price=0-5000000">
                                 <span>Dưới 5 triệu</span>
                                 <i class="fa <?php echo ($current_price == '0-5000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
                             </a>
                         </li>
                         <li class="<?php echo ($current_price == '5000000-10000000') ? 'active' : ''; ?>">
-                            <a href="?price=5000000-10000000">
+                            <a href="<?php echo $catBaseUrl; ?>?price=5000000-10000000">
                                 <span>5 - 10 triệu</span>
                                 <i class="fa <?php echo ($current_price == '5000000-10000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
                             </a>
                         </li>
                         <li class="<?php echo ($current_price == '10000000-20000000') ? 'active' : ''; ?>">
-                            <a href="?price=10000000-20000000">
+                            <a href="<?php echo $catBaseUrl; ?>?price=10000000-20000000">
                                 <span>10 - 20 triệu</span>
                                 <i class="fa <?php echo ($current_price == '10000000-20000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
                             </a>
                         </li>
                         <li class="<?php echo ($current_price == '20000000-500000000') ? 'active' : ''; ?>">
-                            <a href="?price=20000000-500000000">
+                            <a href="<?php echo $catBaseUrl; ?>?price=20000000-500000000">
                                 <span>Trên 20 triệu</span>
                                 <i class="fa <?php echo ($current_price == '20000000-500000000') ? 'fa-check-circle' : 'fa-circle-o'; ?>"></i>
                             </a>
@@ -70,7 +71,7 @@
 
                     <?php if(!empty($current_price)): ?>
                         <div style="text-align: center; margin-top: 15px;">
-                            <a href="<?php echo base_url('san-pham/'.$this->uri->segment(2)); ?>" class="clear-filter-btn">
+                            <a href="<?php echo $catBaseUrl; ?>" class="clear-filter-btn">
                                 <i class="fa fa-times-circle"></i> Xóa bộ lọc giá
                             </a>
                         </div>
@@ -103,21 +104,8 @@
                             </span>
                         </h1>
                         
-                        <!-- Bộ chọn sắp xếp hiện đại -->
-                        <div class="sort-container-modern">
-                            <label class="hidden-xs">Ưu tiên xem: </label>
-                            <select id="sortControl" class="sort-select-modern" onchange="sortby(this.value)">
-                                <?php 
-                                $data = $this->session->userdata('sortby-category');
-                                $sort = $data ? $data[0].'-'.$data[1] : 'created_at-desc';
-                                ?>
-                                <option value="created_at-desc" <?php if($sort=='created_at-desc') echo 'selected'; ?>>Mới nhất</option>
-                                <option value="number_buy-desc" <?php if($sort=='number_buy-desc') echo 'selected'; ?>>Bán chạy nhất</option>
-                                <option value="price-asc" <?php if($sort=='price-asc') echo 'selected'; ?>>Giá thấp đến cao</option>
-                                <option value="price-desc" <?php if($sort=='price-desc') echo 'selected'; ?>>Giá cao đến thấp</option>
-                                <option value="name-asc" <?php if($sort=='name-asc') echo 'selected'; ?>>Tên A - Z</option>
-                            </select>
-                        </div>
+                        <!-- Bộ chọn sắp xếp hiện đại (dùng chung) -->
+                        <?php $this->load->view('frontend/components/sanpham/_sort_control'); ?>
                     </div>
 
                     <!-- Lưới danh sách sản phẩm -->
@@ -206,21 +194,3 @@
         </div>
     </div>
 </section>
-
-<script type="text/javascript">
-    function sortby(option){
-        var strurl = "<?php echo base_url('sanpham/category/'.$this->uri->segment(2)); ?>";
-        jQuery.ajax({
-            url: strurl,
-            type: 'POST',
-            dataType: 'json',
-            data: {
-                'sapxep-category': option,
-                '<?php echo $this->security->get_csrf_token_name(); ?>': '<?php echo $this->security->get_csrf_hash(); ?>'
-            },
-            success: function(data) {
-                location.reload();
-            }
-        });
-    }
-</script>

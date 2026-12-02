@@ -19,11 +19,19 @@ class Msanpham extends CI_Model {
     }
 
     /**
+     * Biểu thức SQL tính giá bán thực tế đang hiển thị cho khách hàng
+     */
+    private function _effective_price_expr()
+    {
+        return 'CASE WHEN ' . $this->table . '.price_sale > 0 THEN ' . $this->table . '.price_sale ELSE ' . $this->table . '.price END';
+    }
+
+    /**
      * Hàm bổ trợ lọc theo giá (ép kiểu an toàn)
      */
     private function _apply_price_filter($min = null, $max = null)
     {
-        $effective_price = 'CASE WHEN price_sale > 0 THEN price_sale ELSE price END';
+        $effective_price = $this->_effective_price_expr();
         if ($min !== null && $min !== '' && is_numeric($min)) {
             $this->db->where($effective_price . ' >= ' . (int)$min, null, false);
         }
@@ -42,7 +50,16 @@ class Msanpham extends CI_Model {
 
         $safe_field = in_array($f, $allowed_fields, true) ? $f : 'created_at';
         $safe_dir   = in_array(strtolower((string)$od), $allowed_dirs, true) ? strtolower((string)$od) : 'desc';
-        $this->db->order_by($safe_field, $safe_dir);
+
+        if ($safe_field === 'price') {
+            $this->db->order_by($this->_effective_price_expr(), $safe_dir, false);
+        } else {
+            $this->db->order_by($this->table . '.' . $safe_field, $safe_dir);
+        }
+
+        if ($safe_field !== 'id') {
+            $this->db->order_by($this->table . '.id', 'desc');
+        }
     }
 
     /**

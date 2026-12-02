@@ -20,19 +20,32 @@ class Sanpham extends MY_Controller {
         $f = $default_field;
         $od = $default_dir;
 
-        $posted = $this->input->post($post_key);
-        if (!empty($posted) && is_string($posted)) {
-            $parts = explode('-', $posted, 2);
-            if (count($parts) === 2) {
-                $cand_f = trim($parts[0]);
-                if ($cand_f === 'created') $cand_f = 'created_at';
-                $cand_od = strtolower(trim($parts[1]));
-                if (in_array($cand_f, $allowed_fields, true) && in_array($cand_od, $allowed_dirs, true)) {
-                    $f = $cand_f;
-                    $od = $cand_od;
-                    $this->session->set_userdata($session_key, [$f, $od]);
-                }
+        $parse_sort = function ($raw) use ($allowed_fields, $allowed_dirs) {
+            if (empty($raw) || !is_string($raw)) {
+                return null;
             }
+            $parts = explode('-', $raw, 2);
+            if (count($parts) !== 2) {
+                return null;
+            }
+            $cand_f = trim($parts[0]);
+            if ($cand_f === 'created') $cand_f = 'created_at';
+            $cand_od = strtolower(trim($parts[1]));
+            if (in_array($cand_f, $allowed_fields, true) && in_array($cand_od, $allowed_dirs, true)) {
+                return [$cand_f, $cand_od];
+            }
+            return null;
+        };
+
+        $get_sort  = $this->input->get('sort', TRUE);
+        $post_sort = $this->input->post($post_key);
+
+        if (($parsed = $parse_sort($get_sort)) !== null) {
+            list($f, $od) = $parsed;
+            $this->session->set_userdata($session_key, [$f, $od]);
+        } elseif (($parsed = $parse_sort($post_sort)) !== null) {
+            list($f, $od) = $parsed;
+            $this->session->set_userdata($session_key, [$f, $od]);
         } elseif ($this->session->userdata($session_key)) {
             $saved = $this->session->userdata($session_key);
             if (is_array($saved) && count($saved) >= 2) {
@@ -44,6 +57,42 @@ class Sanpham extends MY_Controller {
         }
 
         return [$f, $od];
+    }
+
+    private function _build_collection_url($base_path, $safe_price = '', $sort_param = '')
+    {
+        $query = [];
+        if ($safe_price !== '') {
+            $query['price'] = $safe_price;
+        }
+        if ($sort_param !== '') {
+            $query['sort'] = $sort_param;
+        }
+        $url = base_url($base_path);
+        return !empty($query) ? ($url . '?' . http_build_query($query)) : $url;
+    }
+
+    private function _finish_listing($base_path, $total, $current, $limit, $safe_price, $f, $od, $view)
+    {
+        $sort_code = ($f === 'price_sale' ? 'price' : $f) . '-' . $od;
+        $get_sort  = trim((string)$this->input->get('sort', TRUE));
+        $config_url = $this->_build_collection_url($base_path, $safe_price, $get_sort !== '' ? $sort_code : '');
+
+        $this->data['strphantrang']   = $this->phantrang->PagePer($total, $current, $limit, $config_url);
+        $this->data['categories']     = $this->Mdanhmuc->category_brands();
+        $this->data['total']          = $total;
+        $this->data['current_price']  = $safe_price;
+        $this->data['current_sort']   = $sort_code;
+        $this->data['sort_base_url']  = base_url($base_path);
+        $this->data['view']           = $view;
+
+        if ($this->input->is_ajax_request()) {
+            $this->output->set_content_type('application/json', 'utf-8');
+            $result = $this->load->view('frontend/components/sanpham/index_order', $this->data, true);
+            $this->output->set_output(json_encode($result));
+        } else {
+            $this->load->view('frontend/layout', $this->data);
+        }
     }
 
     private function _parse_price_filter()
@@ -73,24 +122,9 @@ class Sanpham extends MY_Controller {
         list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_sanpham_count($price_min, $price_max);
-        
-        $config_url = base_url('san-pham');
-        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
-
-        $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
-        $this->data['list'] = $this->Msanpham->product_sanpham($limit, $first, $f, $od, $price_min, $price_max);
-        $this->data['categories'] = $this->Mdanhmuc->category_brands();
-        $this->data['total'] = $total;
-        $this->data['current_price'] = $safe_price;
+        $this->data['list']  = $this->Msanpham->product_sanpham($limit, $first, $f, $od, $price_min, $price_max);
         $this->data['title'] = 'NDN Mobile - Tất cả sản phẩm';
-        $this->data['view'] = 'index';
-
-        if($this->input->is_ajax_request()){
-            $result = $this->load->view('frontend/components/sanpham/index_order', $this->data, true);
-            echo json_encode($result);
-        } else {
-            $this->load->view('frontend/layout', $this->data);
-        }
+        $this->_finish_listing('san-pham', $total, $current, $limit, $safe_price, $f, $od, 'index');
     }
 
     public function sale(){
@@ -104,26 +138,11 @@ class Sanpham extends MY_Controller {
         list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_sale_count($price_min, $price_max);
-        
-        $config_url = base_url('khuyen-mai');
-        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
-
-        $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
-        $this->data['list'] = $this->Msanpham->product_sale_list($limit, $first, $f, $od, $price_min, $price_max);
-        $this->data['categories'] = $this->Mdanhmuc->category_brands();
-        $this->data['total'] = $total;
-        $this->data['current_price'] = $safe_price;
-        $this->data['is_sale_page'] = true;
+        $this->data['list']              = $this->Msanpham->product_sale_list($limit, $first, $f, $od, $price_min, $price_max);
+        $this->data['is_sale_page']      = true;
         $this->data['page_title_custom'] = 'SẢN PHẨM KHUYẾN MÃI HOT';
-        $this->data['title'] = 'NDN Mobile - Khuyến mãi hot, săn deal giá sốc';
-        $this->data['view'] = 'index';
-
-        if($this->input->is_ajax_request()){
-            $result = $this->load->view('frontend/components/sanpham/index_order', $this->data, true);
-            echo json_encode($result);
-        } else {
-            $this->load->view('frontend/layout', $this->data);
-        }
+        $this->data['title']             = 'NDN Mobile - Khuyến mãi hot, săn deal giá sốc';
+        $this->_finish_listing('khuyen-mai', $total, $current, $limit, $safe_price, $f, $od, 'index');
     }
 
     public function hot(){
@@ -137,26 +156,11 @@ class Sanpham extends MY_Controller {
         list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_selling_count($price_min, $price_max);
-        
-        $config_url = base_url('ban-chay');
-        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
-
-        $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
-        $this->data['list'] = $this->Msanpham->product_selling_list($limit, $first, $f, $od, $price_min, $price_max);
-        $this->data['categories'] = $this->Mdanhmuc->category_brands();
-        $this->data['total'] = $total;
-        $this->data['current_price'] = $safe_price;
-        $this->data['is_hot_page'] = true;
+        $this->data['list']              = $this->Msanpham->product_selling_list($limit, $first, $f, $od, $price_min, $price_max);
+        $this->data['is_hot_page']       = true;
         $this->data['page_title_custom'] = 'TOP SẢN PHẨM BÁN CHẠY';
-        $this->data['title'] = 'NDN Mobile - Top sản phẩm bán chạy nhất';
-        $this->data['view'] = 'index';
-
-        if($this->input->is_ajax_request()){
-            $result = $this->load->view('frontend/components/sanpham/index_order', $this->data, true);
-            echo json_encode($result);
-        } else {
-            $this->load->view('frontend/layout', $this->data);
-        }
+        $this->data['title']             = 'NDN Mobile - Top sản phẩm bán chạy nhất';
+        $this->_finish_listing('ban-chay', $total, $current, $limit, $safe_price, $f, $od, 'index');
     }
 
     public function category($link){
@@ -176,20 +180,10 @@ class Sanpham extends MY_Controller {
         list($price_min, $price_max, $safe_price) = $this->_parse_price_filter();
 
         $total = $this->Msanpham->product_chude_count($listcat, $price_min, $price_max);
-        
-        $config_url = base_url('san-pham/' . rawurlencode($link));
-        if($safe_price !== '') $config_url .= '?price=' . rawurlencode($safe_price);
-
-        $this->data['strphantrang'] = $this->phantrang->PagePer($total, $current, $limit, $config_url);
-        $this->data['list'] = $this->Msanpham->product_list_cat_limit($listcat, $limit, $first, $f, $od, $price_min, $price_max);
-        $this->data['categories'] = $this->Mdanhmuc->category_brands();
-        $this->data['total'] = $total;
-        $this->data['current_price'] = $safe_price;
+        $this->data['list']             = $this->Msanpham->product_list_cat_limit($listcat, $limit, $first, $f, $od, $price_min, $price_max);
         $this->data['current_cat_link'] = $link;
-        $this->data['title'] = 'NDN Mobile - '.$this->data['categoryname'];  
-        $this->data['view'] = 'category';
-        
-        $this->load->view('frontend/layout', $this->data);
+        $this->data['title']            = 'NDN Mobile - ' . $this->data['categoryname'];
+        $this->_finish_listing('san-pham/' . rawurlencode($link), $total, $current, $limit, $safe_price, $f, $od, 'category');
     }
 
     public function detail($link){   
